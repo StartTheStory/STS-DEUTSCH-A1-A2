@@ -487,7 +487,7 @@
     function renderA11Unit(){
       const state=getA11State();
       const step=state.completed?3:state.stage||(state.passed?3:state.learned?2:1);
-      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed?"done":""}">${n<step||state.completed?"✓":n}. ${["เรียนเนื้อหา","ทำแบบฝึกหัด","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
+      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed?"done":""}">${n<step||state.completed?"✓ ":`${n}. `}${["เรียนเนื้อหา","ทำแบบฝึกหัด","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
       let body="";
       if(step===1){
         body=`<div class="course-content">
