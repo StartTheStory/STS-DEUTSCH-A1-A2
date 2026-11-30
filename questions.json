@@ -1,0 +1,738 @@
+[
+  {
+    "id": "q01",
+    "level": "A1",
+    "topic": "sein",
+    "ref": "3.4.2",
+    "question": "Ich ___ Anna.",
+    "hint_th": "ฉันชื่อ Anna",
+    "options": [
+      "sind",
+      "bin",
+      "ist",
+      "bist"
+    ],
+    "answer_index": 1,
+    "explanation_th": "ich → bin (ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind)"
+  },
+  {
+    "id": "q02",
+    "level": "A1",
+    "topic": "sein",
+    "ref": "3.4.2",
+    "question": "Wir ___ aus Thailand.",
+    "hint_th": "เรามาจากประเทศไทย",
+    "options": [
+      "sind",
+      "seid",
+      "bin",
+      "ist"
+    ],
+    "answer_index": 0,
+    "explanation_th": "wir → sind"
+  },
+  {
+    "id": "q03",
+    "level": "A1",
+    "topic": "Präsens",
+    "ref": "3.4.2",
+    "question": "Du ___ Deutsch.",
+    "hint_th": "คุณเรียนภาษาเยอรมัน (lernen)",
+    "options": [
+      "lerne",
+      "lernen",
+      "lernt",
+      "lernst"
+    ],
+    "answer_index": 3,
+    "explanation_th": "du ลงท้าย -st: du lernst"
+  },
+  {
+    "id": "q04",
+    "level": "A1",
+    "topic": "กริยาเปลี่ยนสระ",
+    "ref": "3.4.2",
+    "question": "Er ___ gern Pizza. (essen)",
+    "hint_th": "เขาชอบกินพิซซ่า",
+    "options": [
+      "esst",
+      "essen",
+      "isst",
+      "esse"
+    ],
+    "answer_index": 2,
+    "explanation_th": "essen เปลี่ยน e → i ที่ du และ er/sie/es: du isst, er isst"
+  },
+  {
+    "id": "q05",
+    "level": "A1",
+    "topic": "กริยาเปลี่ยนสระ",
+    "ref": "3.4.2",
+    "question": "Sie (= เธอ) ___ sehr gut Deutsch. (sprechen)",
+    "hint_th": "เธอพูดเยอรมันเก่งมาก",
+    "options": [
+      "sprecht",
+      "sprichst",
+      "sprechen",
+      "spricht"
+    ],
+    "answer_index": 3,
+    "explanation_th": "sprechen เปลี่ยน e → i: du sprichst, er/sie/es spricht"
+  },
+  {
+    "id": "q06",
+    "level": "A1",
+    "topic": "ลำดับคำ V2",
+    "ref": "3.4.1",
+    "question": "Welcher Satz ist richtig?",
+    "hint_th": "เลือกประโยคที่ถูกต้อง",
+    "options": [
+      "Heute lerne ich Deutsch.",
+      "Heute ich lerne Deutsch.",
+      "Lerne heute ich Deutsch.",
+      "Ich heute lerne Deutsch."
+    ],
+    "answer_index": 0,
+    "explanation_th": "ประโยคบอกเล่า: กริยาที่ผันแล้วอยู่ตำแหน่งที่ 2 เสมอ ถ้าเอา Heute ขึ้นต้น ประธาน ich ต้องตามหลังกริยา"
+  },
+  {
+    "id": "q07",
+    "level": "A1",
+    "topic": "Artikel",
+    "ref": "3.4.3",
+    "question": "___ Tisch ist groß. (der Tisch)",
+    "hint_th": "โต๊ะตัวนี้ใหญ่",
+    "options": [
+      "Die",
+      "Den",
+      "Der",
+      "Das"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Tisch เพศชาย เป็นประธาน (Nominativ) → der"
+  },
+  {
+    "id": "q08",
+    "level": "A1",
+    "topic": "Akkusativ",
+    "ref": "3.4.3",
+    "question": "Ich kaufe ___ Apfel. (der Apfel)",
+    "hint_th": "ฉันซื้อแอปเปิล",
+    "options": [
+      "einem",
+      "ein",
+      "eine",
+      "einen"
+    ],
+    "answer_index": 3,
+    "explanation_th": "เพศชายเท่านั้นที่เปลี่ยนใน Akkusativ: ein → einen, der → den"
+  },
+  {
+    "id": "q09",
+    "level": "A1",
+    "topic": "การปฏิเสธ",
+    "ref": "3.4.1",
+    "question": "Ich habe ___ Auto. (das Auto)",
+    "hint_th": "ฉันไม่มีรถ",
+    "options": [
+      "nicht",
+      "keinen",
+      "kein",
+      "keine"
+    ],
+    "answer_index": 2,
+    "explanation_th": "ปฏิเสธคำนามที่ใช้ ein หรือไม่มี artikel ให้ใช้ kein; Auto เพศกลาง → kein Auto"
+  },
+  {
+    "id": "q10",
+    "level": "A1",
+    "topic": "การปฏิเสธ",
+    "ref": "3.4.1",
+    "question": "Ich komme ___ aus Berlin.",
+    "hint_th": "ฉันไม่ได้มาจากเบอร์ลิน",
+    "options": [
+      "kein",
+      "keine",
+      "nichts",
+      "nicht"
+    ],
+    "answer_index": 3,
+    "explanation_th": "ปฏิเสธกริยาหรือวลีบุพบทใช้ nicht"
+  },
+  {
+    "id": "q11",
+    "level": "A1",
+    "topic": "พหูพจน์",
+    "ref": "3.4.3",
+    "question": "Plural von „das Kind“:",
+    "hint_th": "พหูพจน์ของ das Kind",
+    "options": [
+      "die Kindern",
+      "die Kinds",
+      "die Kinder",
+      "die Kinden"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Kind → Kinder; พหูพจน์ไม่มีกฎตายตัว ให้จำคู่กับคำนามเสมอ"
+  },
+  {
+    "id": "q12",
+    "level": "A1",
+    "topic": "Modalverben",
+    "ref": "3.4.2",
+    "question": "Ich ___ Deutsch sprechen. (können)",
+    "hint_th": "ฉันพูดเยอรมันได้",
+    "options": [
+      "könnt",
+      "kann",
+      "kannst",
+      "können"
+    ],
+    "answer_index": 1,
+    "explanation_th": "Modalverb ของ ich และ er/sie/es เป็นรูปเดียวกันและไม่มี -e/-t: ich kann, er kann"
+  },
+  {
+    "id": "q13",
+    "level": "A1",
+    "topic": "Modalverben",
+    "ref": "3.4.2",
+    "question": "Welcher Satz ist richtig?",
+    "hint_th": "เลือกประโยคที่ถูกต้อง",
+    "options": [
+      "Kann ich schwimmen gut.",
+      "Ich kann schwimmen gut.",
+      "Ich schwimmen kann gut.",
+      "Ich kann gut schwimmen."
+    ],
+    "answer_index": 3,
+    "explanation_th": "Modalverb อยู่ตำแหน่งที่ 2 และกริยาหลักรูป infinitiv อยู่ท้ายประโยค (Satzklammer)"
+  },
+  {
+    "id": "q14",
+    "level": "A1",
+    "topic": "กริยาแยกได้",
+    "ref": "3.4.2",
+    "question": "Ich ___ um 7 Uhr auf. (aufstehen)",
+    "hint_th": "ฉันตื่นตอน 7 โมง",
+    "options": [
+      "stehe",
+      "aufstehe",
+      "stehen",
+      "steht"
+    ],
+    "answer_index": 0,
+    "explanation_th": "คำนำหน้า auf แยกไปท้ายประโยค ส่วนก้านกริยา stehe ผันตามประธานอยู่ตำแหน่งที่ 2"
+  },
+  {
+    "id": "q15",
+    "level": "A1",
+    "topic": "Perfekt",
+    "ref": "3.4.2",
+    "question": "Ich habe gestern Pizza ___. (essen)",
+    "hint_th": "เมื่อวานฉันกินพิซซ่า",
+    "options": [
+      "geessen",
+      "gegessen",
+      "gessen",
+      "gegesst"
+    ],
+    "answer_index": 1,
+    "explanation_th": "essen → gegessen (กริยาไม่ปกติ ต้องจำ)"
+  },
+  {
+    "id": "q16",
+    "level": "A1",
+    "topic": "Perfekt",
+    "ref": "3.4.2",
+    "question": "Wir ___ nach Berlin gefahren.",
+    "hint_th": "เราเดินทางไปเบอร์ลิน",
+    "options": [
+      "sein",
+      "haben",
+      "sind",
+      "seid"
+    ],
+    "answer_index": 2,
+    "explanation_th": "fahren เป็นการเคลื่อนที่ ใช้ sein: wir sind gefahren"
+  },
+  {
+    "id": "q17",
+    "level": "A1",
+    "topic": "เวลา",
+    "ref": "3.4.7",
+    "question": "Es ist ___ drei. (14:30 Uhr พูดแบบไม่เป็นทางการ)",
+    "hint_th": "บ่ายสองครึ่ง",
+    "options": [
+      "dreiviertel",
+      "halb",
+      "Viertel nach",
+      "viertel"
+    ],
+    "answer_index": 1,
+    "explanation_th": "halb drei = สองครึ่ง (ครึ่งทางไปสาม) ไม่ใช่สามครึ่ง"
+  },
+  {
+    "id": "q18",
+    "level": "A1",
+    "topic": "ตัวเลข",
+    "ref": "3.4.7",
+    "question": "Welche Zahl ist „einundzwanzig“?",
+    "hint_th": "ตัวเลขใดคือ einundzwanzig",
+    "options": [
+      "201",
+      "21",
+      "121",
+      "12"
+    ],
+    "answer_index": 1,
+    "explanation_th": "เยอรมันอ่านหลักหน่วยก่อนหลักสิบ: ein-und-zwanzig = 1 + 20 = 21"
+  },
+  {
+    "id": "q19",
+    "level": "A1",
+    "topic": "คำถาม W",
+    "ref": "3.4.1",
+    "question": "___ kommst du? – Aus Thailand.",
+    "hint_th": "คุณมาจากไหน",
+    "options": [
+      "Wo",
+      "Wohin",
+      "Woher",
+      "Wann"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Woher = มาจากไหน, Wo = อยู่ที่ไหน, Wohin = ไปไหน, Wann = เมื่อไร"
+  },
+  {
+    "id": "q20",
+    "level": "A1",
+    "topic": "บุพบท",
+    "ref": "3.4.6",
+    "question": "Ich fahre ___ dem Bus.",
+    "hint_th": "ฉันไปโดยรถบัส",
+    "options": [
+      "bei",
+      "von",
+      "nach",
+      "mit"
+    ],
+    "answer_index": 3,
+    "explanation_th": "mit + Dativ ใช้บอกพาหนะหรือเครื่องมือ"
+  },
+  {
+    "id": "q21",
+    "level": "A1",
+    "topic": "บุพบทเวลา",
+    "ref": "3.4.6",
+    "question": "___ Montag habe ich Unterricht.",
+    "hint_th": "วันจันทร์ฉันมีเรียน",
+    "options": [
+      "Um",
+      "Am",
+      "Im",
+      "In"
+    ],
+    "answer_index": 1,
+    "explanation_th": "วัน → am, เดือนและฤดู → im, เวลานาฬิกา → um"
+  },
+  {
+    "id": "q22",
+    "level": "A1",
+    "topic": "Imperativ",
+    "ref": "3.4.2",
+    "question": "___ Sie bitte langsam! (sprechen)",
+    "hint_th": "กรุณาพูดช้า ๆ",
+    "options": [
+      "Sprichst",
+      "Sprich",
+      "Sprechen",
+      "Sprecht"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Imperativ แบบ Sie = กริยา infinitiv ตามด้วย Sie"
+  },
+  {
+    "id": "q23",
+    "level": "A1",
+    "topic": "möchten",
+    "ref": "3.4.2",
+    "question": "Ich ___ gern einen Kaffee.",
+    "hint_th": "ฉันอยากได้กาแฟ",
+    "options": [
+      "möchtest",
+      "möchte",
+      "möchtet",
+      "möchten"
+    ],
+    "answer_index": 1,
+    "explanation_th": "ich → möchte, du → möchtest, wir/sie/Sie → möchten"
+  },
+  {
+    "id": "q24",
+    "level": "A1",
+    "topic": "Possessivartikel",
+    "ref": "3.4.3",
+    "question": "Das ist ___ Mutter. (ของฉัน)",
+    "hint_th": "นี่คือแม่ของฉัน",
+    "options": [
+      "meiner",
+      "mein",
+      "meinen",
+      "meine"
+    ],
+    "answer_index": 3,
+    "explanation_th": "Mutter เพศหญิง → meine (เหมือน eine/keine)"
+  },
+  {
+    "id": "q25",
+    "level": "A2",
+    "topic": "Perfekt",
+    "ref": "5.2.1",
+    "question": "Partizip II von „anrufen“:",
+    "hint_th": "รูป Partizip II ของ anrufen",
+    "options": [
+      "anrufgen",
+      "angeruft",
+      "angerufen",
+      "geanruft"
+    ],
+    "answer_index": 2,
+    "explanation_th": "กริยาแยกได้: ge อยู่ระหว่างคำนำหน้ากับก้านกริยา an-ge-rufen"
+  },
+  {
+    "id": "q26",
+    "level": "A2",
+    "topic": "Präteritum",
+    "ref": "5.2.2",
+    "question": "Gestern ___ ich im Büro. (sein)",
+    "hint_th": "เมื่อวานฉันอยู่ที่สำนักงาน",
+    "options": [
+      "waren",
+      "bin",
+      "war",
+      "wart"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Präteritum ของ sein: ich war, du warst, er war, wir waren"
+  },
+  {
+    "id": "q27",
+    "level": "A2",
+    "topic": "weil",
+    "ref": "5.2.3",
+    "question": "Welcher Satz ist richtig?",
+    "hint_th": "เลือกประโยคที่ถูกต้อง",
+    "options": [
+      "Ich bleibe zu Hause, weil bin ich krank.",
+      "Ich bleibe zu Hause, weil ich krank bin.",
+      "Ich bleibe zu Hause, weil krank ich bin.",
+      "Ich bleibe zu Hause, weil ich bin krank."
+    ],
+    "answer_index": 1,
+    "explanation_th": "ในประโยคย่อยที่ขึ้นต้นด้วย weil กริยาที่ผันแล้วไปอยู่ท้ายประโยค"
+  },
+  {
+    "id": "q28",
+    "level": "A2",
+    "topic": "dass",
+    "ref": "5.2.3",
+    "question": "Welcher Satz ist richtig?",
+    "hint_th": "เลือกประโยคที่ถูกต้อง",
+    "options": [
+      "Ich glaube, dass morgen er kommt.",
+      "Ich glaube, dass er morgen kommt.",
+      "Ich glaube, dass er kommt morgen.",
+      "Ich glaube, dass kommt er morgen."
+    ],
+    "answer_index": 1,
+    "explanation_th": "ประโยคย่อยที่ขึ้นต้นด้วย dass ต้องมีกริยาผันอยู่ท้ายประโยค"
+  },
+  {
+    "id": "q29",
+    "level": "A2",
+    "topic": "als / wenn",
+    "ref": "5.2.3",
+    "question": "___ ich ein Kind war, habe ich in Bangkok gewohnt.",
+    "hint_th": "ตอนเด็ก ๆ ฉันอยู่กรุงเทพ",
+    "options": [
+      "Dass",
+      "Wenn",
+      "Als",
+      "Ob"
+    ],
+    "answer_index": 2,
+    "explanation_th": "als = ตอนที่ (เหตุการณ์ครั้งเดียวในอดีต) ส่วน wenn = ถ้า หรือทุกครั้งที่"
+  },
+  {
+    "id": "q30",
+    "level": "A2",
+    "topic": "ob",
+    "ref": "5.2.3",
+    "question": "Ich weiß nicht, ___ er heute kommt.",
+    "hint_th": "ฉันไม่รู้ว่าวันนี้เขาจะมาหรือเปล่า",
+    "options": [
+      "ob",
+      "dass",
+      "weil",
+      "als"
+    ],
+    "answer_index": 0,
+    "explanation_th": "ob = หรือไม่ ใช้กับคำถามแบบใช่/ไม่ใช่ที่อยู่ในประโยคย่อย"
+  },
+  {
+    "id": "q31",
+    "level": "A2",
+    "topic": "Dativ",
+    "ref": "5.2.4",
+    "question": "Das Kleid gefällt ___. (ich)",
+    "hint_th": "ฉันชอบชุดนี้",
+    "options": [
+      "mir",
+      "mich",
+      "ich",
+      "mein"
+    ],
+    "answer_index": 0,
+    "explanation_th": "gefallen ตามด้วย Dativ: mir, dir, ihm, ihr, uns, euch, ihnen"
+  },
+  {
+    "id": "q32",
+    "level": "A2",
+    "topic": "ลำดับกรรม",
+    "ref": "5.2.4",
+    "question": "Welcher Satz ist richtig? (das Buch = es)",
+    "hint_th": "เลือกประโยคที่ถูกต้อง",
+    "options": [
+      "Ich gebe es dem Kind.",
+      "Ich gebe dem Kind es.",
+      "Ich gebe dem es Kind.",
+      "Ich es gebe dem Kind."
+    ],
+    "answer_index": 0,
+    "explanation_th": "สรรพนาม Akkusativ (es) มาก่อนคำนาม Dativ (dem Kind)"
+  },
+  {
+    "id": "q33",
+    "level": "A2",
+    "topic": "Wechselpräposition",
+    "ref": "5.2.5",
+    "question": "Ich lege das Buch auf ___ Tisch. (der Tisch)",
+    "hint_th": "ฉันวางหนังสือบนโต๊ะ",
+    "options": [
+      "der",
+      "den",
+      "dem",
+      "das"
+    ],
+    "answer_index": 1,
+    "explanation_th": "การย้ายหรือไปที่ใด (Wohin?) ใช้ Akkusativ: der Tisch → den Tisch"
+  },
+  {
+    "id": "q34",
+    "level": "A2",
+    "topic": "Wechselpräposition",
+    "ref": "5.2.5",
+    "question": "Das Buch liegt auf ___ Tisch.",
+    "hint_th": "หนังสือวางอยู่บนโต๊ะ",
+    "options": [
+      "dem",
+      "den",
+      "der",
+      "das"
+    ],
+    "answer_index": 0,
+    "explanation_th": "ตำแหน่งที่อยู่ (Wo?) ใช้ Dativ: auf dem Tisch"
+  },
+  {
+    "id": "q35",
+    "level": "A2",
+    "topic": "คำคุณศัพท์",
+    "ref": "5.2.6",
+    "question": "Ich habe einen ___ Hund. (groß)",
+    "hint_th": "ฉันมีสุนัขตัวใหญ่",
+    "options": [
+      "großen",
+      "großer",
+      "großes",
+      "große"
+    ],
+    "answer_index": 0,
+    "explanation_th": "หลัง einen (Akkusativ เพศชาย) คำคุณศัพท์ลงท้าย -en"
+  },
+  {
+    "id": "q36",
+    "level": "A2",
+    "topic": "คำคุณศัพท์",
+    "ref": "5.2.6",
+    "question": "Das ___ Haus ist teuer. (groß)",
+    "hint_th": "บ้านหลังใหญ่แพง",
+    "options": [
+      "große",
+      "großer",
+      "großen",
+      "großes"
+    ],
+    "answer_index": 0,
+    "explanation_th": "หลัง das (Nominativ เพศกลาง) คำคุณศัพท์ลงท้าย -e"
+  },
+  {
+    "id": "q37",
+    "level": "A2",
+    "topic": "Komparativ",
+    "ref": "5.2.7",
+    "question": "Mein Bruder ist ___ als ich. (alt)",
+    "hint_th": "พี่ชายแก่กว่าฉัน",
+    "options": [
+      "am ältesten",
+      "ältest",
+      "alter",
+      "älter"
+    ],
+    "answer_index": 3,
+    "explanation_th": "alt → älter → am ältesten (a เป็น ä) ใช้ als เมื่อเปรียบเทียบ"
+  },
+  {
+    "id": "q38",
+    "level": "A2",
+    "topic": "Superlativ",
+    "ref": "5.2.7",
+    "question": "Dieser Berg ist am ___. (hoch)",
+    "hint_th": "ภูเขานี้สูงที่สุด",
+    "options": [
+      "höchsten",
+      "höchste",
+      "höher",
+      "hochsten"
+    ],
+    "answer_index": 0,
+    "explanation_th": "hoch → höher → am höchsten (รูปไม่ปกติ ตัด c)"
+  },
+  {
+    "id": "q39",
+    "level": "A2",
+    "topic": "กริยาสะท้อน",
+    "ref": "5.2.8",
+    "question": "Ich freue ___ auf den Urlaub.",
+    "hint_th": "ฉันตั้งตารอวันหยุด",
+    "options": [
+      "dich",
+      "sich",
+      "mir",
+      "mich"
+    ],
+    "answer_index": 3,
+    "explanation_th": "sich freuen auf + Akkusativ; ich → mich"
+  },
+  {
+    "id": "q40",
+    "level": "A2",
+    "topic": "Konjunktiv II",
+    "ref": "5.2.9",
+    "question": "Ich ___ gern ein Zimmer für zwei Nächte.",
+    "hint_th": "ขอห้องพักสองคืน",
+    "options": [
+      "hatte",
+      "hätte",
+      "haben",
+      "habe"
+    ],
+    "answer_index": 1,
+    "explanation_th": "ขออย่างสุภาพใช้ Konjunktiv II: ich hätte gern …"
+  },
+  {
+    "id": "q41",
+    "level": "A2",
+    "topic": "บุพบทเวลา",
+    "ref": "5.2.5",
+    "question": "Ich wohne ___ zwei Jahren hier.",
+    "hint_th": "ฉันอยู่ที่นี่มาสองปีแล้ว",
+    "options": [
+      "seit",
+      "vor",
+      "bis",
+      "in"
+    ],
+    "answer_index": 0,
+    "explanation_th": "seit + Dativ = ตั้งแต่ (ยังเป็นอยู่ถึงตอนนี้) ส่วน vor + Dativ = เมื่อ … ที่แล้ว"
+  },
+  {
+    "id": "q42",
+    "level": "A2",
+    "topic": "กริยา + บุพบท",
+    "ref": "5.2.10",
+    "question": "Ich warte ___ den Bus.",
+    "hint_th": "ฉันรอรถบัส",
+    "options": [
+      "für",
+      "mit",
+      "auf",
+      "an"
+    ],
+    "answer_index": 2,
+    "explanation_th": "warten auf + Akkusativ"
+  },
+  {
+    "id": "q43",
+    "level": "A2",
+    "topic": "Perfekt",
+    "ref": "5.2.1",
+    "question": "Ich ___ gestern lange geschlafen.",
+    "hint_th": "เมื่อวานฉันนอนนาน",
+    "options": [
+      "habe",
+      "bin",
+      "wurde",
+      "werde"
+    ],
+    "answer_index": 0,
+    "explanation_th": "schlafen ใช้ haben: ich habe geschlafen"
+  },
+  {
+    "id": "q44",
+    "level": "A2",
+    "topic": "Perfekt",
+    "ref": "5.2.1",
+    "question": "Partizip II von „einkaufen“:",
+    "hint_th": "รูป Partizip II ของ einkaufen",
+    "options": [
+      "einkauft",
+      "eingekauft",
+      "einegekauft",
+      "geeinkauft"
+    ],
+    "answer_index": 1,
+    "explanation_th": "ein-ge-kauft: กริยาแยกได้ใส่ ge ระหว่างคำนำหน้ากับก้าน"
+  },
+  {
+    "id": "q45",
+    "level": "A2",
+    "topic": "Präteritum",
+    "ref": "5.2.2",
+    "question": "Als Kind ___ ich nicht schwimmen. (können)",
+    "hint_th": "ตอนเด็กฉันว่ายน้ำไม่เป็น",
+    "options": [
+      "gekonnt",
+      "könnte",
+      "konnte",
+      "kann"
+    ],
+    "answer_index": 2,
+    "explanation_th": "Präteritum ของ Modalverb: ich konnte (ไม่ใช่ Konjunktiv II könnte)"
+  },
+  {
+    "id": "q46",
+    "level": "A2",
+    "topic": "deshalb",
+    "ref": "5.2.3",
+    "question": "Ich bin müde. ___ gehe ich früh ins Bett.",
+    "hint_th": "ฉันเหนื่อย เลยไปนอนเร็ว",
+    "options": [
+      "Weil",
+      "Denn",
+      "Deshalb",
+      "Dass"
+    ],
+    "answer_index": 2,
+    "explanation_th": "deshalb = ดังนั้น ตามด้วยกริยาทันที (Deshalb gehe ich …)"
+  }
+]

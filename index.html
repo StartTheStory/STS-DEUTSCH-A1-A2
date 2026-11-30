@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>STS-DEUTSCH-A1-A2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #182230;
+      --muted: #687184;
+      --paper: #f7f3ea;
+      --card: #fffdf8;
+      --line: #ddd7ca;
+      --yellow: #f6c945;
+      --red: #df4a3f;
+      --blue: #2e63b8;
+      --green: #2f8061;
+      --nav: #1d2938;
+      --shadow: 0 12px 36px rgba(29, 41, 56, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "DM Sans", "Noto Sans Thai", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 28px 20px;
+      background: var(--nav); color: #fff; display: flex; flex-direction: column; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 26px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--yellow); color: var(--nav); font-size: 18px; font-weight: 800; }
+    .brand-name { font-weight: 800; line-height: 1.05; letter-spacing: .5px; }
+    .brand-name small { display: block; margin-top: 5px; color: #acb7c7; font-size: 11px; font-weight: 500; }
+    .nav { display: grid; gap: 5px; }
+    .nav-btn {
+      width: 100%; border: 0; border-radius: 10px; padding: 11px 12px;
+      background: transparent; color: #bdc7d6; text-align: left; display: flex; align-items: center; gap: 10px;
+    }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,.09); color: #fff; }
+    .nav-btn.active { box-shadow: inset 3px 0 var(--yellow); }
+    .nav-icon { width: 22px; text-align: center; opacity: .9; }
+    .sidebar-foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgba(255,255,255,.1); color: #9ba8ba; font-size: 12px; line-height: 1.6; }
+    main { min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; height: 68px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 36px; background: rgba(247,243,234,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .mobile-menu { display: none; border: 0; background: transparent; font-size: 22px; }
+    .crumb { color: var(--muted); font-size: 14px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-track { width: 120px; height: 7px; border-radius: 99px; background: #ddd7ca; overflow: hidden; }
+    .progress-fill { height: 100%; width: 18%; border-radius: inherit; background: var(--green); transition: width .3s; }
+    .progress-label { color: var(--muted); font-size: 12px; }
+    .content { max-width: 1180px; margin: 0 auto; padding: 38px 36px 80px; }
+    .view { display: none; animation: appear .25s ease; }
+    .view.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 8px 0 12px; font-size: clamp(38px, 5vw, 68px); line-height: 1.02; letter-spacing: -3px; }
+    h2 { margin: 0 0 18px; font-size: 28px; letter-spacing: -1px; }
+    h3 { margin: 0 0 10px; }
+    .lede { max-width: 700px; color: var(--muted); font-size: 17px; line-height: 1.75; }
+    .hero {
+      min-height: 330px; border-radius: 24px; padding: 42px; overflow: hidden; position: relative;
+      background: #fffdf8; border: 1px solid var(--line); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.25fr .75fr; align-items: center;
+    }
+    .hero-art { position: relative; height: 240px; }
+    .deutscher { position: absolute; right: 10px; top: 20px; width: 210px; height: 210px; border-radius: 50%; background: #1d2938; overflow: hidden; }
+    .deutscher:before { content:""; position:absolute; width:76px; height:76px; border-radius:50%; background:#e7bfa4; left:67px; top:32px; box-shadow: 0 47px 0 22px #dfe5ec; }
+    .deutscher:after { content:""; position:absolute; width:88px; height:88px; border-radius:50%; background:var(--yellow); left:61px; top:-34px; clip-path:polygon(0 55%,100 30%,100 80%,0 100%); }
+    .flag-chip { position:absolute; right:170px; top:5px; width:72px; height:47px; border-radius:8px; background:linear-gradient(#1d1d1d 0 33%,#dd3d32 33% 66%,#f6c945 66%); transform:rotate(-8deg); box-shadow:0 8px 20px rgba(0,0,0,.12); }
+    .hero-actions { display:flex; gap:10px; margin-top:24px; }
+    .primary, .secondary {
+      border-radius: 10px; border: 0; padding: 12px 17px; font-weight: 700;
+    }
+    .primary { background: var(--nav); color: #fff; }
+    .secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .level-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px; }
+    .level-card { border:1px solid var(--line); border-radius:16px; padding:22px; background:var(--card); }
+    .level-card strong { display:block; font-size:22px; }
+    .level-card p { margin:7px 0 14px; color:var(--muted); line-height:1.6; }
+    .mini-progress { height:6px; background:#ebe6da; border-radius:99px; overflow:hidden; }
+    .mini-progress span { display:block; height:100%; background:var(--yellow); }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .tabs { display:flex; gap:8px; }
+    .tab { border:1px solid var(--line); background:#fffdf8; color:var(--muted); border-radius:99px; padding:9px 14px; }
+    .tab.active { background:var(--nav); color:#fff; border-color:var(--nav); }
+    .unit-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .unit-card { border:1px solid var(--line); border-radius:14px; padding:16px; background:var(--card); display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; }
+    .unit-num { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:#eef0f3; font-weight:800; }
+    .unit-card h3 { font-size:16px; margin:0 0 4px; }
+    .unit-card p { margin:0; color:var(--muted); font-size:13px; }
+    .unit-arrow { color:var(--muted); }
+    .accordion { display:grid; gap:10px; }
+    .accordion-item { border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
+    .accordion-btn { width:100%; border:0; background:transparent; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; text-align:left; color:var(--ink); font-weight:700; }
+    .accordion-body { display:none; padding:0 20px 20px; color:var(--muted); line-height:1.7; }
+    .accordion-item.open .accordion-body { display:block; }
+    .rule { border-left:3px solid var(--yellow); padding:10px 14px; margin:10px 0; background:#fbf8ef; color:var(--ink); }
+    .example { color:var(--blue); font-weight:700; }
+    .search-row { display:flex; gap:10px; margin-bottom:18px; }
+    .search { flex:1; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff; outline:none; }
+    .search:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(46,99,184,.1); }
+    .vocab-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .word-card { border:1px solid var(--line); border-radius:12px; padding:15px; background:var(--card); min-height:98px; }
+    .word-card strong { display:block; color:var(--ink); margin-bottom:5px; }
+    .word-card span { color:var(--muted); font-size:13px; }
+    .word-card small { display:block; margin-top:8px; color:var(--green); }
+    .phrase-list { display:grid; gap:8px; }
+    .phrase { display:grid; grid-template-columns:150px 1fr; gap:16px; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--card); }
+    .phrase strong { color:var(--red); }
+    .phrase span { color:var(--muted); }
+    .exam-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .exam-card { border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--card); }
+    .exam-card strong { display:block; font-size:18px; }
+    .exam-card span { display:block; margin-top:6px; color:var(--muted); }
+    .quiz-shell { max-width:760px; }
+    .quiz-meta { display:flex; justify-content:space-between; color:var(--muted); margin-bottom:10px; font-size:13px; }
+    .quiz-card { border:1px solid var(--line); border-radius:18px; background:var(--card); padding:28px; box-shadow:var(--shadow); }
+    .quiz-question { margin:8px 0 22px; font-size:22px; }
+    .quiz-options { display:grid; gap:8px; }
+    .quiz-option { border:1px solid var(--line); border-radius:10px; background:#fff; padding:13px 14px; text-align:left; color:var(--ink); }
+    .quiz-option:hover { border-color:#aeb6c2; }
+    .quiz-option.correct { border-color:var(--green); background:#edf7f1; }
+    .quiz-option.wrong { border-color:var(--red); background:#fff0ee; }
+    .quiz-feedback { min-height:54px; margin-top:14px; padding:12px 14px; border-radius:10px; background:#f3f1ea; color:var(--muted); line-height:1.5; }
+    .quiz-actions { display:flex; justify-content:flex-end; margin-top:12px; }
+    .score { font-size:36px; font-weight:800; }
+    .footer-note { margin-top:28px; color:var(--muted); font-size:12px; line-height:1.6; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns:1fr; }
+      .sidebar { position:fixed; left:-260px; width:248px; transition:left .25s; }
+      .sidebar.open { left:0; box-shadow:20px 0 60px rgba(0,0,0,.22); }
+      .mobile-menu { display:block; }
+      .topbar { padding:0 20px; }
+      .content { padding:28px 20px 60px; }
+      .hero { grid-template-columns:1fr; padding:28px; }
+      .hero-art { display:none; }
+      .unit-grid, .level-grid { grid-template-columns:1fr; }
+      .vocab-grid { grid-template-columns:repeat(2,1fr); }
+      .exam-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width: 560px) {
+      h1 { letter-spacing:-2px; }
+      .progress-track { width:70px; }
+      .section-head { align-items:flex-start; flex-direction:column; }
+      .tabs { width:100%; overflow:auto; }
+      .vocab-grid { grid-template-columns:1fr; }
+      .phrase { grid-template-columns:1fr; gap:5px; }
+      .exam-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DE</div>
+        <div class="brand-name">STS-DEUTSCH<small>A1 · A2 Learning</small></div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="home"><span class="nav-icon">⌂</span>ภาพรวม</button>
+        <button class="nav-btn" data-view="units"><span class="nav-icon">▦</span>แผนการเรียน</button>
+        <button class="nav-btn" data-view="grammar"><span class="nav-icon">Aa</span>ไวยากรณ์</button>
+        <button class="nav-btn" data-view="vocab"><span class="nav-icon">⌕</span>คำศัพท์</button>
+        <button class="nav-btn" data-view="phrases"><span class="nav-icon">“ ”</span>สำนวนพร้อมใช้</button>
+        <button class="nav-btn" data-view="exam"><span class="nav-icon">✓</span>เตรียมสอบ</button>
+        <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
+      </nav>
+      <div class="sidebar-foot">เนื้อหาอ้างอิงตามเอกสาร<br>อัปเดต 30 พฤศจิกายน 2026</div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="mobile-menu" id="menuBtn" aria-label="เมนู">☰</button>
+          <div class="crumb" id="crumb">ภาพรวม</div>
+        </div>
+        <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span class="progress-label" id="progressLabel">เริ่มต้น</span></div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="home">
+          <div class="hero">
+            <div>
+              <div class="eyebrow">German learning platform</div>
+              <h1>Deutsch lernen.<br>คำไทยช่วยให้เข้าใจ.</h1>
+              <p class="lede">เรียนไวยากรณ์ คำศัพท์ และสำนวนสำหรับ A1–A2 พร้อมแบบฝึกและแนวเตรียมสอบ Goethe-Zertifikat</p>
+              <div class="hero-actions">
+                <button class="primary" data-go="units">เริ่มเรียน</button>
+                <button class="secondary" data-go="quiz">ทำแบบทดสอบ</button>
+              </div>
+            </div>
+            <div class="hero-art"><div class="flag-chip"></div><div class="deutscher"></div></div>
+          </div>
+          <div class="level-grid">
+            <article class="level-card">
+              <span class="eyebrow">Level A1</span>
+              <strong>Start Deutsch 1</strong>
+              <p>พื้นฐานชีวิตประจำวัน: แนะนำตัว สั่งของ ถามทาง และนัดหมาย</p>
+              <div class="mini-progress"><span style="width:42%"></span></div>
+            </article>
+            <article class="level-card">
+              <span class="eyebrow">Level A2</span>
+              <strong>Weiter Deutsch</strong>
+              <p>ต่อยอดการสื่อสาร: เล่าอดีต ให้เหตุผล บรรยาย และขอร้องสุภาพ</p>
+              <div class="mini-progress"><span style="width:32%;background:var(--blue)"></span></div>
+            </article>
+          </div>
+          <p class="footer-note">เนื้อหาเพื่อการเรียน ไม่ใช่ข้อมูลทางการของ Goethe-Institut · เกณฑ์สอบอาจเปลี่ยนแปลง ตรวจกับศูนย์สอบก่อนสมัครจริง</p>
+        </section>
+
+        <section class="view" id="units">
+          <div class="section-head"><div><div class="eyebrow">Study plan</div><h2>แผนการเรียน</h2></div><div class="tabs"><button class="tab active" data-unit-level="A1">A1 · 10 หน่วย</button><button class="tab" data-unit-level="A2">A2 · 10 หน่วย</button></div></div>
+          <div class="unit-grid" id="unitGrid"></div>
+        </section>
+
+        <section class="view" id="grammar">
+          <div class="section-head"><div><div class="eyebrow">Grammar</div><h2>ไวยากรณ์สำคัญ</h2></div><div class="tabs"><button class="tab active" data-grammar-level="A1">A1</button><button class="tab" data-grammar-level="A2">A2</button></div></div>
+          <div class="accordion" id="grammarList"></div>
+        </section>
+
+        <section class="view" id="vocab">
+          <div class="section-head"><div><div class="eyebrow">Vocabulary</div><h2>คำศัพท์พร้อมใช้</h2></div><div class="tabs"><button class="tab active" data-vocab-level="A1">A1</button><button class="tab" data-vocab-level="A2">A2</button></div></div>
+          <div class="search-row"><input class="search" id="vocabSearch" placeholder="ค้นหาเยอรมัน หรือ ภาษาไทย…"></div>
+          <div class="vocab-grid" id="vocabGrid"></div>
+        </section>
+
+        <section class="view" id="phrases">
+          <div class="section-head"><div><div class="eyebrow">Useful phrases</div><h2>สำนวนตามสถานการณ์</h2></div><div class="tabs"><button class="tab active" data-phrase-level="A1">A1</button><button class="tab" data-phrase-level="A2">A2</button></div></div>
+          <div class="phrase-list" id="phraseList"></div>
+        </section>
+
+        <section class="view" id="exam">
+          <div class="section-head"><div><div class="eyebrow">Goethe-Zertifikat</div><h2>เตรียมตัวสอบ</h2></div><div class="tabs"><button class="tab active" data-exam-level="A1">A1</button><button class="tab" data-exam-level="A2">A2</button></div></div>
+          <div id="examContent"></div>
+        </section>
+
+        <section class="view" id="quiz">
+          <div class="section-head"><div><div class="eyebrow">Practice</div><h2>แบบฝึก 46 ข้อ</h2></div><div class="tabs"><button class="tab active" data-quiz-level="all">ทั้งหมด</button><button class="tab" data-quiz-level="A1">A1</button><button class="tab" data-quiz-level="A2">A2</button></div></div>
+          <div class="quiz-shell" id="quizShell"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const units = {
+      A1:["ทักทายและแนะนำตัว","ตัวเลข เวลา และวันเดือน","ครอบครัวและของใช้","อาหาร เครื่องดื่ม และร้านอาหาร","ซื้อของ ราคา และเสื้อผ้า","กิจวัตรประจำวัน","ที่อยู่อาศัย","เมืองและการเดินทาง","งานอดิเรกและการนัดหมาย","เรื่องอดีตและทบทวน"],
+      A2:["งานอดิเรกและเวลาว่าง","ที่อยู่อาศัย","ซื้อของและเสื้อผ้า","สุขภาพ","งานและอาชีพ","เล่าประสบการณ์","เหตุผลและความเห็น","เดินทางและที่พัก","แผน เงื่อนไข และคำขอสุภาพ","ทบทวนและเตรียมสอบ"]
+    };
+    const grammar = {
+      A1:[
+        ["กริยาปัจจุบัน","ก้านลงท้าย -e, -st, -t, -en, -t, -en เช่น ich lerne / du lernst / er lernt","Du lernst Deutsch. · Er fährt nach Hause."],
+        ["กฎ V2","กริยาที่ผันแล้วอยู่ตำแหน่งที่ 2 เสมอ","Heute lerne ich Deutsch. · Ich lerne heute Deutsch."],
+        ["Akkusativ","câu ของกรรมโดยตรง ใช้ den/einen สำหรับคำนามชาย","Ich habe einen Bruder. · Ich kaufe den Kaffee."],
+        ["Modalverben","können, wollen, müssen ใช้ตัวผันในตำแหน่งที่ 2 และกริยาหลักไปท้ายประโยค","Ich kann gut kochen. · Ich muss arbeiten."],
+        ["nicht และ kein","nicht ปฏิเสธกริยาหรือส่วนอื่น · kein ปฏิเสธคำนาม","Ich komme nicht. · Ich habe kein Auto."],
+        ["ประโยคคำถาม","คำถาม Ja/Nein ให้กริยาขึ้นต้น · W-Frage ใช้คำถามก่อนกริยา","Wo wohnst du? · Sprichst du Deutsch?"]
+      ],
+      A2:[
+        ["Perfekt","haben/sein ผันตำแหน่งที่ 2 + Partizip II ท้ายประโยค","Ich habe Pizza gegessen. · Ich bin nach Hause gegangen."],
+        ["Präteritum","sein, haben และ Modalverben นิยมใช้รูปอดีตในภาษาพูด","Ich war müde. · Ich musste arbeiten."],
+        ["ประโยคย่อย","weil, dass, wenn, ob, als ส่งกริยาผันไปท้ายประโยคย่อย","Ich bleibe zu Hause, weil ich krank bin."],
+        ["Dativ","ใช้กับกริยาบางตัวและบุพบท โดยมี der Mann → dem Mann","Ich helfe meiner Mutter. · Das Buch gehört mir."],
+        ["Wechselpräpositionen","ถาม Wo? ใช้ Dativ · ถาม Wohin? ใช้ Akkusativ","Das Buch liegt auf dem Tisch. · Ich lege es auf den Tisch."],
+        ["คำคุณศัพท์และเปรียบเทียบ","เติมท้ายคำคุณศัพท์แล้วเปรียบเทียบด้วย -er และ am -sten","ein großer Mann · älter als · am besten"]
+      ]
+    };
+    const vocab = {
+      A1:[
+        ["der Vater","พ่อ","Väter"],["die Mutter","แม่","Mütter"],["der Bruder","พี่/น้องชาย","Brüder"],["die Schwester","พี่/น้องสาว","Schwestern"],
+        ["das Haus","บ้าน","Häuser"],["die Wohnung","อพาร์ตเมนต์","Wohnungen"],["das Zimmer","ห้อง","Zimmer"],["die Straße","ถนน","Straßen"],
+        ["der Bahnhof","สถานีรถไฟ","Bahnhöfe"],["das Handy","โทรศัพท์มือถือ","Handys"],["die Tasche","กระเป๋า","Taschen"],["der Tisch","โต๊ะ","Tische"],
+        ["lernen","เรียน","lernen"],["essen","กิน","gegessen"],["fahren","ไป/ขับ","gefahren"],["helfen","ช่วย","geholfen"],
+        ["kaufen","ซื้อ","gekauft"],["wohnen","อาศัย","gewohnt"],["sprechen","พูด","gesprochen"],["arbeiten","ทำงาน","gearbeitet"]
+      ],
+      A2:[
+        ["die Apotheke","ร้านขายยา","Apotheken"],["das Medikament","ยา","Medikamente"],["die Erkältung","หวัด","Erkältungen"],["der Termin","นัดหมาย","Termine"],
+        ["die Küche","ห้องครัว","Küchen"],["das Badezimmer","ห้องน้ำ","Badezimmer"],["die Miete","ค่าเช่า","Mieten"],["der Vermieter","ผู้ให้เช่า","Vermieter"],
+        ["die Größe","ไซส์","Größen"],["die Kasse","จุดชำระเงิน","Kassen"],["der Beruf","อาชีพ","Berufe"],["die Bewerbung","การสมัครงาน","Bewerbungen"],
+        ["die Reise","การเดินทาง","Reisen"],["das Hotel","โรงแรม","Hotels"],["die Verspätung","ความล่าช้า","Verspätungen"],["das Wetter","อากาศ","–"],
+        ["buchen","จอง","gebucht"],["umsteigen","เปลี่ยนสาย","umgestiegen"],["verdienen","ได้รับเงิน","verdient"],["bewerben","สมัครงาน","beworben"]
+      ]
+    };
+    const phrases = {
+      A1:[
+        ["ทักทาย","Guten Morgen! / Guten Tag! / Guten Abend!","อรุณสวัสดิ์ / สวัสดีตอนกลางวัน / สวัสดีตอนเย็น"],
+        ["แนะนำตัว","Ich heiße Anna. Ich komme aus Thailand.","ฉันชื่อ Anna ฉันมาจากประเทศไทย"],
+        ["ถามทาง","Entschuldigung, wo ist der Bahnhof?","ขอโทษ สถานีรถไฟอยู่ที่ไหน"],
+        ["ร้านอาหาร","Ich möchte einen Kaffee, bitte.","ขอกาแฟหนึ่งแก้วครับ/ค่ะ"],
+        ["ซื้อของ","Was kostet das? Ich nehme das.","อันนี้ราคาเท่าไร เอาอันนี้"],
+        ["นัดหมาย","Hast du morgen Zeit?","พรุ่งนี้ว่างไหม"],
+        ["ขอโทษ/ขอบคุณ","Entschuldigung! / Danke schön!","ขอโทษ / ขอบคุณมาก"],
+        ["ชวนหรือปฏิเสธ","Ja, gern. / Leider nein.","ได้สิ ยินดี / เสียดายไม่"]
+      ],
+      A2:[
+        ["เล่าเหตุการณ์","Am Wochenende war ich in Hamburg.","สุดสัปดาห์ฉันอยู่ฮัมบูร์ก"],
+        ["ให้เหตุผล","Ich finde, dass … / Ich bin dafür.","ฉันคิดว่า … / ฉันเห็นด้วย"],
+        ["ชวนนัดหมาย","Hast du Lust, ins Kino zu gehen?","อยากไปดูหนังไหม"],
+        ["อาการป่วย","Ich habe Kopfschmerzen.","ฉันปวดหัว"],
+        ["ขอเปลี่ยนสินค้า","Ich möchte das umtauschen.","ขอเปลี่ยนสินค้านี้"],
+        ["จองที่พัก","Ich möchte ein Zimmer für zwei Nächte.","ขอห้องพักสองคืน"],
+        ["ขอร้องสุภาพ","Könnten Sie mir bitte helfen?","ช่วยหน่อยได้ไหมครับ/ค่ะ"],
+        ["โทรศัพท์","Ich rufe wegen der Wohnung an.","ฉันโทรเรื่องห้องพัก"]
+      ]
+    };
+
+    const levelNames = {"home":"ภาพรวม","units":"แผนการเรียน","grammar":"ไวยากรณ์","vocab":"คำศัพท์","phrases":"สำนวนพร้อมใช้","exam":"เตรียมสอบ","quiz":"แบบฝึกหัด"};
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      document.getElementById("crumb").textContent = levelNames[id];
+      document.getElementById("sidebar").classList.remove("open");
+      const pct = id === "quiz" ? 90 : ({units:25,grammar:40,vocab:55,phrases:70,exam:82}[id] || 18);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent = pct > 80 ? "ใกล้จบ" : pct > 18 ? "กำลังเรียน" : "เริ่มต้น";
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showView(b.dataset.go)));
+    document.getElementById("menuBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+
+    function renderUnits(level) {
+      const grid = document.getElementById("unitGrid");
+      grid.innerHTML = units[level].map((name,i)=>`<article class="unit-card"><div class="unit-num">${i+1}</div><div><h3>${level}-${i+1} · ${name}</h3><p>${i%3===0?"หลักการสื่อสาร":"ไวยากรณ์และงานปลายหน่วย"}</p></div><div class="unit-arrow">›</div></article>`).join("");
+    }
+    renderUnits("A1");
+    document.querySelectorAll("[data-unit-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-unit-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderUnits(b.dataset.unitLevel)}));
+
+    function renderGrammar(level) {
+      document.getElementById("grammarList").innerHTML = grammar[level].map((g,i)=>`<div class="accordion-item ${i===0?"open":""}"><button class="accordion-btn"><span>${g[0]}</span><span>${i===0?"−":"+"}</span></button><div class="accordion-body"><div class="rule">${g[1]}</div><div class="example">${g[2]}</div></div></div>`).join("");
+      document.querySelectorAll(".accordion-btn").forEach(btn=>btn.addEventListener("click",()=>{const item=btn.parentElement;item.classList.toggle("open");btn.lastElementChild.textContent=item.classList.contains("open")?"−":"+";}));
+    }
+    renderGrammar("A1");
+    document.querySelectorAll("[data-grammar-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-grammar-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGrammar(b.dataset.grammarLevel)}));
+
+    let vocabLevel="A1";
+    function renderVocab() {
+      const q=document.getElementById("vocabSearch").value.trim().toLowerCase();
+      const words=vocab[vocabLevel].filter(w=>w.join(" ").toLowerCase().includes(q));
+      document.getElementById("vocabGrid").innerHTML=words.map(w=>`<article class="word-card"><strong>${w[0]}</strong><span>${w[1]}</span>${w[2]&&w[2]!=="–"?`<small>พหูพจน์/อดีต: ${w[2]}</small>`:""}</article>`).join("") || '<p style="color:var(--muted)">ไม่พบคำศัพท์</p>';
+    }
+    renderVocab();
+    document.getElementById("vocabSearch").addEventListener("input",renderVocab);
+    document.querySelectorAll("[data-vocab-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vocab-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");vocabLevel=b.dataset.vocabLevel;renderVocab()}));
+
+    let phraseLevel="A1";
+    function renderPhrases(){document.getElementById("phraseList").innerHTML=phrases[phraseLevel].map(p=>`<article class="phrase"><strong>${p[0]}</strong><div><div class="example">${p[1]}</div><span>${p[2]}</span></div></article>`).join("")}
+    renderPhrases();
+    document.querySelectorAll("[data-phrase-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-phrase-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");phraseLevel=b.dataset.phraseLevel;renderPhrases()}));
+
+    function renderExam(level){
+      const a1 = [['Hören','20 นาที','ฟัง 15 ข้อ'],['Lesen','25 นาที','อ่าน 15 ข้อ'],['Schreiben','20 นาที','ฟอร์ม 5 จุด + ข้อความ 30 คำ'],['Sprechen','≈15 นาที','แนะนำตัว ถามตอบ ขอร้อง']];
+      const a2 = [['Lesen','30 นาที','4 ส่วน · 20 ข้อ'],['Hören','30 นาที','4 ส่วน · 20 ข้อ'],['Schreiben','30 นาที','ข้อความ 2 ส่วน · 25 คะแนน'],['Sprechen','≈15 นาที','คู่สนทนา · 25 คะแนน']];
+      document.getElementById("examContent").innerHTML=`<div class="exam-grid">${(level==="A1"?a1:a2).map(x=>`<article class="exam-card"><strong>${x[0]}</strong><span>${x[1]}</span><span>${x[2]}</span></article>`).join("")}</div><div class="rule" style="margin-top:16px"><strong>เกณฑ์ผ่าน:</strong> ${level==="A1"?"รวม 60/100 จากทุกส่วน":"รวม 60/100 โดยเขียนอย่างน้อย 45/75 และพูดอย่างน้อย 15/25"} · ตรวจรูปแบบล่าสุดกับศูนย์สอบก่อนสมัคร</div>`;
+    }
+    renderExam("A1");
+    document.querySelectorAll("[data-exam-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-exam-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderExam(b.dataset.examLevel)}));
+
+    let questions=[], quizItems=[], quizIndex=0, quizScore=0, quizAnswered=false, quizFilter="all";
+    async function loadQuestions(){
+      try { const r=await fetch("questions.json"); questions=await r.json(); startQuiz(); }
+      catch(e){ document.getElementById("quizShell").innerHTML='<p>ไม่สามารถโหลดข้อสอบได้ กรุณาใช้เว็บผ่าน Local Server</p>'; }
+    }
+    function startQuiz(){quizItems=quizFilter==="all"?[...questions]:questions.filter(q=>q.level===quizFilter);quizIndex=0;quizScore=0;renderQuiz();}
+    function renderQuiz(){
+      const shell=document.getElementById("quizShell");
+      if(!quizItems.length){shell.innerHTML="<p>ไม่พบข้อสอบ</p>";return;}
+      if(quizIndex>=quizItems.length){shell.innerHTML=`<div class="quiz-card"><div class="eyebrow">Complete</div><div class="score">${quizScore}/${quizItems.length}</div><p>คะแนนของคุณ</p><button class="primary" id="restartQuiz">ทำใหม่อีกครั้ง</button></div>`;document.getElementById("restartQuiz").addEventListener("click",startQuiz);return;}
+      const q=quizItems[quizIndex];quizAnswered=false;
+      shell.innerHTML=`<div class="quiz-meta"><span>${q.level} · ${q.topic}</span><span>ข้อ ${quizIndex+1}/${quizItems.length}</span></div><div class="quiz-card"><div class="eyebrow">Choose the answer</div><div class="quiz-question">${q.question}</div><div style="color:var(--muted);margin-bottom:12px">${q.hint_th}</div><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-answer="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div><div class="quiz-feedback" id="feedback">เลือกคำตอบที่ถูกต้อง</div><div class="quiz-actions"><button class="primary" id="nextBtn">ข้อถัดไป →</button></div></div>`;
+      document.querySelectorAll(".quiz-option").forEach(btn=>btn.addEventListener("click",()=>answerQuiz(Number(btn.dataset.answer),q)));
+      document.getElementById("nextBtn").addEventListener("click",()=>{quizIndex++;renderQuiz();});
+    }
+    function answerQuiz(index,q){
+      if(quizAnswered)return;quizAnswered=true;
+      document.querySelectorAll(".quiz-option").forEach((b,i)=>{b.disabled=true;if(i===q.answer_index)b.classList.add("correct");if(i===index&&i!==q.answer_index)b.classList.add("wrong");});
+      if(index===q.answer_index){quizScore++;document.getElementById("feedback").innerHTML=`<strong style="color:var(--green)">ถูกต้อง!</strong> ${q.explanation_th}`;}else{document.getElementById("feedback").innerHTML=`<strong style="color:var(--red)">ยังไม่ถูก</strong> · ${q.explanation_th}`;}
+    }
+    document.querySelectorAll("[data-quiz-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-quiz-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");quizFilter=b.dataset.quizLevel;if(questions.length)startQuiz()}));
+    loadQuestions();
+  </script>
+</body>
+</html>
