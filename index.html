@@ -121,6 +121,30 @@
     .unit-complete-bar { display:flex; align-items:center; justify-content:flex-end; margin-top:16px; }
     .unit-complete-bar button { border:0; border-radius:10px; padding:11px 16px; background:var(--green); color:#fff; font-weight:700; }
     .unit-complete-bar button.reset { background:#ece9e1; color:var(--ink); }
+    .course-steps { display:flex; gap:8px; margin-bottom:18px; }
+    .course-step { flex:1; padding:10px 12px; border-radius:10px; background:#f0ede5; color:var(--muted); font-size:13px; font-weight:700; }
+    .course-step.current { background:#1d2938; color:#fff; }
+    .course-step.done { background:#e2f1e8; color:var(--green); }
+    .course-content { max-width:860px; line-height:1.75; }
+    .course-content h4 { margin:20px 0 8px; color:var(--ink); }
+    .course-content p { margin:8px 0; color:var(--muted); }
+    .lesson-note { padding:12px 14px; border-radius:10px; background:#fbf5dd; color:var(--ink); }
+    .lesson-vocab { width:100%; border-collapse:collapse; margin:10px 0 18px; }
+    .lesson-vocab th,.lesson-vocab td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; }
+    .lesson-vocab th { background:#f5f2ea; }
+    .lesson-vocab td:first-child { color:var(--blue); font-weight:700; }
+    .lesson-action { margin-top:20px; }
+    .exercise-list { display:grid; gap:12px; }
+    .exercise-question { border:1px solid var(--line); border-radius:12px; padding:14px; background:#fff; }
+    .exercise-question legend { padding:0 6px; font-weight:700; }
+    .exercise-option { display:flex; gap:9px; align-items:flex-start; margin:8px 0; padding:9px 10px; border:1px solid #eee9df; border-radius:9px; cursor:pointer; }
+    .exercise-option:has(input:checked) { border-color:var(--blue); background:#f1f5fb; }
+    .exercise-option input { margin-top:4px; accent-color:var(--blue); }
+    .exercise-feedback { margin-top:14px; padding:13px; border-radius:10px; background:#f2efe7; line-height:1.6; }
+    .exercise-feedback.pass { background:#e7f4eb; color:#236449; }
+    .exercise-feedback.retry { background:#fff1e8; color:#854c22; }
+    .course-actions { display:flex; justify-content:space-between; gap:10px; margin-top:16px; }
+    .course-actions .primary:disabled { opacity:.48; cursor:not-allowed; }
     .accordion { display:grid; gap:10px; }
     .accordion-item { border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
     .accordion-btn { width:100%; border:0; background:transparent; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; text-align:left; color:var(--ink); font-weight:700; }
@@ -178,6 +202,9 @@
       .vocab-grid { grid-template-columns:1fr; }
       .phrase { grid-template-columns:1fr; gap:5px; }
       .exam-grid { grid-template-columns:1fr; }
+      .course-steps { flex-direction:column; }
+      .course-actions { flex-direction:column; }
+      .lesson-vocab { font-size:13px; }
     }
   </style>
 </head>
@@ -384,7 +411,31 @@
     };
     let currentUnitLevel="A1";
     let currentUnitIndex=null;
+    const a11Questions = [
+      {question:"จะแนะนำชื่อว่า “ฉันชื่อ Anna” อย่างไร",options:["Ich heiße Anna.","Ich komme Anna.","Ich wohne Anna."],answer:0,why:"Ich heiße … ใช้บอกชื่อ"},
+      {question:"เติมคำให้ถูก: Ich ___ aus Thailand. (มาจาก)",options:["wohne","komme","heiße"],answer:1,why:"ใช้ kommen aus เพื่อบอกประเทศหรือถิ่นที่มา: Ich komme aus Thailand."},
+      {question:"เติมกริยาให้ถูก: Du ___ aus Thailand. (kommen)",options:["komme","kommt","kommst"],answer:2,why:"สรรพนาม du ใช้กริยาลงท้าย -st: du kommst"},
+      {question:"“เธออาศัยอยู่ใน Bangkok” ข้อใดถูกต้อง",options:["Sie wohnen in Bangkok.","Sie wohnt in Bangkok.","Sie wohnst in Bangkok."],answer:1,why:"er/sie/es wohnen ผันเป็น wohnt"},
+      {question:"ต้องการถามอย่างสุภาพว่า “คุณอาศัยอยู่ที่ไหน” ควรพูดว่าอะไร",options:["Wo wohnen Sie?","Wo Sie wohnen?","Wie wohnen Sie?"],answer:0,why:"W-Frage: คำถาม + กริยา + ประธาน เช่น Wo wohnen Sie?"}
+    ];
+    function getA11State(){
+      try{
+        const saved=JSON.parse(localStorage.getItem("sts-course-v1-A1-0")||"{}");
+        return {learned:!!saved.learned,answers:Array.isArray(saved.answers)?saved.answers:[],submitted:!!saved.submitted,passed:!!saved.passed,score:Number.isInteger(saved.score)?saved.score:null,completed:!!saved.completed,stage:[1,2,3].includes(saved.stage)?saved.stage:null};
+      }catch(error){
+        console.error("Could not read A1-1 course progress",error);
+        return {learned:false,answers:[],submitted:false,passed:false,score:null,completed:false,stage:null};
+      }
+    }
+    function saveA11State(state){
+      localStorage.setItem("sts-course-v1-A1-0",JSON.stringify(state));
+      updateOverallProgress();
+    }
     function getUnitProgress(level,index){
+      if(level==="A1"&&index===0){
+        const state=getA11State();
+        return [state.learned,state.passed,state.completed].flatMap((done,i)=>done?[i]:[]);
+      }
       return JSON.parse(localStorage.getItem(`sts-unit-${level}-${index}`)||"[]");
     }
     function setUnitProgress(level,index,doneLessons){
@@ -415,6 +466,10 @@
     function openUnit(index){
       currentUnitIndex=index;
       const level=currentUnitLevel;
+      if(level==="A1"&&index===0){
+        renderA11Unit();
+        return;
+      }
       const lessons=unitLessons[level][index];
       const done=getUnitProgress(level,index);
       document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>${level}-${index+1} · ${units[level][index]}</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="lesson-grid"><article class="lesson-card ${done.includes(0)?"done":""}"><strong>1. เรียนเนื้อหา</strong><p>${lessons[0]}<br>${lessons[1]}</p><button data-lesson="0">${done.includes(0)?"✓ เรียนแล้ว":"ทำเครื่องหมายว่าเรียนแล้ว"}</button></article><article class="lesson-card ${done.includes(1)?"done":""}"><strong>2. ฝึกด้วยตัวเอง</strong><p>${lessons[2]}</p><button data-lesson="1">${done.includes(1)?"✓ ฝึกแล้ว":"ทำเครื่องหมายว่าฝึกแล้ว"}</button></article><article class="lesson-card ${done.includes(2)?"done":""}"><strong>3. ยืนยันผล</strong><p>ทบทวนจากไวยากรณ์ คำศัพท์ และสำนวนของหน่วยนี้</p><button data-lesson="2">${done.includes(2)?"✓ ทบทวนแล้ว":"ทำเครื่องหมายว่าทบทวนแล้ว"}</button></article></div><div class="unit-complete-bar"><button id="finishUnit">${done.length===3?"กลับไปหน้าหน่วย":"จบหน่วยนี้"}</button></div></div></section>`;
@@ -427,6 +482,77 @@
         const arr=getUnitProgress(level,index); if(arr.length===3){document.getElementById("unitDetail").innerHTML="";return;}
         setUnitProgress(level,index,[0,1,2]);openUnit(index);renderUnits(level);
       });
+      document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+    function renderA11Unit(){
+      const state=getA11State();
+      const step=state.completed?3:state.stage||(state.passed?3:state.learned?2:1);
+      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed?"done":""}">${n<step||state.completed?"✓":n}. ${["เรียนเนื้อหา","ทำแบบฝึกหัด","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
+      let body="";
+      if(step===1){
+        body=`<div class="course-content">
+          <p>บทนี้จะช่วยให้คุณทักทาย แนะนำตัว และถามข้อมูลพื้นฐานเป็นภาษาเยอรมันได้</p>
+          <h4>1. ทักทายและกล่าวลา</h4>
+          <table class="lesson-vocab"><thead><tr><th>Deutsch</th><th>ใช้เมื่อ</th><th>ความหมาย</th></tr></thead><tbody>
+            <tr><td>Hallo!</td><td>ไม่เป็นทางการ</td><td>สวัสดี</td></tr>
+            <tr><td>Guten Morgen!</td><td>ตอนเช้า</td><td>อรุณสวัสดิ์</td></tr>
+            <tr><td>Guten Tag!</td><td>กลางวัน / สุภาพ</td><td>สวัสดี</td></tr>
+            <tr><td>Guten Abend!</td><td>ตอนเย็น</td><td>สวัสดีตอนเย็น</td></tr>
+            <tr><td>Tschüss!</td><td>ไม่เป็นทางการ</td><td>บ๊ายบาย</td></tr>
+            <tr><td>Auf Wiedersehen!</td><td>สุภาพ</td><td>ลาก่อน</td></tr>
+          </tbody></table>
+          <h4>2. แนะนำตัวเอง</h4>
+          <table class="lesson-vocab"><thead><tr><th>ประโยค</th><th>ความหมาย</th></tr></thead><tbody>
+            <tr><td>Ich heiße Mali.</td><td>ฉันชื่อมะลิ</td></tr>
+            <tr><td>Ich komme aus Thailand.</td><td>ฉันมาจากประเทศไทย</td></tr>
+            <tr><td>Ich wohne in Bangkok.</td><td>ฉันอาศัยอยู่ในกรุงเทพฯ</td></tr>
+            <tr><td>Ich bin 20 Jahre alt.</td><td>ฉันอายุ 20 ปี</td></tr>
+            <tr><td>Ich spreche ein bisschen Deutsch.</td><td>ฉันพูดภาษาเยอรมันได้นิดหน่อย</td></tr>
+          </tbody></table>
+          <h4>3. สรรพนามและกริยาที่ใช้บ่อย</h4>
+          <table class="lesson-vocab"><thead><tr><th>สรรพนาม</th><th>sein (เป็น/อยู่/คือ)</th><th>heißen (ชื่อ)</th><th>kommen (มา)</th><th>wohnen (อาศัย)</th></tr></thead><tbody>
+            <tr><td>ich (ฉัน)</td><td>bin</td><td>heiße</td><td>komme</td><td>wohne</td></tr>
+            <tr><td>du (คุณ/เธอ)</td><td>bist</td><td>heißt</td><td>kommst</td><td>wohnst</td></tr>
+            <tr><td>er/sie (เขา/เธอ)</td><td>ist</td><td>heißt</td><td>kommt</td><td>wohnt</td></tr>
+            <tr><td>wir (พวกเรา)</td><td>sind</td><td>heißen</td><td>kommen</td><td>wohnen</td></tr>
+            <tr><td>Sie (คุณแบบสุภาพ)</td><td>sind</td><td>heißen</td><td>kommen</td><td>wohnen</td></tr>
+          </tbody></table>
+          <div class="lesson-note"><strong>จำไว้:</strong> ประโยคบอกเล่าภาษาเยอรมันมักวางกริยาที่ผันแล้วไว้ตำแหน่งที่ 2 — <span class="example">Ich wohne in Bangkok.</span> / <span class="example">Heute wohne ich in Bangkok.</span></div>
+          <h4>4. คำถามสำหรับทำความรู้จัก</h4>
+          <p><span class="example">Wie heißen Sie?</span> = คุณชื่ออะไร (สุภาพ) · <span class="example">Woher kommen Sie?</span> = คุณมาจากไหน · <span class="example">Wo wohnen Sie?</span> = คุณอาศัยอยู่ที่ไหน</p>
+          <p><strong>ตัวอย่างบทสนทนา</strong><br><span class="example">A: Guten Tag! Wie heißen Sie?<br>B: Ich heiße Mali. Und Sie?<br>A: Ich heiße Anna. Woher kommen Sie?<br>B: Ich komme aus Thailand. Ich wohne in Bangkok.</span></p>
+        </div><div class="lesson-action"><button class="primary" id="markA11Read">อ่านจบแล้ว ไปทำแบบฝึกหัด →</button></div>`;
+      }else if(step===2){
+        const submitted=state.submitted;
+        const feedback= submitted
+          ? `<div class="exercise-feedback ${state.passed?"pass":"retry"}"><strong>${state.passed?"ผ่านแล้ว!":"ยังไม่ผ่าน ลองทบทวนแล้วทำใหม่"}</strong><br>ได้ ${state.score}/5 คะแนน — ต้องได้อย่างน้อย 4/5 คะแนนจึงผ่าน<br>${a11Questions.map((q,i)=>`${i+1}. ${q.why}`).join("<br>")}</div>`
+          :"";
+        body=`<div class="course-content"><p>เลือกคำตอบที่ถูกต้องให้ครบทั้ง 5 ข้อ แล้วกดตรวจคำตอบ ต้องได้อย่างน้อย 4 ข้อจึงจะไปขั้นยืนยันผลได้</p></div><div class="exercise-list">${a11Questions.map((q,i)=>`<fieldset class="exercise-question"><legend>${i+1}. ${q.question}</legend>${q.options.map((option,j)=>`<label class="exercise-option"><input type="radio" name="a11-q${i}" value="${j}" ${state.answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${option}</span></label>`).join("")}</fieldset>`).join("")}</div>${feedback}<div class="course-actions"><button class="secondary" id="backA11Lesson">← กลับไปอ่านเนื้อหา</button>${submitted&&!state.passed?'<button class="primary" id="retryA11Quiz">ลองทำแบบฝึกหัดอีกครั้ง</button>':!submitted?'<button class="primary" id="checkA11Quiz">ตรวจคำตอบ</button>':'<button class="primary" id="continueA11Confirm">ไปยืนยันผล →</button>'}</div>`;
+      }else{
+        body=state.completed
+          ?`<div class="exercise-feedback pass"><strong>ยืนยันผ่านเรียบร้อย!</strong><br>คุณทำแบบฝึกหัดได้ ${state.score}/5 คะแนน และจบหน่วย A1-1 แล้ว ความคืบหน้าถูกบันทึกไว้ในเบราว์เซอร์นี้</div><div class="course-actions"><span></span><button class="primary" id="closeA11Course">กลับไปแผนการเรียน</button></div>`
+          :`<div class="exercise-feedback pass"><strong>ผ่านแบบฝึกหัดด้วยคะแนน ${state.score}/5</strong><br>ยืนยันว่าคุณพร้อมแนะนำตัวและถามข้อมูลพื้นฐานเป็นภาษาเยอรมัน</div><div class="course-actions"><button class="secondary" id="backA11Quiz">← กลับไปดูผลแบบฝึกหัด</button><button class="primary" id="confirmA11Pass">ยืนยันว่าผ่านและจบหน่วย ✓</button></div>`;
+      }
+      document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>A1-1 · ทักทายและแนะนำตัว</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="course-steps">${stepHtml}</div>${body}</div></section>`;
+      document.querySelector(".close-detail").addEventListener("click",()=>document.getElementById("unitDetail").innerHTML="");
+      const listen=(id,handler)=>{const el=document.getElementById(id);if(el)el.addEventListener("click",handler);};
+      listen("markA11Read",()=>{const next=getA11State();next.learned=true;next.stage=next.passed?3:2;saveA11State(next);renderA11Unit();});
+      listen("backA11Lesson",()=>{const next=getA11State();next.stage=1;saveA11State(next);renderA11Unit();});
+      listen("checkA11Quiz",()=>{
+        const next=getA11State();
+        const selected=a11Questions.map((_,i)=>{const answer=document.querySelector(`input[name="a11-q${i}"]:checked`);return answer?Number(answer.value):null;});
+        if(selected.some(answer=>answer===null)){document.getElementById("a11QuizError")?.remove();const error=document.createElement("div");error.id="a11QuizError";error.className="exercise-feedback retry";error.textContent="กรุณาตอบให้ครบทั้ง 5 ข้อก่อนตรวจคำตอบ";document.querySelector(".exercise-list").after(error);return;}
+        const score=selected.reduce((sum,answer,i)=>sum+(answer===a11Questions[i].answer?1:0),0);
+        next.answers=selected;next.submitted=true;next.score=score;next.passed=score>=4;next.stage=next.passed?3:2;saveA11State(next);renderA11Unit();
+      });
+      listen("retryA11Quiz",()=>{const next=getA11State();next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=2;saveA11State(next);renderA11Unit();});
+      listen("continueA11Confirm",()=>{const next=getA11State();if(!next.passed)return;next.stage=3;saveA11State(next);renderA11Unit();});
+      listen("backA11Quiz",()=>{const next=getA11State();next.stage=2;saveA11State(next);renderA11Unit();});
+      listen("confirmA11Pass",()=>{const next=getA11State();if(!next.passed)return;next.completed=true;next.stage=3;saveA11State(next);renderA11Unit();renderUnits("A1");});
+      listen("closeA11Course",()=>document.getElementById("unitDetail").innerHTML="");
+      document.querySelectorAll('input[name^="a11-q"]').forEach(input=>input.addEventListener("change",()=>{
+        const next=getA11State();const i=Number(input.name.replace("a11-q",""));next.answers[i]=Number(input.value);saveA11State(next);
+      }));
       document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
     renderUnits("A1");
