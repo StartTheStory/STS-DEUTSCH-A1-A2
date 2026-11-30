@@ -131,6 +131,9 @@
     .course-step.current { background:#1d2938; color:#fff; }
     .course-step.done { background:#e2f1e8; color:var(--green); }
     .course-content { max-width:860px; line-height:1.75; }
+    .practice-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 12px; padding:12px 14px; border-radius:10px; background:#f5f2ea; }
+    .practice-head p { margin:0; color:var(--muted); line-height:1.6; }
+    .practice-count { flex:none; color:var(--blue); font-size:13px; font-weight:800; }
     .course-content h4 { margin:20px 0 8px; color:var(--ink); }
     .course-content p { margin:8px 0; color:var(--muted); }
     .lesson-note { padding:12px 14px; border-radius:10px; background:#fbf5dd; color:var(--ink); }
@@ -209,6 +212,7 @@
       .exam-grid { grid-template-columns:1fr; }
       .course-steps { flex-direction:column; }
       .course-actions { flex-direction:column; }
+      .practice-head { align-items:flex-start; flex-direction:column; }
       .lesson-vocab { font-size:13px; }
     }
   </style>
@@ -421,7 +425,12 @@
       {question:"เติมคำให้ถูก: Ich ___ aus Thailand. (มาจาก)",options:["wohne","komme","heiße"],answer:1,why:"ใช้ kommen aus เพื่อบอกประเทศหรือถิ่นที่มา: Ich komme aus Thailand."},
       {question:"เติมกริยาให้ถูก: Du ___ aus Thailand. (kommen)",options:["komme","kommt","kommst"],answer:2,why:"สรรพนาม du ใช้กริยาลงท้าย -st: du kommst"},
       {question:"“เธออาศัยอยู่ใน Bangkok” ข้อใดถูกต้อง",options:["Sie wohnen in Bangkok.","Sie wohnt in Bangkok.","Sie wohnst in Bangkok."],answer:1,why:"er/sie/es wohnen ผันเป็น wohnt"},
-      {question:"ต้องการถามอย่างสุภาพว่า “คุณอาศัยอยู่ที่ไหน” ควรพูดว่าอะไร",options:["Wo wohnen Sie?","Wo Sie wohnen?","Wie wohnen Sie?"],answer:0,why:"W-Frage: คำถาม + กริยา + ประธาน เช่น Wo wohnen Sie?"}
+      {question:"ต้องการถามอย่างสุภาพว่า “คุณอาศัยอยู่ที่ไหน” ควรพูดว่าอะไร",options:["Wo wohnen Sie?","Wo Sie wohnen?","Wie wohnen Sie?"],answer:0,why:"W-Frage: คำถาม + กริยา + ประธาน เช่น Wo wohnen Sie?"},
+      {question:"A: Wie geht es dir? B: ___",options:["Mir geht es gut, danke.","Ich heiße gut.","Ich komme gut."],answer:0,why:"Mir geht es gut, danke = ฉันสบายดี ขอบคุณ"},
+      {question:"ถามเพื่อนว่า “คุณมาจากที่ไหน”",options:["Woher kommst du?","Wohin kommst du?","Wo kommst du?"],answer:0,why:"Woher fragen nach Herkunft: Woher kommst du?"},
+      {question:"“ฉันอายุ 24 ปี” พูดว่าอย่างไร",options:["Ich bin 24 Jahre alt.","Ich habe 24 Jahre.","Ich heiße 24 Jahre."],answer:0,why:"อายุใช้ sein: Ich bin … Jahre alt"},
+      {question:"เติมคำ: Wir ___ in Bangkok. (wohnen)",options:["wohne","wohnt","wohnen"],answer:2,why:"ประธาน wir ใช้กริยารูป wohnen"},
+      {question:"คำถาม “คุณพูดภาษาอะไร” คือข้อใด",options:["Welche Sprachen sprechen Sie?","Wie Sprachen Sie sprechen?","Wo sprechen Sie Sprache?"],answer:0,why:"Welche Sprachen? ใช้ถามว่าพูดภาษาใดบ้าง"}
     ];
     const a1CourseUnits = {
       1:{
@@ -587,39 +596,392 @@
         ]
       }
     };
+    const a1CourseEnhancements = {
+      1:{
+        sections:[
+          {title:"4. ถามตารางเรียนและช่วงเวลา",text:"ใช้ von … bis เพื่อบอกช่วงเวลา และคำถาม Wann? เพื่อถามว่าเมื่อไร",examples:[["Der Kurs ist von 9 bis 12 Uhr.","คอร์สเรียนตั้งแต่ 9 ถึง 12 โมง"],["Wann hast du Zeit?","คุณว่างเมื่อไร"],["Am Samstag um 10 Uhr.","วันเสาร์เวลา 10 โมง"]]},
+          {title:"5. อ่านและพูดวันที่",text:"วันที่ใช้เลขลำดับ เช่น am ersten Mai (วันที่ 1 พฤษภาคม) และ am fünften Mai (วันที่ 5 พฤษภาคม)",examples:[["am ersten Januar","วันที่ 1 มกราคม"],["am dritten Oktober","วันที่ 3 ตุลาคม"],["Mein Geburtstag ist am 5. Mai.","วันเกิดของฉันคือวันที่ 5 พฤษภาคม"]]}
+        ],
+        questions:[
+          {question:"Der Unterricht ist ___ 9 ___ 12 Uhr.",options:["von … bis","am … um","im … bis"],answer:0,why:"von … bis ใช้บอกช่วงเริ่มต้นถึงสิ้นสุด: von 9 bis 12 Uhr"},
+          {question:"Welche Frage fragt nach einer Uhrzeit?",options:["Wie spät ist es?","Wo ist die Uhr?","Wer ist spät?"],answer:0,why:"Wie spät ist es? ใช้ถามเวลา"},
+          {question:"เรานัดกันวันศุกร์เวลา 18 นาฬิกา: Wir treffen uns ___.",options:["im Freitag um 18 Uhr","am Freitag um 18 Uhr","um Freitag am 18 Uhr"],answer:1,why:"ใช้ am กับวัน และ um กับเวลา: am Freitag um 18 Uhr"},
+          {question:"วันที่ 3 ตุลาคม พูดว่าอย่างไร",options:["am dritten Oktober","im dritte Oktober","um drei Oktober"],answer:0,why:"วันที่ใช้ am + เลขลำดับ: am dritten Oktober"},
+          {question:"“พรุ่งนี้ฉันมีเวลา” ข้อใดถูกต้อง",options:["Morgen habe ich Zeit.","Morgen ich habe Zeit.","Ich morgen Zeit habe."],answer:0,why:"เมื่อขึ้นต้นด้วย Morgen กริยาที่ผันแล้วอยู่ตำแหน่งที่ 2"}
+        ]
+      },
+      2:{
+        sections:[
+          {title:"4. dein และคำแสดงความเป็นเจ้าของ",text:"dein แปลว่าของคุณ และเติม -e เมื่อคำนามเป็นเพศหญิงหรือพหูพจน์ในตัวอย่างพื้นฐาน",examples:[["dein Bruder","พี่/น้องชายของคุณ"],["deine Schwester","พี่/น้องสาวของคุณ"],["deine Eltern","พ่อแม่ของคุณ"]]},
+          {title:"5. กรรมตรงหลัง haben",text:"เมื่อพูดว่ามีสิ่งใด der/ein เพศชายเปลี่ยนเป็น den/einen ส่วนเพศหญิงและกลางไม่เปลี่ยนรูปในรูปนี้",examples:[["Ich habe einen Bruder.","ฉันมีพี่/น้องชายหนึ่งคน"],["Sie hat eine Schwester.","เธอมีพี่/น้องสาวหนึ่งคน"],["Wir haben ein Kind.","พวกเรามีลูกหนึ่งคน"]]}
+        ],
+        questions:[
+          {question:"Ist das ___ Bruder? (พี่ชายของคุณ)",options:["deine","dein","deinen"],answer:1,why:"Bruder เป็นเพศชาย และเป็นประธานในคำถามนี้ ใช้ dein Bruder"},
+          {question:"Das sind ___ Eltern. (พ่อแม่ของคุณ)",options:["dein","deine","deinen"],answer:1,why:"Eltern เป็นพหูพจน์ ใช้ deine"},
+          {question:"Ich habe ___ Bruder. (ein)",options:["ein","einen","eine"],answer:1,why:"Bruder เป็นกรรมตรงเพศชาย: einen Bruder"},
+          {question:"Sie hat ___ Schwester.",options:["einen","eine","ein"],answer:1,why:"Schwester เป็นเพศหญิง: eine Schwester"},
+          {question:"ประโยคใดถามว่า “คุณมีพี่น้องไหม”",options:["Hast du Geschwister?","Bist du Geschwister?","Wo sind Geschwister?"],answer:0,why:"ใช้ haben ถามว่ามีหรือไม่: Hast du …?"}
+        ]
+      },
+      3:{
+        sections:[
+          {title:"4. nicht กับ kein",text:"ใช้ kein ปฏิเสธคำนามที่มี ein/ไม่มี Artikel และใช้ nicht ปฏิเสธคำกริยาหรือข้อมูลอื่น",examples:[["Ich trinke keinen Kaffee.","ฉันไม่ดื่มกาแฟ"],["Ich esse die Suppe nicht.","ฉันไม่กินซุป"],["Das ist nicht teuer.","สิ่งนี้ไม่แพง"]]},
+          {title:"5. บทสนทนาในร้านอาหาร",text:"ฟังคำถามจากพนักงานและตอบสั้น ๆ อย่างสุภาพ",examples:[["Was möchten Sie?","รับอะไรดีครับ/คะ"],["Möchten Sie noch etwas?","รับอย่างอื่นเพิ่มไหม"],["Nein, danke. Die Rechnung, bitte.","ไม่แล้ว ขอบิลด้วยครับ/ค่ะ"]]}
+        ],
+        questions:[
+          {question:"“ฉันไม่ดื่มกาแฟ” ข้อใดถูกต้อง",options:["Ich trinke keinen Kaffee.","Ich trinke nicht Kaffee kein.","Ich trinke keine Kaffee."],answer:0,why:"Kaffee เป็นเพศชาย ใช้ keinen ปฏิเสธคำนาม"},
+          {question:"“อาหารนี้ไม่แพง” ควรใช้คำใด: Das Essen ist ___ teuer.",options:["kein","nicht","keinen"],answer:1,why:"nicht ใช้ปฏิเสธคำคุณศัพท์ teuer"},
+          {question:"ต้องการพูดว่า “ขอน้ำหนึ่งแก้ว”",options:["Ein Glas Wasser, bitte.","Ein Wasser Glas du.","Wasser kostet bitte."],answer:0,why:"Ein Glas Wasser, bitte เป็นคำขอสุภาพและเป็นธรรมชาติ"},
+          {question:"พนักงานถาม “Möchten Sie noch etwas?” ถ้าต้องการปฏิเสธสุภาพตอบว่าอย่างไร",options:["Nein, danke.","Ich bin aus Thailand.","Wie viel Uhr?"],answer:0,why:"Nein, danke = ไม่แล้ว ขอบคุณ"},
+          {question:"Ich nehme ___ Salat. (der Salat)",options:["der","den","dem"],answer:1,why:"Salat เป็นกรรมตรงเพศชาย: den Salat"}
+        ]
+      },
+      4:{
+        sections:[
+          {title:"4. ถามไซส์และลองเสื้อผ้า",text:"ใช้คำถามสุภาพและวลีที่ร้านเสื้อผ้า",examples:[["Haben Sie das in Größe M?","มีไซส์ M ไหม"],["Kann ich das anprobieren?","ฉันลองได้ไหม"],["Das passt mir gut.","ตัวนี้พอดีกับฉัน"]]},
+          {title:"5. แยก müssen, können และ möchten",text:"müssen คือจำเป็นต้อง, können คือสามารถ, möchten คืออยากได้อย่างสุภาพ",examples:[["Ich muss bezahlen.","ฉันต้องจ่ายเงิน"],["Kann ich mit Karte zahlen?","ฉันจ่ายด้วยบัตรได้ไหม"],["Ich möchte die blaue Jacke.","ฉันอยากได้แจ็กเก็ตสีน้ำเงิน"]]}
+        ],
+        questions:[
+          {question:"ต้องการถามว่า “ฉันลองตัวนี้ได้ไหม”",options:["Kann ich das anprobieren?","Muss ich das anprobieren?","Wo ich das anprobiere?"],answer:0,why:"Kann ich …? ใช้ถามว่าสามารถทำได้ไหม"},
+          {question:"“ฉันต้องจ่ายเงิน” ใช้ Modalverb ใด",options:["kann","muss","möchte"],answer:1,why:"müssen ใช้บอกความจำเป็น: ich muss"},
+          {question:"Wir ___ heute ein Hemd kaufen. (อยาก)",options:["wollen","will","wollt"],answer:0,why:"ประธาน wir ใช้ wollen"},
+          {question:"ประโยคใดวางกริยาหลักถูกต้อง",options:["Du kannst bezahlen mit Karte.","Du kannst mit Karte bezahlen.","Du mit Karte kannst bezahlen."],answer:1,why:"Modalverb อยู่ตำแหน่ง 2 และ bezahlen อยู่ท้าย"},
+          {question:"ไซส์ M ภาษาเยอรมันพูดว่าอย่างไร",options:["Größe M","M Preis","M Farbe"],answer:0,why:"Größe แปลว่าไซส์หรือขนาด"}
+        ]
+      },
+      5:{
+        sections:[
+          {title:"4. ลำดับกิจวัตร",text:"เชื่อมหลายเหตุการณ์ด้วย zuerst, dann, danach และ zum Schluss",examples:[["Zuerst stehe ich auf.","ก่อนอื่นฉันตื่นนอน"],["Dann frühstücke ich.","จากนั้นฉันกินอาหารเช้า"],["Zum Schluss gehe ich schlafen.","ท้ายที่สุดฉันเข้านอน"]]},
+          {title:"5. ถามเวลาและความถี่",text:"ใช้ um ถามเวลาที่ทำกิจกรรม และคำบอกความถี่บอกว่าทำบ่อยแค่ไหน",examples:[["Wann stehst du auf?","คุณตื่นนอนกี่โมง"],["Ich stehe um 6 Uhr auf.","ฉันตื่นตอน 6 โมง"],["Ich fahre oft mit dem Bus.","ฉันขึ้นรถบัสบ่อย ๆ"]]}
+        ],
+        questions:[
+          {question:"เลือกตำแหน่งกริยาแยกได้ที่ถูกต้อง: Am Morgen ___ ich ___ . (aufstehen)",options:["aufstehe … –","stehe … auf","auf … stehe"],answer:1,why:"กริยาผัน stehe อยู่ตำแหน่ง 2 และ auf อยู่ท้าย"},
+          {question:"“จากนั้นฉันกินอาหารเช้า” คือข้อใด",options:["Dann frühstücke ich.","Dann ich frühstücke.","Ich dann frühstücke."],answer:0,why:"เมื่อขึ้นต้นด้วย Dann กริยาผันอยู่ตำแหน่ง 2"},
+          {question:"du รูปของ essen คือข้อใด",options:["isst","esst","esse"],answer:0,why:"essen เปลี่ยน e → i ในรูป du: du isst"},
+          {question:"ฉันตื่นตอน 6 โมง: Ich stehe ___ 6 Uhr auf.",options:["am","um","im"],answer:1,why:"ใช้ um กับเวลานาฬิกา"},
+          {question:"คำใดหมายถึง “ท้ายที่สุด”",options:["zuerst","danach","zum Schluss"],answer:2,why:"zum Schluss ใช้ปิดท้ายลำดับกิจกรรม"}
+        ]
+      },
+      6:{
+        sections:[
+          {title:"4. สิ่งของอยู่ตรงไหน",text:"คำถาม Wo? ถามตำแหน่ง เมื่อใช้ in/an/auf ในความหมายตำแหน่ง ให้สังเกต Artikel Dativ",examples:[["Der Stuhl steht neben dem Tisch.","เก้าอี้อยู่ข้างโต๊ะ"],["Die Lampe hängt über dem Bett.","โคมไฟแขวนอยู่เหนือเตียง"],["Das Bild ist an der Wand.","รูปภาพอยู่บนผนัง"]]},
+          {title:"5. อธิบายห้องให้เห็นภาพ",text:"ใช้คำคุณศัพท์และคำเชื่อม und/aber เพื่อให้รายละเอียดมากขึ้น",examples:[["Mein Zimmer ist klein, aber gemütlich.","ห้องฉันเล็กแต่อบอุ่น"],["Die Küche ist hell und modern.","ครัวสว่างและทันสมัย"],["Es gibt einen Tisch und vier Stühle.","มีโต๊ะหนึ่งตัวและเก้าอี้สี่ตัว"]]}
+        ],
+        questions:[
+          {question:"Der Stuhl steht neben ___ Tisch. (der Tisch)",options:["der","den","dem"],answer:2,why:"ระบุตำแหน่ง Wo? ใช้ Dativ: neben dem Tisch"},
+          {question:"Die Lampe hängt über ___ Bett. (das Bett)",options:["dem","den","das"],answer:0,why:"Bett เป็นเพศกลาง Dativ เป็น dem"},
+          {question:"“ห้องฉันเล็กแต่อบอุ่น” คือข้อใด",options:["Mein Zimmer ist klein, aber gemütlich.","Mein Zimmer sind klein und gemütlich.","Mein Zimmer klein ist aber."],answer:0,why:"Zimmer เป็นเอกพจน์ ใช้ ist และ aber เชื่อมสองใจความ"},
+          {question:"ต้องการบอกว่า “มีโต๊ะหนึ่งตัว”",options:["Es gibt einen Tisch.","Es gibt ein Tisch.","Es gibt einer Tisch."],answer:0,why:"es gibt ตามด้วย Akkusativ; der Tisch → einen Tisch"},
+          {question:"คำถามใดถามตำแหน่ง",options:["Wo ist der Schrank?","Wohin ist der Schrank?","Wann ist der Schrank?"],answer:0,why:"Wo? ถามว่าสิ่งของอยู่ที่ไหน"}
+        ]
+      },
+      7:{
+        sections:[
+          {title:"4. Wo? กับ Wohin?",text:"Wo? ถามตำแหน่งเดิม ส่วน Wohin? ถามทิศทางหรือจุดหมาย ใช้ตอบด้วยบุพบทที่เหมาะกับความหมาย",examples:[["Wo ist die Bank? – Neben dem Hotel.","ธนาคารอยู่ไหน – ข้างโรงแรม"],["Wohin gehst du? – Zum Bahnhof.","คุณไปไหน – ไปสถานีรถไฟ"],["Ich bin in der Stadt. / Ich gehe in die Stadt.","ฉันอยู่ในเมือง / ฉันเข้าไปในเมือง"]]},
+          {title:"5. จุดสังเกตและการต่อเส้นทาง",text:"ใช้ zuerst, dann และ danach เพื่ออธิบายเส้นทางหลายขั้น",examples:[["Gehen Sie zuerst geradeaus.","กรุณาเดินตรงไปก่อน"],["Dann gehen Sie an der Bank vorbei.","จากนั้นเดินผ่านธนาคาร"],["Danach ist der Bahnhof links.","หลังจากนั้นสถานีอยู่ทางซ้าย"]]}
+        ],
+        questions:[
+          {question:"คำถาม “คุณกำลังไปไหน” คือข้อใด",options:["Wo gehst du?","Wohin gehst du?","Wann gehst du?"],answer:1,why:"Wohin? ใช้ถามจุดหมายหรือทิศทาง"},
+          {question:"ฉันอยู่ในเมือง: Ich bin ___ der Stadt.",options:["in","in die","nach"],answer:0,why:"อยู่ที่ไหนเป็น Wo? ใช้ Dativ: in der Stadt"},
+          {question:"ฉันเดินเข้าเมือง: Ich gehe ___ die Stadt.",options:["in","in der","bei"],answer:0,why:"เคลื่อนที่เข้าไปเป็น Wohin? ใช้ Akkusativ: in die Stadt"},
+          {question:"“ขึ้นรถไฟ” คือข้อใด",options:["mit dem Zug fahren","nach dem Zug fahren","am Zug wohnen"],answer:0,why:"mit + Dativ ใช้บอกพาหนะ: mit dem Zug"},
+          {question:"Gehen Sie ___ an der Apotheke vorbei.",options:["zuerst","kein","gern"],answer:0,why:"zuerst ช่วยเรียงลำดับขั้นตอนการเดินทาง"}
+        ]
+      },
+      8:{
+        sections:[
+          {title:"4. เสนอวันและเวลานัด",text:"เสนอวัน เวลา และกิจกรรม แล้วตอบรับหรือปฏิเสธพร้อมเหตุผล",examples:[["Wollen wir am Samstag ins Kino gehen?","เราไปดูหนังวันเสาร์กันไหม"],["Gern! Um wie viel Uhr?","ได้เลย กี่โมงดี"],["Leider kann ich nicht, denn ich arbeite.","เสียดายไปไม่ได้ เพราะฉันทำงาน"]]},
+          {title:"5. วางคำเชื่อมให้ถูก",text:"aber, oder, denn เชื่อมประโยคหลักและกริยาที่ผันแล้วยังอยู่ตำแหน่งที่ 2",examples:[["Ich spiele gern Fußball, aber heute bin ich müde.","ฉันชอบฟุตบอล แต่วันนี้เหนื่อย"],["Gehen wir ins Café oder bleiben wir hier?","เราไปคาเฟ่หรืออยู่ที่นี่ดี"],["Ich bleibe zu Hause, denn ich bin krank.","ฉันอยู่บ้าน เพราะฉันป่วย"]]}
+        ],
+        questions:[
+          {question:"Ich spiele gern Tennis, ___ mein Bruder spielt lieber Fußball.",options:["aber","denn","oder"],answer:0,why:"aber ใช้เชื่อมใจความที่ขัดแย้งกัน"},
+          {question:"ต้องการถาม “เราเจอกันกี่โมง”",options:["Um wie viel Uhr treffen wir uns?","Wo viel Uhr wir treffen?","Wann Uhr treffen wir?"],answer:0,why:"Um wie viel Uhr? ใช้ถามเวลานัด"},
+          {question:"“วันนี้ฉันทำงาน เพราะฉันมีนัด” ควรเชื่อมด้วยคำใด",options:["denn","oder","aber"],answer:0,why:"denn ใช้ให้เหตุผล และตามด้วยประโยคหลักที่เรียง V2"},
+          {question:"Das Buch gehört ___. (du)",options:["du","dich","dir"],answer:2,why:"gehören ใช้ Dativ: du → dir"},
+          {question:"ประโยคใดชวนเพื่อนไปคาเฟ่",options:["Wollen wir ins Café gehen?","Wir gehen aus Café?","Wo ist dein Café?"],answer:0,why:"Wollen wir …? ใช้เสนอทำกิจกรรมร่วมกัน"}
+        ]
+      },
+      9:{
+        sections:[
+          {title:"4. รูป Partizip II",text:"กริยาปกติมักใช้ ge- + ราก + -t; กริยาไม่ปกติหลายคำต้องจำรูป Partizip II",examples:[["lernen → gelernt","เรียน → เรียนแล้ว"],["machen → gemacht","ทำ → ทำแล้ว"],["sehen → gesehen · gehen → gegangen","เห็นแล้ว · ไปแล้ว"]]},
+          {title:"5. เล่าเรื่องให้เป็นลำดับ",text:"เพิ่มคำบอกเวลาและเชื่อมเหตุการณ์เพื่อให้เรื่องราวเข้าใจง่าย",examples:[["Gestern habe ich gearbeitet.","เมื่อวานฉันทำงาน"],["Danach bin ich nach Hause gegangen.","หลังจากนั้นฉันกลับบ้าน"],["Am Abend habe ich einen Film gesehen.","ตอนเย็นฉันดูหนัง"]]}
+        ],
+        questions:[
+          {question:"Partizip II ของ machen คือข้อใด",options:["gemacht","gemachen","gemachtet"],answer:0,why:"machen เป็นกริยาปกติ: ge + mach + t = gemacht"},
+          {question:"Ich ___ meine Freundin ___. (anrufen, Perfekt)",options:["habe … angerufen","bin … angeruft","habe … anrufen"],answer:0,why:"anrufen ใช้ haben และ Partizip II คือ angerufen"},
+          {question:"“หลังจากนั้นฉันกลับบ้าน” ใช้คำใดขึ้นต้น",options:["Danach","Gestern war","Seit"],answer:0,why:"Danach = หลังจากนั้น ใช้เชื่อมลำดับเหตุการณ์"},
+          {question:"Gestern ___ ich lange gearbeitet.",options:["habe","bin","war"],answer:0,why:"arbeiten ใช้ haben: ich habe gearbeitet"},
+          {question:"“ฉันไปเบอร์ลินแล้ว” ข้อใดถูกต้อง",options:["Ich bin nach Berlin gefahren.","Ich habe nach Berlin gefahren.","Ich nach Berlin bin gefahren."],answer:0,why:"การเดินทางไปจุดหมายใช้ sein และ Partizip II อยู่ท้าย"}
+        ]
+      }
+    };
+    const a2CourseUnits = {
+      0:{
+        title:"งานอดิเรกและสัปดาห์ที่ผ่านมา",
+        intro:"ฝึกเล่าเรื่องที่ทำในช่วงสุดสัปดาห์ด้วย Perfekt เลือก haben/sein และใช้คำบอกลำดับเหตุการณ์",
+        sections:[
+          {title:"1. โครงสร้าง Perfekt",text:"Perfekt ใช้กริยาช่วย haben หรือ sein ที่ผันแล้วในตำแหน่งที่ 2 และวาง Partizip II ท้ายประโยค",examples:[["Ich habe Fußball gespielt.","ฉันเล่นฟุตบอลแล้ว"],["Wir haben Freunde besucht.","พวกเราไปเยี่ยมเพื่อนแล้ว"],["Sie ist nach Hause gegangen.","เธอกลับบ้านแล้ว"]]},
+          {title:"2. เลือก haben หรือ sein",text:"กริยาส่วนใหญ่ใช้ haben ส่วนการเคลื่อนที่หรือเปลี่ยนสถานะมักใช้ sein",examples:[["Ich habe Musik gehört.","ฉันฟังเพลงแล้ว"],["Er ist nach Berlin gefahren.","เขาเดินทางไปเบอร์ลินแล้ว"],["Wir sind spät angekommen.","พวกเรามาถึงช้า"]]},
+          {title:"3. รูป Partizip II",text:"กริยาปกติมักลงท้าย -t; กริยาไม่ปกติควรจำรูปเฉพาะ และกริยาแยกได้มักแทรก ge ระหว่างคำนำหน้า",examples:[["lernen → gelernt","เรียน → เรียนแล้ว"],["sehen → gesehen","เห็น → เห็นแล้ว"],["einkaufen → eingekauft","ซื้อของ → ซื้อของแล้ว"]]},
+          {title:"4. เรียงเรื่องตามเวลา",text:"ใช้ zuerst, danach, später และ am Ende เพื่อเล่าเหตุการณ์ต่อเนื่อง",examples:[["Zuerst habe ich gefrühstückt.","ก่อนอื่นฉันกินอาหารเช้า"],["Danach bin ich ins Kino gegangen.","หลังจากนั้นฉันไปดูหนัง"],["Am Ende habe ich meine Freunde getroffen.","ท้ายที่สุดฉันพบเพื่อน"]]}
+        ],
+        note:"ตรวจ 2 จุดทุกครั้ง: กริยาช่วยผันตามประธาน และ Partizip II อยู่ท้ายประโยค",
+        task:"เล่าสุดสัปดาห์อย่างน้อย 8 ประโยค ใช้ haben/sein และคำบอกลำดับ 3 คำ",
+        questions:[
+          {question:"Am Samstag ___ ich lange geschlafen.",options:["habe","bin","hat"],answer:0,why:"schlafen ใช้ haben: ich habe geschlafen"},
+          {question:"Wir ___ ins Museum gegangen.",options:["haben","sind","seid"],answer:1,why:"gehen เป็นการเคลื่อนที่ ใช้ sein: wir sind gegangen"},
+          {question:"Partizip II ของ besuchen คือข้อใด",options:["gebesucht","besucht","besuchen"],answer:1,why:"besuchen เป็นกริยาไม่แยกที่ขึ้นต้น be- จึงไม่เติม ge: besucht"},
+          {question:"Ich habe meine Freunde ___. (treffen)",options:["getroffen","getrefft","treffen"],answer:0,why:"Partizip II ของ treffen คือ getroffen"},
+          {question:"เลือกประโยคที่เรียง Perfekt ถูกต้อง",options:["Ich gespielt habe Tennis.","Ich habe Tennis gespielt.","Ich Tennis gespielt habe."],answer:1,why:"haben อยู่ตำแหน่งที่ 2 และ gespielt อยู่ท้าย"},
+          {question:"“หลังจากนั้นฉันกลับบ้าน” คือข้อใด",options:["Danach bin ich nach Hause gegangen.","Danach ich bin nach Hause gegangen.","Danach gegangen ich bin nach Hause."],answer:0,why:"Danach ขึ้นต้นประโยคได้ และกริยาผัน bin ต้องอยู่ตำแหน่งที่ 2"},
+          {question:"Wir haben am Sonntag ___. (einkaufen)",options:["eingekauft","geeingekauft","einkaufen"],answer:0,why:"กริยาแยกได้ einkaufen แทรก ge ระหว่าง ein กับ kaufen: eingekauft"},
+          {question:"Er ___ spät angekommen.",options:["ist","hat","seid"],answer:0,why:"ankommen บอกการมาถึง/เปลี่ยนสถานะ มักใช้ sein"},
+          {question:"Ich ___ einen Film gesehen.",options:["bin","habe","ist"],answer:1,why:"sehen ใช้ haben: ich habe gesehen"},
+          {question:"เรียงเหตุการณ์จาก “ก่อนอื่น” ใช้คำใด",options:["zuerst","trotzdem","deshalb"],answer:0,why:"zuerst = ก่อนอื่น"}
+        ]
+      },
+      1:{
+        title:"จัดห้องและเช่าที่อยู่อาศัย",
+        intro:"อธิบายตำแหน่งเฟอร์นิเจอร์ แยก Wo? กับ Wohin? และฝึกติดต่อเจ้าของบ้าน",
+        sections:[
+          {title:"1. Wechselpräpositionen",text:"in, an, auf, unter, über, vor, hinter, neben, zwischen เปลี่ยนกรณีตามความหมาย: Wo? ใช้ Dativ; Wohin? ใช้ Akkusativ",examples:[["Wo? Das Buch liegt auf dem Tisch.","หนังสือวางอยู่บนโต๊ะ"],["Wohin? Ich lege das Buch auf den Tisch.","ฉันวางหนังสือลงบนโต๊ะ"],["Die Lampe hängt an der Wand.","โคมไฟแขวนอยู่บนผนัง"]]},
+          {title:"2. กริยาบอกตำแหน่งกับการเคลื่อนที่",text:"liegen/stehen/hängen มักบอกตำแหน่ง ส่วน legen/stellen/hängen ใช้บอกการนำไปวางหรือแขวน",examples:[["Der Stuhl steht neben dem Bett.","เก้าอี้ตั้งอยู่ข้างเตียง"],["Ich stelle den Stuhl neben das Bett.","ฉันวางเก้าอี้ข้างเตียง"],["Das Bild hängt über dem Sofa.","ภาพแขวนอยู่เหนือโซฟา"]]},
+          {title:"3. คำศัพท์การเช่าบ้าน",text:"คำที่ใช้ถามเรื่องบ้าน ค่าเช่า และสัญญา",examples:[["die Miete · die Nebenkosten","ค่าเช่า · ค่าสาธารณูปโภค"],["der Vermieter · die Vermieterin","ผู้ให้เช่าชาย · ผู้ให้เช่าหญิง"],["Ist die Wohnung noch frei?","อพาร์ตเมนต์ยังว่างอยู่ไหม"]]},
+          {title:"4. บรรยายห้องเช่า",text:"ใช้ es gibt + Akkusativ เพื่อบอกว่ามีอะไร และใช้คำคุณศัพท์อธิบายสภาพห้อง",examples:[["Es gibt einen Balkon.","มีระเบียงหนึ่งแห่ง"],["Die Wohnung ist hell und ruhig.","อพาร์ตเมนต์สว่างและเงียบ"],["Die Miete beträgt 600 Euro.","ค่าเช่าอยู่ที่ 600 ยูโร"]]}
+        ],
+        note:"ถามตัวเองก่อนเลือกกรณี: ของอยู่ที่ไหน (Wo? Dativ) หรือกำลังย้ายไปที่ไหน (Wohin? Akkusativ)",
+        task:"บรรยายห้อง 6 ประโยค แล้วบอกตำแหน่งและการย้ายเฟอร์นิเจอร์อย่างละ 2 ประโยค",
+        questions:[
+          {question:"Das Buch liegt auf ___ Tisch. (der Tisch)",options:["den","dem","der"],answer:1,why:"Wo? ถามตำแหน่ง จึงใช้ Dativ: auf dem Tisch"},
+          {question:"Ich lege das Buch auf ___ Tisch. (der Tisch)",options:["dem","den","der"],answer:1,why:"Wohin? มีการย้ายสิ่งของ ใช้ Akkusativ: auf den Tisch"},
+          {question:"Die Lampe hängt an ___ Wand. (die Wand)",options:["der","die","den"],answer:0,why:"บอกตำแหน่ง Wo? ใช้ Dativ: an der Wand"},
+          {question:"Ich stelle den Stuhl neben ___ Bett. (das Bett)",options:["dem","das","den"],answer:1,why:"เคลื่อนย้ายไปที่ไหน Wohin? ใช้ Akkusativ: neben das Bett"},
+          {question:"กริยาใดบอกว่าสิ่งของ “วางนอนอยู่”",options:["liegen","legen","stellen"],answer:0,why:"liegen บอกตำแหน่ง; legen บอกการนำไปวาง"},
+          {question:"“มีระเบียงหนึ่งแห่ง” คือข้อใด",options:["Es gibt einen Balkon.","Es gibt ein Balkon.","Es ist einen Balkon."],answer:0,why:"es gibt ใช้กับ Akkusativ: der Balkon → einen Balkon"},
+          {question:"คำใดหมายถึงค่าเช่า",options:["die Miete","die Mitte","die Möbel"],answer:0,why:"die Miete = ค่าเช่า"},
+          {question:"Wo steht der Schrank? – ___ Tür.",options:["Neben","Neben der","Neben den"],answer:1,why:"Tür เป็นเพศหญิง และถามตำแหน่ง Wo? ใช้ Dativ: neben der Tür"},
+          {question:"ข้อใดเป็นคำถามถามตำแหน่ง",options:["Wo hängt das Bild?","Wohin hängt das Bild?","Wann hängt das Bild?"],answer:0,why:"Wo? ถามว่าสิ่งของอยู่ที่ไหน"},
+          {question:"“ฉันวางเก้าอี้ไว้หน้าโต๊ะ” ข้อใดถูกต้อง",options:["Ich stelle den Stuhl vor dem Tisch.","Ich stelle den Stuhl vor den Tisch.","Ich stehe den Stuhl vor den Tisch."],answer:1,why:"การย้ายไปไว้ที่ใดใช้ Akkusativ: vor den Tisch"}
+        ]
+      },
+      2:{
+        title:"ซื้อเสื้อผ้าและเปรียบเทียบ",
+        intro:"ฝึกเลือกเสื้อผ้า ถามไซส์ เปรียบเทียบราคาและคุณสมบัติ พร้อมใช้ Dativ กับ passen และ gefallen",
+        sections:[
+          {title:"1. ถามไซส์และลองสินค้า",text:"ใช้ประโยคสุภาพเพื่อขอขนาดและลองสวม",examples:[["Haben Sie das in Größe 38?","มีไซส์ 38 ไหม"],["Kann ich die Jacke anprobieren?","ฉันลองแจ็กเก็ตได้ไหม"],["Die Hose passt mir gut.","กางเกงตัวนี้พอดีกับฉัน"]]},
+          {title:"2. ขั้นเปรียบเทียบ",text:"คำคุณศัพท์หลายคำเติม -er เพื่อเปรียบเทียบ และใช้ als หลังคำขั้นกว่า",examples:[["billig → billiger","ถูก → ถูกกว่า"],["Die Jacke ist wärmer als der Mantel.","แจ็กเก็ตอุ่นกว่าเสื้อโค้ต"],["Dieses Hemd ist günstiger.","เสื้อเชิ้ตตัวนี้ราคาถูกกว่า"]]},
+          {title:"3. ขั้นสูงสุด",text:"ใช้ am + คำคุณศัพท์ + -sten เพื่อบอกขั้นสูงสุดเมื่อบรรยาย",examples:[["Der blaue Pullover ist am billigsten.","เสื้อกันหนาวสีน้ำเงินถูกที่สุด"],["Das gefällt mir am besten.","ฉันชอบสิ่งนั้นที่สุด"],["gut → besser → am besten","ดี → ดีกว่า → ดีที่สุด"]]},
+          {title:"4. Dativ กับ passen และ gefallen",text:"คนที่เสื้อผ้าพอดีหรือชอบบางสิ่งอยู่ใน Dativ: mir, dir, ihm/ihr",examples:[["Die Jacke passt mir.","แจ็กเก็ตพอดีกับฉัน"],["Mir gefällt die Farbe.","ฉันชอบสีนี้"],["Wie gefällt Ihnen der Mantel?","คุณชอบเสื้อโค้ตตัวนี้ไหม"]]}
+        ],
+        note:"จำคู่กริยา: passen + Dativ (พอดีกับใคร) และ gefallen + Dativ (ถูกใจใคร)",
+        task:"เปรียบเทียบเสื้อผ้า 3 ชิ้นด้วย billiger/wärmer และบอกว่าชอบชิ้นไหนที่สุด",
+        questions:[
+          {question:"Die Jacke ist ___ als der Mantel. (warm)",options:["wärmer","am wärmsten","warm"],answer:0,why:"ขั้นกว่าใช้ -er + als: wärmer als"},
+          {question:"Dieses T-Shirt ist ___ als das Hemd. (billig)",options:["billiger","am billigsten","billige"],answer:0,why:"ขั้นกว่า billig เติม -er: billiger"},
+          {question:"Das gefällt ___. (ich)",options:["ich","mich","mir"],answer:2,why:"gefallen ใช้ Dativ: ich → mir"},
+          {question:"Die Schuhe passen ___. (du)",options:["dich","dir","du"],answer:1,why:"passen ใช้ Dativ: du → dir"},
+          {question:"“ฉันลองกางเกงได้ไหม” คือข้อใด",options:["Kann ich die Hose anprobieren?","Muss ich die Hose passen?","Ich gefällt die Hose?"],answer:0,why:"anprobieren = ลองสวม"},
+          {question:"รูปขั้นสูงสุดของ gut คือข้อใด",options:["guter","am besten","am gutesten"],answer:1,why:"gut เป็นรูปพิเศษ: gut – besser – am besten"},
+          {question:"เลือกประโยคที่ถูกต้อง",options:["Die Jacke ist billiger als der Mantel.","Die Jacke ist billiger wie der Mantel.","Die Jacke ist am billiger."],answer:0,why:"เปรียบเทียบขั้นกว่าตามด้วย als"},
+          {question:"“มีไซส์ 38 ไหม”",options:["Haben Sie das in Größe 38?","Haben Sie die Zahl 38?","Sind Sie Größe 38?"],answer:0,why:"Größe ใช้ถามไซส์ของเสื้อผ้า"},
+          {question:"Er trägt ___ blauen Mantel.",options:["einen","ein","eine"],answer:0,why:"Mantel เป็นกรรมตรงเพศชาย: einen blauen Mantel"},
+          {question:"เสื้อกันหนาวตัวนี้ถูกที่สุด: Der Pullover ist ___.",options:["billiger","am billigsten","billig als"],answer:1,why:"ใช้ am + ขั้นสูงสุด: am billigsten"}
+        ]
+      },
+      3:{
+        title:"สุขภาพและการไปพบแพทย์",
+        intro:"บอกอาการ ขอคำแนะนำ และใช้กริยา Reflexiv กับ sollen, müssen และ dürfen",
+        sections:[
+          {title:"1. บอกอาการ",text:"เรียนคำศัพท์อาการและประโยคที่ใช้เริ่มบทสนทนากับแพทย์",examples:[["Ich habe Kopfschmerzen.","ฉันปวดหัว"],["Mir ist schlecht.","ฉันคลื่นไส้"],["Ich fühle mich krank.","ฉันรู้สึกป่วย"]]},
+          {title:"2. Reflexivverben",text:"กริยาสะท้อนกลับใช้สรรพนามสะท้อนกลับ เช่น mich, dich, sich",examples:[["Ich fühle mich müde.","ฉันรู้สึกเหนื่อย"],["Du solltest dich ausruhen.","คุณควรพักผ่อน"],["Er zieht sich warm an.","เขาแต่งตัวให้อบอุ่น"]]},
+          {title:"3. คำแนะนำด้วย Modalverben",text:"sollen ใช้แนะนำ, müssen ใช้บอกความจำเป็น, dürfen ใช้บอกอนุญาตหรือห้ามเมื่อมี nicht",examples:[["Sie sollen viel Wasser trinken.","คุณควรดื่มน้ำมาก ๆ"],["Du musst im Bett bleiben.","คุณต้องอยู่บนเตียง"],["Sie dürfen nicht rauchen.","คุณห้ามสูบบุหรี่"]]},
+          {title:"4. นัดหมายกับคลินิก",text:"ถามเวลาตรวจ แจ้งชื่อ และบอกความเร่งด่วน",examples:[["Ich brauche einen Termin.","ฉันต้องการนัดหมาย"],["Haben Sie heute einen Termin frei?","วันนี้มีเวลานัดว่างไหม"],["Seit wann haben Sie Schmerzen?","คุณปวดมาตั้งแต่เมื่อไร"]]}
+        ],
+        note:"วลีจำเป็น: Was fehlt Ihnen? = คุณมีอาการอะไร · Gute Besserung! = ขอให้หายไว ๆ",
+        task:"เขียนบทสนทนากับแพทย์ 8 บรรทัด ระบุอาการ ระยะเวลา และคำแนะนำ",
+        questions:[
+          {question:"Ich fühle ___ heute nicht gut.",options:["mich","mir","ich"],answer:0,why:"fühlen ในความหมายรู้สึก ใช้ reflexive pronoun: ich fühle mich"},
+          {question:"Du solltest ___ ausruhen.",options:["dich","dir","du"],answer:0,why:"ประธาน du ใช้ sich ในรูปสะท้อนกลับเป็น dich"},
+          {question:"“ฉันปวดหัว” คือข้อใด",options:["Ich habe Kopfschmerzen.","Ich bin Kopfschmerzen.","Ich mache Kopfschmerzen."],answer:0,why:"สำนวนอาการปวดหัวคือ Kopfschmerzen haben"},
+          {question:"คำใดใช้ให้คำแนะนำ: Du ___ mehr Wasser trinken.",options:["solltest","darfst nicht","bist"],answer:0,why:"sollen ใช้ให้คำแนะนำ; รูป du คือ solltest"},
+          {question:"“คุณห้ามสูบบุหรี่” คือข้อใด",options:["Sie dürfen nicht rauchen.","Sie müssen rauchen.","Sie können rauchen."],answer:0,why:"dürfen + nicht แปลว่าห้าม"},
+          {question:"ต้องการพูดว่า “ฉันต้องการนัดหมาย”",options:["Ich brauche einen Termin.","Ich brauche eine Termin.","Ich bin einen Termin."],answer:0,why:"Termin เป็นเพศชาย Akkusativ: einen Termin"},
+          {question:"“ฉันรู้สึกคลื่นไส้” คือข้อใด",options:["Mir ist schlecht.","Ich bin schlecht mir.","Ich habe schlecht."],answer:0,why:"Mir ist schlecht เป็นสำนวนบอกอาการคลื่นไส้"},
+          {question:"คำถามใดหมายถึง “คุณมีอาการอะไร”",options:["Was fehlt Ihnen?","Was kostet Ihnen?","Wie heißen fehlt?"],answer:0,why:"Was fehlt Ihnen? ใช้ถามอาการอย่างสุภาพ"},
+          {question:"Er zieht ___ warm an.",options:["sich","ihn","ihm"],answer:0,why:"ประธาน er ใช้ reflexive pronoun sich"},
+          {question:"วลีใดใช้บอกให้หายไว ๆ",options:["Gute Besserung!","Guten Appetit!","Gute Reise!"],answer:0,why:"Gute Besserung! = ขอให้หายไว ๆ"}
+        ]
+      },
+      4:{
+        title:"งาน อาชีพ และนัดหมาย",
+        intro:"พูดถึงอาชีพ ประสบการณ์และเวลาทำงาน พร้อมฝึก Präteritum ของ sein, haben และ Modalverben",
+        sections:[
+          {title:"1. แนะนำอาชีพ",text:"ใช้ als เพื่อบอกตำแหน่งงาน และคำศัพท์สถานที่ทำงาน",examples:[["Ich arbeite als Verkäuferin.","ฉันทำงานเป็นพนักงานขาย"],["Er ist Ingenieur von Beruf.","เขาเป็นวิศวกร"],["Sie arbeitet in einem Büro.","เธอทำงานในสำนักงาน"]]},
+          {title:"2. อดีตของ sein และ haben",text:"war และ hatte ใช้บ่อยเมื่อต้องการเล่าภาวะหรือสิ่งที่มีในอดีต",examples:[["Früher war ich Student.","เมื่อก่อนฉันเป็นนักศึกษา"],["Letztes Jahr hatte ich viel Arbeit.","ปีที่แล้วฉันมีงานเยอะ"],["Wir waren sehr beschäftigt.","พวกเรายุ่งมาก"]]},
+          {title:"3. Präteritum ของ Modalverben",text:"können → konnte, müssen → musste, wollen → wollte ใช้เล่าความสามารถหรือความจำเป็นในอดีต",examples:[["Ich musste gestern arbeiten.","เมื่อวานฉันต้องทำงาน"],["Sie konnte nicht kommen.","เธอมาไม่ได้"],["Wir wollten einen Termin vereinbaren.","พวกเราอยากนัดหมาย"]]},
+          {title:"4. นัดหมายในที่ทำงาน",text:"ยืนยันวัน เวลา และแจ้งเมื่อไม่สะดวก",examples:[["Passt Ihnen Dienstag um 10 Uhr?","วันอังคาร 10 โมงสะดวกไหม"],["Ich habe dann leider keine Zeit.","ตอนนั้นฉันไม่ว่าง"],["Können wir den Termin verschieben?","เราเลื่อนนัดได้ไหม"]]}
+        ],
+        note:"เมื่อเล่าอดีตของ können/müssen/wollen ใช้ konnte/musste/wollte และ infinitiv อยู่ท้ายประโยค",
+        task:"แนะนำงานของตัวเอง 6 ประโยค แล้วเพิ่ม 3 ประโยคเกี่ยวกับงานหรือการนัดหมายในอดีต",
+        questions:[
+          {question:"“ฉันทำงานเป็นครู” คือข้อใด",options:["Ich arbeite als Lehrer.","Ich arbeite wie Lehrer.","Ich bin als arbeiten."],answer:0,why:"ใช้ als เมื่อต้องการบอกอาชีพ: als Lehrer"},
+          {question:"Früher ___ ich Student. (sein, อดีต)",options:["war","bin","habe"],answer:0,why:"Präteritum ของ sein กับ ich คือ war"},
+          {question:"Letztes Jahr ___ wir viel Arbeit. (haben, อดีต)",options:["hatten","haben","hattet"],answer:0,why:"Präteritum ของ haben กับ wir คือ hatten"},
+          {question:"Gestern ___ ich lange arbeiten. (müssen, อดีต)",options:["musste","müsste","muss"],answer:0,why:"รูปอดีตของ müssen กับ ich คือ musste"},
+          {question:"Sie (เธอ) ___ nicht kommen. (können, อดีต)",options:["konnte","könnten","kann"],answer:0,why:"können ในอดีตรูป sie (เธอ) คือ konnte"},
+          {question:"Wir ___ einen Termin vereinbaren. (wollen, อดีต)",options:["wollten","wollen","wolltet"],answer:0,why:"wollen ในอดีตรูป wir คือ wollten"},
+          {question:"เวลา 10 โมงสะดวกไหม (สุภาพ)",options:["Passt Ihnen Dienstag um 10 Uhr?","Hast Sie Dienstag?","Wohin passt Termin?"],answer:0,why:"Passt Ihnen …? ใช้ถามความสะดวกอย่างสุภาพ"},
+          {question:"“ขอเลื่อนนัดได้ไหม”",options:["Können wir den Termin verschieben?","Müssen wir der Termin?","Wir waren den Termin."],answer:0,why:"den Termin verschieben = เลื่อนนัด"},
+          {question:"Er ___ gestern nicht kommen.",options:["konnte","konnten","können"],answer:0,why:"ประธาน er ใช้ konnte ใน Präteritum"},
+          {question:"เลือกประโยคที่เรียง Modalverb ถูกต้อง",options:["Ich musste gestern arbeiten.","Ich musste arbeiten gestern.","Ich gestern arbeiten musste."],answer:0,why:"Modalverb ผันอยู่ตำแหน่ง 2 และ infinitiv อยู่ท้าย"}
+        ]
+      },
+      5:{
+        title:"เล่าทริปและประสบการณ์ที่ผ่านมา",
+        intro:"เล่าการเดินทางตามลำดับ ใช้ Perfekt กับการเคลื่อนที่และฝึก als สำหรับเหตุการณ์ในอดีต",
+        sections:[
+          {title:"1. การเดินทางด้วย Perfekt",text:"gehen, fahren, fliegen และ ankommen มักใช้ sein เมื่อบอกการเคลื่อนที่หรือการมาถึง",examples:[["Wir sind mit dem Zug gefahren.","พวกเราเดินทางด้วยรถไฟ"],["Sie ist in München angekommen.","เธอมาถึงมิวนิกแล้ว"],["Ich bin nach Wien geflogen.","ฉันบินไปเวียนนาแล้ว"]]},
+          {title:"2. กิจกรรมระหว่างทริป",text:"กิจกรรมที่มีกรรมตรงและการทำสิ่งต่าง ๆ มักใช้ haben",examples:[["Ich habe ein Museum besucht.","ฉันไปเที่ยวพิพิธภัณฑ์"],["Wir haben viele Fotos gemacht.","พวกเราถ่ายรูปเยอะ"],["Er hat lokale Spezialitäten probiert.","เขาลองอาหารท้องถิ่น"]]},
+          {title:"3. เล่าประสบการณ์ด้วย als",text:"als ใช้เปิดประโยคย่อยเล่าเหตุการณ์ครั้งหนึ่งในอดีต และกริยาที่ผันแล้วไปท้ายประโยค",examples:[["Als ich in Berlin war, habe ich ein Museum besucht.","ตอนฉันอยู่เบอร์ลิน ฉันไปพิพิธภัณฑ์"],["Als wir ankamen, war es schon dunkel.","ตอนพวกเรามาถึง ฟ้ามืดแล้ว"],["Als Kind war ich oft am Meer.","ตอนเด็กฉันอยู่ทะเลบ่อย"]]},
+          {title:"4. เชื่อมเรื่องราว",text:"ใส่จุดเริ่ม เวลา เหตุการณ์ และความรู้สึกเพื่อให้เรื่องมีรายละเอียด",examples:[["Letzten Sommer war ich in Wien.","ฤดูร้อนที่แล้วฉันอยู่เวียนนา"],["Zuerst haben wir die Altstadt besucht.","ก่อนอื่นเราเที่ยวเมืองเก่า"],["Die Reise hat mir sehr gefallen.","ฉันชอบทริปนี้มาก"]]}
+        ],
+        note:"als นำหน้าประโยคย่อย กริยาผันไปท้ายประโยคนั้น; ประโยคหลักหลัง comma เรียงกริยาที่ตำแหน่ง 2",
+        task:"เขียนเล่าทริปหนึ่งครั้ง 8 ประโยค ใช้ Perfekt อย่างน้อย 4 ประโยคและ als 1 ประโยค",
+        questions:[
+          {question:"Wir ___ mit dem Zug nach Wien gefahren.",options:["haben","sind","hat"],answer:1,why:"fahren บอกการเดินทางไปจุดหมาย ใช้ sein"},
+          {question:"Ich habe ein Museum ___. (besuchen)",options:["besucht","gebesucht","besuchen"],answer:0,why:"besuchen ขึ้นต้น be- จึงไม่เติม ge: besucht"},
+          {question:"Als ich klein ___, wohnte ich in Chiang Mai.",options:["war","bin","habe"],answer:0,why:"เหตุการณ์ในอดีตใช้ war"},
+          {question:"เลือกประโยค als ที่เรียงถูกต้อง",options:["Als ich in Berlin war, habe ich ein Museum besucht.","Als ich war in Berlin, ich habe ein Museum besucht.","Als ich in Berlin, war ich ein Museum besucht."],answer:0,why:"ในประโยคย่อย als กริยาผัน war อยู่ท้าย"},
+          {question:"Sie ___ in München angekommen.",options:["ist","hat","sind"],answer:0,why:"ankommen ใช้ sein; ประธาน sie เอกพจน์ใช้ ist"},
+          {question:"Wir haben viele Fotos ___. (machen)",options:["gemacht","gemachen","gemachtet"],answer:0,why:"machen เป็นกริยาปกติ: gemacht"},
+          {question:"“ฤดูร้อนที่แล้ว” คือข้อใด",options:["Letzten Sommer","Nächsten Sommer","Am Sommer"],answer:0,why:"Letzten Sommer = ฤดูร้อนที่ผ่านมา"},
+          {question:"Ich ___ nach Wien geflogen.",options:["bin","habe","hat"],answer:0,why:"fliegen ในความหมายเดินทางใช้ sein"},
+          {question:"“ตอนพวกเรามาถึง” คือข้อใด",options:["Als wir ankamen","Wenn wir kommen","Dass wir ankommen"],answer:0,why:"als ใช้กับเหตุการณ์เฉพาะครั้งในอดีต"},
+          {question:"Die Reise hat mir sehr ___.",options:["gefallen","gefallt","gefall"],answer:0,why:"Partizip II ของ gefallen คือ gefallen"}
+        ]
+      },
+      6:{
+        title:"ให้เหตุผลและแสดงความคิดเห็น",
+        intro:"เชื่อมประโยคด้วย weil, dass, wenn และ deshalb พร้อมวางตำแหน่งกริยาให้ถูกต้อง",
+        sections:[
+          {title:"1. weil บอกเหตุผล",text:"weil เปิดประโยคย่อย กริยาที่ผันแล้วไปอยู่ท้ายประโยค",examples:[["Ich bleibe zu Hause, weil ich krank bin.","ฉันอยู่บ้านเพราะฉันป่วย"],["Er lernt Deutsch, weil er in Deutschland arbeitet.","เขาเรียนเยอรมันเพราะทำงานในเยอรมนี"],["…, weil ich morgen früh aufstehen muss.","… เพราะพรุ่งนี้ฉันต้องตื่นเช้า"]]},
+          {title:"2. dass บอกความคิดหรือข้อมูล",text:"หลังคำกริยาเช่น denken, glauben, sagen ใช้ dass และวางกริยาผันไว้ท้ายอนุประโยค",examples:[["Ich denke, dass der Film interessant ist.","ฉันคิดว่าหนังเรื่องนี้น่าสนใจ"],["Sie sagt, dass sie heute keine Zeit hat.","เธอบอกว่าวันนี้ไม่มีเวลา"],["Wir wissen, dass der Zug später kommt.","พวกเรารู้ว่ารถไฟมาช้ากว่าเดิม"]]},
+          {title:"3. deshalb เชื่อมผลลัพธ์",text:"deshalb เชื่อมสองประโยคหลัก จึงตามด้วยกริยาที่ผันแล้วในตำแหน่งที่ 2",examples:[["Ich bin krank. Deshalb bleibe ich zu Hause.","ฉันป่วย เพราะฉะนั้นฉันจึงอยู่บ้าน"],["Es regnet. Deshalb nehmen wir ein Taxi.","ฝนตก ดังนั้นเราจึงนั่งแท็กซี่"],["Der Zug hat Verspätung. Deshalb warten wir.","รถไฟล่าช้า ดังนั้นเราจึงรอ"]]},
+          {title:"4. wenn สำหรับเงื่อนไขหรือเหตุการณ์ซ้ำ",text:"wenn เปิดประโยคย่อย กริยาผันอยู่ท้าย; เมื่อประโยคย่อยขึ้นต้น ประโยคหลักเริ่มด้วยกริยา",examples:[["Wenn ich Zeit habe, besuche ich dich.","ถ้าฉันว่าง ฉันจะไปหาเธอ"],["Wenn es regnet, bleiben wir zu Hause.","ถ้าฝนตก เราจะอยู่บ้าน"],["Ich rufe dich an, wenn ich ankomme.","ฉันจะโทรหาเธอเมื่อฉันมาถึง"]]}
+        ],
+        note:"weil/dass/wenn → กริยาผันไปท้าย · deshalb → กริยาอยู่ตำแหน่งที่ 2",
+        task:"เขียนความเห็น 6 ประโยค ใช้ weil 2 ประโยค, dass 2 ประโยค และ deshalb 2 ประโยค",
+        questions:[
+          {question:"Ich bleibe zu Hause, weil ich krank ___.",options:["bin","ist","sein"],answer:0,why:"weil ส่งกริยาผันไปท้าย และ ich ใช้ bin"},
+          {question:"Ich glaube, dass der Kurs interessant ___.",options:["ist","sein","bist"],answer:0,why:"ใน dass-clause กริยาผัน ist อยู่ท้าย"},
+          {question:"Es regnet. Deshalb ___ wir ein Taxi.",options:["nehmen","nimmt","nahm"],answer:0,why:"deshalb เริ่มประโยคหลัก กริยาตำแหน่ง 2; wir nehmen"},
+          {question:"Wenn ich Zeit ___, besuche ich dich.",options:["habe","bin","hat"],answer:0,why:"wenn-clause วางกริยาผันท้าย: ich habe"},
+          {question:"เลือกประโยคที่ถูกต้อง",options:["…, weil er heute arbeitet.","…, weil er arbeitet heute.","…, weil arbeitet er heute."],answer:0,why:"หลัง weil กริยาผันไปท้ายอนุประโยค"},
+          {question:"“เธอบอกว่าเธอไม่มีเวลา”",options:["Sie sagt, dass sie keine Zeit hat.","Sie sagt, dass hat sie keine Zeit.","Sie sagt, weil sie hat keine Zeit."],answer:0,why:"หลัง dass กริยา hat อยู่ท้าย"},
+          {question:"“ฉันเหนื่อย ดังนั้นฉันกลับบ้าน”",options:["Ich bin müde. Deshalb gehe ich nach Hause.","Ich bin müde. Deshalb ich gehe nach Hause.","Ich bin müde, deshalb nach Hause gehe."],answer:0,why:"deshalb ตามด้วยกริยา gehe ที่ตำแหน่ง 2"},
+          {question:"Wenn es kalt ist, ___ ich eine Jacke.",options:["trage","trägt","tragen"],answer:0,why:"ประธาน ich ผัน tragen เป็น trage"},
+          {question:"Ich weiß, dass du heute ___. (arbeiten)",options:["arbeitest","arbeiten","arbeitest du"],answer:0,why:"dass-clause ส่งกริยาผันท้าย: dass du arbeitest"},
+          {question:"คำใดแปลว่า “เพราะฉะนั้น” และตามด้วยประโยคหลัก",options:["deshalb","weil","dass"],answer:0,why:"deshalb = เพราะฉะนั้น และไม่ส่งกริยาไปท้าย"}
+        ]
+      },
+      7:{
+        title:"เดินทาง จองที่พัก และรถไฟ",
+        intro:"วางแผนทริป ถามข้อมูลรถไฟ จองที่พัก และใช้กริยาแยกได้ในบริบทการเดินทาง",
+        sections:[
+          {title:"1. ซื้อตั๋วและถามรถไฟ",text:"ใช้คำถาม Wann? Wo? และ Wie lange? เมื่อต้องการข้อมูลการเดินทาง",examples:[["Wann fährt der Zug ab?","รถไฟออกกี่โมง"],["Wie lange dauert die Fahrt?","การเดินทางใช้เวลานานเท่าไร"],["Muss ich in Köln umsteigen?","ฉันต้องเปลี่ยนรถที่โคโลญไหม"]]},
+          {title:"2. กริยาแยกได้เกี่ยวกับการเดินทาง",text:"กริยาแยกได้แยกคำนำหน้าไปท้ายประโยคหลัก และรวมกลับเมื่ออยู่ในรูป infinitiv",examples:[["Der Zug kommt um 18 Uhr an.","รถไฟมาถึงตอน 18 นาฬิกา"],["Ich steige in Frankfurt um.","ฉันเปลี่ยนรถที่แฟรงก์เฟิร์ต"],["Wann fährt der Bus ab?","รถบัสออกเมื่อไร"]]},
+          {title:"3. จองโรงแรม",text:"ระบุชนิดห้อง จำนวนคืน และชื่อผู้จอง",examples:[["Ich möchte ein Einzelzimmer buchen.","ฉันต้องการจองห้องเดี่ยว"],["Für zwei Nächte, bitte.","สองคืนครับ/ค่ะ"],["Die Reservierung ist auf den Namen Mali.","จองในชื่อมะลิ"]]},
+          {title:"4. แจ้งปัญหาและขอความช่วยเหลือ",text:"อธิบายปัญหาสั้น ๆ และถามทางเลือก",examples:[["Mein Zug hat Verspätung.","รถไฟของฉันล่าช้า"],["Wo kann ich eine Fahrkarte kaufen?","ฉันซื้อตั๋วได้ที่ไหน"],["Können Sie mir bitte helfen?","ช่วยฉันหน่อยได้ไหม"]]}
+        ],
+        note:"abfahren/ankommen/umsteigen แยกคำนำหน้าในประโยคหลัก: fährt … ab, kommt … an, steige … um",
+        task:"วางแผนทริป 2 วัน: เขียนการเดินทางไป-กลับ การจองห้อง และกิจกรรมอย่างน้อย 8 ประโยค",
+        questions:[
+          {question:"Wann fährt der Zug ___?",options:["ab","an","um"],answer:0,why:"abfahren แปลว่าออกเดินทาง: fährt … ab"},
+          {question:"Der Zug kommt um 18 Uhr ___.",options:["an","ab","ein"],answer:0,why:"ankommen แปลว่ามาถึง: kommt … an"},
+          {question:"Ich steige in Frankfurt ___.",options:["um","an","ab"],answer:0,why:"umsteigen = เปลี่ยนรถ; คำนำหน้า um อยู่ท้าย"},
+          {question:"“การเดินทางใช้เวลานานเท่าไร”",options:["Wie lange dauert die Fahrt?","Wie viel kostet die Fahrt?","Wann ist die Fahrt?"],answer:0,why:"Wie lange dauert …? ใช้ถามระยะเวลา"},
+          {question:"ต้องการจองห้องเดี่ยวสองคืน",options:["Ich möchte ein Einzelzimmer für zwei Nächte buchen.","Ich möchte zwei Zimmer für eine Nacht buchen.","Ich buche ein Zug für zwei Nächte."],answer:0,why:"ein Einzelzimmer für zwei Nächte = ห้องเดี่ยวสองคืน"},
+          {question:"ตั๋วรถไฟหนึ่งใบพูดว่าอย่างไร",options:["eine Fahrkarte","ein Fahrkarte","einen Fahrkarte"],answer:0,why:"Fahrkarte เป็นเพศหญิง: eine Fahrkarte"},
+          {question:"“รถไฟของฉันล่าช้า”",options:["Mein Zug hat Verspätung.","Mein Zug ist Verspätung.","Mein Zug macht spät."],answer:0,why:"hat Verspätung เป็นสำนวนแปลว่าล่าช้า"},
+          {question:"คำถามใดถามว่าต้องเปลี่ยนรถไหม",options:["Muss ich umsteigen?","Muss ich aussteigen um?","Wo muss ich Zug?"],answer:0,why:"umsteigen = เปลี่ยนรถ; infinitiv อยู่ท้ายหลัง muss"},
+          {question:"Ich möchte ein Zimmer ___ zwei Nächte.",options:["für","mit","nach"],answer:0,why:"für ใช้บอกระยะเวลาจอง: für zwei Nächte"},
+          {question:"“จองในชื่อ...” คือข้อใด",options:["auf den Namen …","mit dem Namen …","nach der Name …"],answer:0,why:"Die Reservierung ist auf den Namen … เป็นสำนวนที่ใช้"}
+        ]
+      },
+      8:{
+        title:"คำขอสุภาพและการตอบรับ",
+        intro:"ใช้ Konjunktiv II กับ können, haben, sein และ würden เพื่อขอความช่วยเหลือ เสนอ และตอบรับอย่างสุภาพ",
+        sections:[
+          {title:"1. ขอร้องด้วย könnten",text:"Könnten Sie …? สุภาพกว่า Können Sie …? และใช้ infinitiv อยู่ท้ายประโยค",examples:[["Könnten Sie mir bitte helfen?","ช่วยฉันหน่อยได้ไหมครับ/คะ"],["Könntest du das Fenster öffnen?","ช่วยเปิดหน้าต่างได้ไหม"],["Könnten Sie langsamer sprechen?","กรุณาพูดช้าลงได้ไหม"]]},
+          {title:"2. ขอสิ่งของด้วย hätte gern",text:"ใช้ hätte gern เพื่อขอสิ่งของอย่างสุภาพ",examples:[["Ich hätte gern einen Kaffee.","ขอกาแฟหนึ่งแก้วครับ/ค่ะ"],["Ich hätte gern ein Einzelzimmer.","ขอห้องเดี่ยวหนึ่งห้อง"],["Was hätten Sie gern?","คุณต้องการอะไรครับ/คะ"]]},
+          {title:"3. เสนอด้วย würden",text:"würden + infinitiv ใช้เสนอหรือถามความต้องการแบบสุภาพ",examples:[["Würden Sie bitte warten?","กรุณารอสักครู่ได้ไหม"],["Würdest du mitkommen?","เธอไปด้วยกันไหม"],["Ich würde gern bezahlen.","ฉันอยากชำระเงิน"]]},
+          {title:"4. wäre และ hätte",text:"wäre คือรูปสุภาพ/สมมติของ sein; hätte เป็นรูปของ haben",examples:[["Wäre ein Termin am Montag möglich?","นัดวันจันทร์ได้ไหม"],["Ich hätte eine Frage.","ฉันมีคำถามหนึ่งข้อ"],["Das wäre sehr nett.","นั่นจะดีมากเลย"]]}
+        ],
+        note:"โครงสร้างคำขอ: Könnten/Würden + ประธาน + ส่วนขยาย + infinitiv ท้ายประโยค",
+        task:"แต่งบทสนทนาขอร้องสุภาพ 6 บรรทัดและตอบรับ/ปฏิเสธอย่างสุภาพ",
+        questions:[
+          {question:"รูปคำขอสุภาพของ “ช่วยฉันได้ไหม”",options:["Könnten Sie mir helfen?","Können Sie mir geholfen?","Sie könnten helfen mir?"],answer:0,why:"Könnten Sie … helfen? ใช้ขอร้องสุภาพและวาง infinitiv ท้าย"},
+          {question:"“ขอกาแฟหนึ่งแก้ว” แบบสุภาพ",options:["Ich hätte gern einen Kaffee.","Ich habe gern ein Kaffee.","Ich hätte gerne der Kaffee."],answer:0,why:"hätte gern + Akkusativ: einen Kaffee"},
+          {question:"Würden Sie bitte ___?",options:["warten","gewartet","wartet"],answer:0,why:"หลัง würden ใช้ infinitiv: warten"},
+          {question:"“นัดวันจันทร์ได้ไหม”",options:["Wäre ein Termin am Montag möglich?","War ein Termin Montag?","Ist ein Termin möglich gewesen?"],answer:0,why:"wäre … möglich เป็นคำถามเชิงสุภาพ"},
+          {question:"รูป Konjunktiv II ของ haben คือข้อใด",options:["hatte","hätte","habe"],answer:1,why:"hätte ใช้ขอหรือพูดสมมติอย่างสุภาพ"},
+          {question:"รูป Konjunktiv II ของ sein คือข้อใด",options:["wäre","war","bin"],answer:0,why:"wäre เป็นรูป Konjunktiv II ของ sein"},
+          {question:"เลือกประโยคที่วาง infinitiv ถูกต้อง",options:["Könnten Sie langsamer sprechen?","Könnten Sie sprechen langsamer?","Könnten sprechen Sie langsamer?"],answer:0,why:"ในคำถามกับ Modalverb infinitiv อยู่ท้ายประโยค"},
+          {question:"“นั่นจะดีมากเลย”",options:["Das wäre sehr nett.","Das war sehr nett.","Das ist wäre nett."],answer:0,why:"wäre ใช้พูดอย่างสุภาพหรือสมมติ"},
+          {question:"ต้องการถามเพื่อนว่า “เธอไปด้วยกันไหม”",options:["Würdest du mitkommen?","Würden Sie mitkommt?","Würdest du mitgekommen?"],answer:0,why:"würdest du + infinitiv mitkommen"},
+          {question:"“ฉันอยากชำระเงิน” แบบสุภาพ",options:["Ich würde gern bezahlen.","Ich würde gern bezahlt.","Ich will gern bezahle."],answer:0,why:"würde + gern + infinitiv bezahlen"}
+        ]
+      },
+      9:{
+        title:"ทบทวน A2 และเตรียมใช้จริง",
+        intro:"เชื่อมทักษะ A2 ทั้งระดับ: เล่าอดีต บรรยายตำแหน่ง เปรียบเทียบ ให้เหตุผล และขอร้องสุภาพ",
+        sections:[
+          {title:"1. เล่าอดีตให้ครบใจความ",text:"ใช้ Perfekt กับกิจกรรม และ Präteritum กับ war/hatte/Modalverben ที่พบบ่อย",examples:[["Letztes Wochenende bin ich nach Hamburg gefahren.","สุดสัปดาห์ที่แล้วฉันไปฮัมบูร์ก"],["Ich habe ein Museum besucht.","ฉันไปเที่ยวพิพิธภัณฑ์"],["Am Abend war ich sehr müde.","ตอนเย็นฉันเหนื่อยมาก"]]},
+          {title:"2. บรรยายห้องและทิศทาง",text:"สังเกตว่าบอกตำแหน่ง (Wo? + Dativ) หรือย้ายสิ่งของ (Wohin? + Akkusativ)",examples:[["Der Koffer steht neben dem Bett.","กระเป๋าเดินทางอยู่ข้างเตียง"],["Ich stelle den Koffer neben das Bett.","ฉันวางกระเป๋าไว้ข้างเตียง"],["Die Schlüssel liegen auf dem Tisch.","กุญแจวางอยู่บนโต๊ะ"]]},
+          {title:"3. เหตุผล ความเห็น และคำขอ",text:"weil/dass ส่งกริยาไปท้าย; deshalb ตามด้วยกริยาที่ตำแหน่ง 2; คำขอสุภาพใช้ könnten/würden",examples:[["Ich denke, dass die Reise schön war.","ฉันคิดว่าทริปนั้นสวยงาม"],["Ich bin müde, deshalb bleibe ich zu Hause.","ฉันเหนื่อย ดังนั้นจึงอยู่บ้าน"],["Könnten Sie mir bitte helfen?","ช่วยฉันหน่อยได้ไหม"]]},
+          {title:"4. กลยุทธ์ทบทวนก่อนสอบ",text:"อ่านโจทย์หาคำบอกเวลา กริยาหลัก และประธานก่อน จากนั้นตรวจตำแหน่งกริยาและกรณีคำนาม",examples:[["gestern / letzte Woche → มองหารูปอดีต","เมื่อวาน / สัปดาห์ก่อน → ตรวจรูปอดีต"],["Wo? → Dativ · Wohin? → Akkusativ","อยู่ที่ไหน → Dativ · ไปที่ไหน → Akkusativ"],["weil/dass → Verb am Ende","weil/dass → กริยาไว้ท้ายประโยคย่อย"]]}
+        ],
+        note:"ก่อนส่งคำตอบ ตรวจ 3 อย่าง: กริยาผันตรงกับประธานไหม, กริยาอยู่ตำแหน่งถูกไหม, Artikel สอดคล้องกับกรณีไหม",
+        task:"ทำข้อสอบชุดนี้ แล้วพูดสรุปประสบการณ์หนึ่งเรื่องโดยใช้ไวยากรณ์ A2 อย่างน้อย 4 แบบ",
+        questions:[
+          {question:"Letztes Wochenende ___ ich nach Hamburg gefahren.",options:["bin","habe","war"],answer:0,why:"การเดินทางไปจุดหมายใช้ sein: bin gefahren"},
+          {question:"Der Koffer steht neben ___ Bett. (das Bett)",options:["das","dem","den"],answer:1,why:"ตำแหน่ง Wo? ใช้ Dativ: neben dem Bett"},
+          {question:"Ich stelle den Koffer neben ___ Bett. (das Bett)",options:["dem","das","den"],answer:1,why:"การย้าย Wohin? ใช้ Akkusativ: neben das Bett"},
+          {question:"Ich denke, dass die Reise schön ___.",options:["war","gewesen","ist war"],answer:0,why:"dass-clause วางกริยาผันท้าย: schön war"},
+          {question:"Ich bin müde, deshalb ___ ich zu Hause.",options:["bleibe","ich bleibe","bleiben"],answer:0,why:"deshalb ตามด้วยกริยาที่ตำแหน่ง 2: deshalb bleibe ich"},
+          {question:"“ฉันไม่ไปเพราะฉันต้องทำงาน”",options:["Ich komme nicht, weil ich arbeiten muss.","Ich komme nicht, weil muss ich arbeiten.","Ich nicht komme, weil arbeiten ich muss."],answer:0,why:"weil-clause วางกริยาช่วย muss ท้าย"},
+          {question:"“แจ็กเก็ตตัวนี้ถูกกว่าเสื้อโค้ต”",options:["Diese Jacke ist billiger als der Mantel.","Diese Jacke ist am billiger.","Diese Jacke ist billig wie der Mantel."],answer:0,why:"ขั้นกว่า billiger ตามด้วย als"},
+          {question:"คำขอสุภาพ “ช่วยฉันได้ไหม”",options:["Könnten Sie mir helfen?","Können Sie mir geholfen?","Sie helfen könnten mir?"],answer:0,why:"Könnten Sie … helfen? ใช้ infinitiv ท้ายประโยค"},
+          {question:"รูปอดีตของ sein ในประโยค “เมื่อวานฉันป่วย”",options:["Gestern war ich krank.","Gestern bin ich krank.","Gestern hatte ich krank."],answer:0,why:"sein ใน Präteritum รูป ich คือ war"},
+          {question:"เลือกประโยคที่มีลำดับคำถูกต้อง",options:["Ich habe gestern meine Freundin besucht.","Ich gestern habe meine Freundin besucht.","Ich habe besucht gestern meine Freundin."],answer:0,why:"Perfekt วาง haben ตำแหน่ง 2 และ Partizip II ท้ายประโยค"}
+        ]
+      }
+    };
     function getA11State(){
+      return getCourseUnitState("A1",0);
+    }
+    function courseStateKey(level,index){
+      return level==="A1"?`sts-course-v1-A1-${index}`:`sts-course-v2-A2-${index}`;
+    }
+    function getCourseUnitState(level,index){
       try{
-        const saved=JSON.parse(localStorage.getItem("sts-course-v1-A1-0")||"{}");
-        return {learned:!!saved.learned,answers:Array.isArray(saved.answers)?saved.answers:[],submitted:!!saved.submitted,passed:!!saved.passed,score:Number.isInteger(saved.score)?saved.score:null,completed:!!saved.completed,stage:[1,2,3].includes(saved.stage)?saved.stage:null};
+        const saved=JSON.parse(localStorage.getItem(courseStateKey(level,index))||"{}");
+        return {learned:!!saved.learned,answers:Array.isArray(saved.answers)?saved.answers:[],submitted:!!saved.submitted,passed:!!saved.passed,score:Number.isInteger(saved.score)?saved.score:null,completed:!!saved.completed,stage:[1,2,3].includes(saved.stage)?saved.stage:null,assessmentVersion:saved.assessmentVersion===2?2:1};
       }catch(error){
-        console.error("Could not read A1-1 course progress",error);
-        return {learned:false,answers:[],submitted:false,passed:false,score:null,completed:false,stage:null};
+        console.error(`Could not read ${level}-${index+1} course progress`,error);
+        return {learned:false,answers:[],submitted:false,passed:false,score:null,completed:false,stage:null,assessmentVersion:1};
       }
     }
     function saveA11State(state){
-      localStorage.setItem("sts-course-v1-A1-0",JSON.stringify(state));
-      updateOverallProgress();
+      saveCourseUnitState("A1",0,state);
     }
-    function getA1UnitState(index){
-      try{
-        const saved=JSON.parse(localStorage.getItem(`sts-course-v1-A1-${index}`)||"{}");
-        return {learned:!!saved.learned,answers:Array.isArray(saved.answers)?saved.answers:[],submitted:!!saved.submitted,passed:!!saved.passed,score:Number.isInteger(saved.score)?saved.score:null,completed:!!saved.completed,stage:[1,2,3].includes(saved.stage)?saved.stage:null};
-      }catch(error){
-        console.error(`Could not read A1-${index+1} course progress`,error);
-        return {learned:false,answers:[],submitted:false,passed:false,score:null,completed:false,stage:null};
-      }
-    }
-    function saveA1UnitState(index,state){
-      localStorage.setItem(`sts-course-v1-A1-${index}`,JSON.stringify(state));
+    function saveCourseUnitState(level,index,state){
+      localStorage.setItem(courseStateKey(level,index),JSON.stringify(state));
       updateOverallProgress();
     }
     function getUnitProgress(level,index){
-      if(level==="A1"&&index===0){
-        const state=getA11State();
-        return [state.learned,state.passed,state.completed].flatMap((done,i)=>done?[i]:[]);
-      }
-      if(level==="A1"&&index>0){
-        const state=getA1UnitState(index);
+      if(level==="A1"||level==="A2"){
+        const state=getCourseUnitState(level,index);
         return [state.learned,state.passed,state.completed].flatMap((done,i)=>done?[i]:[]);
       }
       return JSON.parse(localStorage.getItem(`sts-unit-${level}-${index}`)||"[]");
@@ -659,7 +1021,11 @@
         return;
       }
       if(level==="A1"){
-        renderA1CourseUnit(index);
+        renderCourseUnit(level,index);
+        return;
+      }
+      if(level==="A2"){
+        renderCourseUnit(level,index);
         return;
       }
       const lessons=unitLessons[level][index];
@@ -676,57 +1042,76 @@
       });
       document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
-    function renderA1CourseUnit(index){
-      const course=a1CourseUnits[index];
-      if(!course){
-        throw new Error(`Missing A1 course content for unit ${index+1}`);
+    function renderCourseUnit(level,index){
+      const base=level==="A1"?a1CourseUnits[index]:a2CourseUnits[index];
+      if(!base){
+        throw new Error(`Missing ${level} course content for unit ${index+1}`);
       }
-      const state=getA1UnitState(index);
-      const step=state.completed?3:state.stage||(state.passed?3:state.learned?2:1);
-      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed?"done":""}">${n<step||state.completed?"✓ ":`${n}. `}${["เรียนเนื้อหา","ทำแบบฝึกหัด","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
+      const enhancement=level==="A1"?a1CourseEnhancements[index]:null;
+      const course={...base,sections:[...base.sections,...(enhancement?.sections||[])],questions:[...base.questions,...(enhancement?.questions||[])]};
+      const passScore=Math.ceil(course.questions.length*.8);
+      let state=getCourseUnitState(level,index);
+      if(state.assessmentVersion!==2&&!state.completed){
+        state={...state,answers:[],submitted:false,passed:false,score:null,stage:state.learned?2:1,assessmentVersion:2};
+        saveCourseUnitState(level,index,state);
+      }
+      const step=state.stage||(state.completed?3:state.passed?3:state.learned?2:1);
+      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed&&step===3?"done":""}">${n<step||state.completed&&step===3?"✓ ":`${n}. `}${["เรียนเนื้อหา","ฝึกจำ 10 ข้อ","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
+      const inputName=`course-${level}-${index}-q`;
       let body="";
       if(step===1){
-        body=`<div class="course-content"><p>${course.intro}</p>${course.sections.map(section=>`<h4>${section.title}</h4><p>${section.text}</p><table class="lesson-vocab"><tbody>${section.examples.map(example=>`<tr><td>${example[0]}</td><td>${example[1]}</td></tr>`).join("")}</tbody></table>`).join("")}<div class="lesson-note"><strong>จำไว้:</strong> ${course.note}</div><p><strong>ภารกิจ:</strong> ${course.task}</p></div><div class="lesson-action"><button class="primary" id="markA1Read">อ่านจบแล้ว ไปทำแบบฝึกหัด →</button></div>`;
+        body=`<div class="course-content"><p>${course.intro}</p>${course.sections.map(section=>`<h4>${section.title}</h4><p>${section.text}</p><table class="lesson-vocab"><tbody>${section.examples.map(example=>`<tr><td>${example[0]}</td><td>${example[1]}</td></tr>`).join("")}</tbody></table>`).join("")}<div class="lesson-note"><strong>เคล็ดลับจำ:</strong> ${course.note}<br>ลองอ่านตัวอย่าง ปิดหน้าจอ แล้วพูดหรือเขียนจากความจำก่อนเริ่มแบบฝึกหัด</div><p><strong>ภารกิจหลังเรียน:</strong> ${course.task}</p></div><div class="lesson-action"><button class="primary" id="markCourseRead">อ่านจบแล้ว ไปฝึกจำ →</button></div>`;
       }else if(step===2){
         const submitted=state.submitted;
         const feedback=submitted
-          ?`<div class="exercise-feedback ${state.passed?"pass":"retry"}"><strong>${state.passed?"ผ่านแล้ว!":"ยังไม่ผ่าน ลองทบทวนแล้วทำใหม่"}</strong><br>ได้ ${state.score}/5 คะแนน — ต้องได้อย่างน้อย 4/5 คะแนนจึงผ่าน<br>${course.questions.map((q,i)=>`${i+1}. ${q.why}`).join("<br>")}</div>`
+          ?`<div class="exercise-feedback ${state.passed?"pass":"retry"}"><strong>${state.passed?"ทำได้ตามเกณฑ์!":"ยังไม่ถึงเกณฑ์ ลองทบทวนแล้วทำใหม่"}</strong><br>ได้ ${state.score}/${course.questions.length} คะแนน — ต้องได้อย่างน้อย ${passScore}/${course.questions.length} คะแนนจึงผ่าน<br>${course.questions.map((q,i)=>`${i+1}. ${q.why}`).join("<br>")}</div>`
           :"";
-        body=`<div class="course-content"><p>ทำแบบฝึกหัดให้ครบทั้ง 5 ข้อ ต้องได้อย่างน้อย 4 ข้อจึงจะไปขั้นยืนยันผลได้</p></div><div class="exercise-list">${course.questions.map((q,i)=>`<fieldset class="exercise-question"><legend>${i+1}. ${q.question}</legend>${q.options.map((option,j)=>`<label class="exercise-option"><input type="radio" name="a1-${index}-q${i}" value="${j}" ${state.answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${option}</span></label>`).join("")}</fieldset>`).join("")}</div>${feedback}<div class="course-actions"><button class="secondary" id="backA1Lesson">← กลับไปอ่านเนื้อหา</button>${submitted&&!state.passed?'<button class="primary" id="retryA1Quiz">ลองทำแบบฝึกหัดอีกครั้ง</button>':!submitted?'<button class="primary" id="checkA1Quiz">ตรวจคำตอบ</button>':'<button class="primary" id="continueA1Confirm">ไปยืนยันผล →</button>'}</div>`;
+        body=`<div class="practice-head"><p>ลองตอบจากความจำก่อนเปิดดูตัวอย่าง ต้องได้อย่างน้อย ${passScore}/${course.questions.length} คะแนนจึงผ่าน</p><span class="practice-count" id="courseAnswerCount">ตอบแล้ว ${state.answers.filter(Number.isInteger).length}/${course.questions.length}</span></div><div class="exercise-list">${course.questions.map((q,i)=>`<fieldset class="exercise-question"><legend>${i+1}. ${q.question}</legend>${q.options.map((option,j)=>`<label class="exercise-option"><input type="radio" name="${inputName}${i}" value="${j}" ${state.answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${option}</span></label>`).join("")}</fieldset>`).join("")}</div>${feedback}<div class="course-actions"><button class="secondary" id="backCourseLesson">← กลับไปอ่านเนื้อหา</button>${submitted&&!state.passed?'<button class="primary" id="retryCourseQuiz">ลองทำใหม่อีกครั้ง</button>':!submitted?'<button class="primary" id="checkCourseQuiz">ตรวจคำตอบ</button>':'<button class="primary" id="continueCourseConfirm">ไปยืนยันผล →</button>'}</div>`;
       }else{
         body=state.completed
-          ?`<div class="exercise-feedback pass"><strong>ยืนยันผ่านเรียบร้อย!</strong><br>คุณทำแบบฝึกหัดได้ ${state.score}/5 คะแนน และจบหน่วย A1-${index+1} แล้ว ความคืบหน้าถูกบันทึกไว้ในเบราว์เซอร์นี้</div><div class="course-actions"><span></span><button class="primary" id="closeA1Course">กลับไปแผนการเรียน</button></div>`
-          :`<div class="exercise-feedback pass"><strong>ผ่านแบบฝึกหัดด้วยคะแนน ${state.score}/5</strong><br>ภารกิจ: ${course.task}</div><div class="course-actions"><button class="secondary" id="backA1Quiz">← กลับไปดูผลแบบฝึกหัด</button><button class="primary" id="confirmA1Pass">ยืนยันว่าผ่านและจบหน่วย ✓</button></div>`;
+          ?`<div class="exercise-feedback pass"><strong>หน่วยนี้ผ่านแล้ว!</strong><br>สถานะเดิมยังคงอยู่ หากต้องการฝึกชุด 10 ข้อเวอร์ชันใหม่ กดทบทวนได้โดยไม่ลบความสำเร็จเดิม</div><div class="course-actions"><button class="secondary" id="reviewCourse">ทบทวนเนื้อหาและทำแบบฝึกใหม่</button><button class="primary" id="closeCourse">กลับไปแผนการเรียน</button></div>`
+          :`<div class="exercise-feedback pass"><strong>ผ่านแบบฝึกหัด ${state.score}/${course.questions.length} คะแนน</strong><br>ภารกิจ: ${course.task}</div><div class="course-actions"><button class="secondary" id="backCourseQuiz">← กลับไปดูผลแบบฝึกหัด</button><button class="primary" id="confirmCoursePass">ยืนยันว่าผ่านและจบหน่วย ✓</button></div>`;
       }
-      document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>A1-${index+1} · ${units.A1[index]}</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="course-steps">${stepHtml}</div>${body}</div></section>`;
+      document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>${level}-${index+1} · ${units[level][index]}</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="course-steps">${stepHtml}</div>${body}</div></section>`;
       document.querySelector(".close-detail").addEventListener("click",()=>document.getElementById("unitDetail").innerHTML="");
       const listen=(id,handler)=>{const el=document.getElementById(id);if(el)el.addEventListener("click",handler);};
-      listen("markA1Read",()=>{const next=getA1UnitState(index);next.learned=true;next.stage=next.passed?3:2;saveA1UnitState(index,next);renderA1CourseUnit(index);renderUnits("A1");});
-      listen("backA1Lesson",()=>{const next=getA1UnitState(index);next.stage=1;saveA1UnitState(index,next);renderA1CourseUnit(index);});
-      listen("checkA1Quiz",()=>{
-        const next=getA1UnitState(index);
-        const selected=course.questions.map((_,i)=>{const answer=document.querySelector(`input[name="a1-${index}-q${i}"]:checked`);return answer?Number(answer.value):null;});
+      const readState=()=>getCourseUnitState(level,index);
+      const saveState=next=>saveCourseUnitState(level,index,next);
+      const render=()=>renderCourseUnit(level,index);
+      listen("markCourseRead",()=>{const next=readState();next.learned=true;next.assessmentVersion=2;next.stage=2;saveState(next);render();renderUnits(level);});
+      listen("backCourseLesson",()=>{const next=readState();next.stage=1;saveState(next);render();});
+      listen("checkCourseQuiz",()=>{
+        const next=readState();
+        const selected=course.questions.map((_,i)=>{const answer=document.querySelector(`input[name="${inputName}${i}"]:checked`);return answer?Number(answer.value):null;});
         if(selected.some(answer=>answer===null)){
-          document.getElementById("a1QuizError")?.remove();
-          const error=document.createElement("div");error.id="a1QuizError";error.className="exercise-feedback retry";error.textContent="กรุณาตอบให้ครบทั้ง 5 ข้อก่อนตรวจคำตอบ";document.querySelector(".exercise-list").after(error);return;
+          document.getElementById("courseQuizError")?.remove();
+          const error=document.createElement("div");error.id="courseQuizError";error.className="exercise-feedback retry";error.textContent=`กรุณาตอบให้ครบทั้ง ${course.questions.length} ข้อก่อนตรวจคำตอบ`;document.querySelector(".exercise-list").after(error);return;
         }
         const score=selected.reduce((sum,answer,i)=>sum+(answer===course.questions[i].answer?1:0),0);
-        next.answers=selected;next.submitted=true;next.score=score;next.passed=score>=4;next.stage=next.passed?3:2;saveA1UnitState(index,next);renderA1CourseUnit(index);renderUnits("A1");
+        next.answers=selected;next.submitted=true;next.score=score;next.passed=score>=passScore;next.stage=next.passed?3:2;next.assessmentVersion=2;saveState(next);render();renderUnits(level);
       });
-      listen("retryA1Quiz",()=>{const next=getA1UnitState(index);next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=2;saveA1UnitState(index,next);renderA1CourseUnit(index);});
-      listen("continueA1Confirm",()=>{const next=getA1UnitState(index);if(!next.passed)return;next.stage=3;saveA1UnitState(index,next);renderA1CourseUnit(index);});
-      listen("backA1Quiz",()=>{const next=getA1UnitState(index);next.stage=2;saveA1UnitState(index,next);renderA1CourseUnit(index);});
-      listen("confirmA1Pass",()=>{const next=getA1UnitState(index);if(!next.passed)return;next.completed=true;next.stage=3;saveA1UnitState(index,next);renderA1CourseUnit(index);renderUnits("A1");});
-      listen("closeA1Course",()=>document.getElementById("unitDetail").innerHTML="");
-      document.querySelectorAll(`input[name^="a1-${index}-q"]`).forEach(input=>input.addEventListener("change",()=>{
-        const next=getA1UnitState(index);const i=Number(input.name.split("q")[1]);next.answers[i]=Number(input.value);saveA1UnitState(index,next);
+      listen("retryCourseQuiz",()=>{const next=readState();next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=2;next.assessmentVersion=2;saveState(next);render();});
+      listen("continueCourseConfirm",()=>{const next=readState();if(!next.passed)return;next.stage=3;saveState(next);render();});
+      listen("backCourseQuiz",()=>{const next=readState();next.stage=2;saveState(next);render();});
+      listen("confirmCoursePass",()=>{const next=readState();if(!next.passed)return;next.completed=true;next.stage=3;saveState(next);render();renderUnits(level);});
+      listen("reviewCourse",()=>{const next=readState();next.learned=true;next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=1;next.assessmentVersion=2;saveState(next);render();});
+      listen("closeCourse",()=>document.getElementById("unitDetail").innerHTML="");
+      document.querySelectorAll(`input[name^="${inputName}"]`).forEach(input=>input.addEventListener("change",()=>{
+        const next=readState();const i=Number(input.name.split("-q")[1]);next.answers[i]=Number(input.value);saveState(next);
+        const answerCount=document.getElementById("courseAnswerCount");
+        if(answerCount)answerCount.textContent=`ตอบแล้ว ${next.answers.filter(Number.isInteger).length}/${course.questions.length}`;
       }));
       document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
     function renderA11Unit(){
-      const state=getA11State();
-      const step=state.completed?3:state.stage||(state.passed?3:state.learned?2:1);
-      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed?"done":""}">${n<step||state.completed?"✓ ":`${n}. `}${["เรียนเนื้อหา","ทำแบบฝึกหัด","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
+      let state=getA11State();
+      const passScore=Math.ceil(a11Questions.length*.8);
+      if(state.assessmentVersion!==2&&!state.completed){
+        state={...state,answers:[],submitted:false,passed:false,score:null,stage:state.learned?2:1,assessmentVersion:2};
+        saveA11State(state);
+      }
+      const step=state.stage||(state.completed?3:state.passed?3:state.learned?2:1);
+      const stepHtml=[1,2,3].map(n=>`<div class="course-step ${n===step?"current":n<step||state.completed&&step===3?"done":""}">${n<step||state.completed&&step===3?"✓ ":`${n}. `}${["เรียนเนื้อหา","ฝึกจำ 10 ข้อ","ยืนยันว่าผ่าน"][n-1]}</div>`).join("");
       let body="";
       if(step===1){
         body=`<div class="course-content">
@@ -759,38 +1144,46 @@
           <div class="lesson-note"><strong>จำไว้:</strong> ประโยคบอกเล่าภาษาเยอรมันมักวางกริยาที่ผันแล้วไว้ตำแหน่งที่ 2 — <span class="example">Ich wohne in Bangkok.</span> / <span class="example">Heute wohne ich in Bangkok.</span></div>
           <h4>4. คำถามสำหรับทำความรู้จัก</h4>
           <p><span class="example">Wie heißen Sie?</span> = คุณชื่ออะไร (สุภาพ) · <span class="example">Woher kommen Sie?</span> = คุณมาจากไหน · <span class="example">Wo wohnen Sie?</span> = คุณอาศัยอยู่ที่ไหน</p>
+          <h4>5. อายุ ภาษา และข้อมูลส่วนตัว</h4>
+          <p><span class="example">Wie alt bist du?</span> = คุณอายุเท่าไร · <span class="example">Ich bin 24 Jahre alt.</span> = ฉันอายุ 24 ปี · <span class="example">Welche Sprachen sprechen Sie?</span> = คุณพูดภาษาอะไรบ้าง</p>
+          <h4>6. du หรือ Sie?</h4>
+          <p>ใช้ <strong>du</strong> กับเพื่อนหรือคนคุ้นเคย และใช้ <strong>Sie</strong> กับคนที่ยังไม่สนิทหรือในสถานการณ์สุภาพ โดย Sie ขึ้นต้นด้วยตัวใหญ่และใช้กริยารูปเดียวกับ wir: <span class="example">Du wohnst hier. / Sie wohnen hier.</span></p>
           <p><strong>ตัวอย่างบทสนทนา</strong><br><span class="example">A: Guten Tag! Wie heißen Sie?<br>B: Ich heiße Mali. Und Sie?<br>A: Ich heiße Anna. Woher kommen Sie?<br>B: Ich komme aus Thailand. Ich wohne in Bangkok.</span></p>
+          <div class="lesson-note"><strong>ฝึกจำ:</strong> ปิดตารางแล้วลองพูดแนะนำตัว 5 ประโยคจากความจำ จากนั้นสลับบทถาม-ตอบกับตัวเองหรือเพื่อน</div>
         </div><div class="lesson-action"><button class="primary" id="markA11Read">อ่านจบแล้ว ไปทำแบบฝึกหัด →</button></div>`;
       }else if(step===2){
         const submitted=state.submitted;
         const feedback= submitted
-          ? `<div class="exercise-feedback ${state.passed?"pass":"retry"}"><strong>${state.passed?"ผ่านแล้ว!":"ยังไม่ผ่าน ลองทบทวนแล้วทำใหม่"}</strong><br>ได้ ${state.score}/5 คะแนน — ต้องได้อย่างน้อย 4/5 คะแนนจึงผ่าน<br>${a11Questions.map((q,i)=>`${i+1}. ${q.why}`).join("<br>")}</div>`
+          ? `<div class="exercise-feedback ${state.passed?"pass":"retry"}"><strong>${state.passed?"ทำได้ตามเกณฑ์!":"ยังไม่ถึงเกณฑ์ ลองทบทวนแล้วทำใหม่"}</strong><br>ได้ ${state.score}/${a11Questions.length} คะแนน — ต้องได้อย่างน้อย ${passScore}/${a11Questions.length} คะแนนจึงผ่าน<br>${a11Questions.map((q,i)=>`${i+1}. ${q.why}`).join("<br>")}</div>`
           :"";
-        body=`<div class="course-content"><p>เลือกคำตอบที่ถูกต้องให้ครบทั้ง 5 ข้อ แล้วกดตรวจคำตอบ ต้องได้อย่างน้อย 4 ข้อจึงจะไปขั้นยืนยันผลได้</p></div><div class="exercise-list">${a11Questions.map((q,i)=>`<fieldset class="exercise-question"><legend>${i+1}. ${q.question}</legend>${q.options.map((option,j)=>`<label class="exercise-option"><input type="radio" name="a11-q${i}" value="${j}" ${state.answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${option}</span></label>`).join("")}</fieldset>`).join("")}</div>${feedback}<div class="course-actions"><button class="secondary" id="backA11Lesson">← กลับไปอ่านเนื้อหา</button>${submitted&&!state.passed?'<button class="primary" id="retryA11Quiz">ลองทำแบบฝึกหัดอีกครั้ง</button>':!submitted?'<button class="primary" id="checkA11Quiz">ตรวจคำตอบ</button>':'<button class="primary" id="continueA11Confirm">ไปยืนยันผล →</button>'}</div>`;
+        body=`<div class="practice-head"><p>ลองตอบจากความจำก่อนเปิดดูตัวอย่าง ต้องได้อย่างน้อย ${passScore}/${a11Questions.length} คะแนนจึงผ่าน</p><span class="practice-count" id="a11AnswerCount">ตอบแล้ว ${state.answers.filter(Number.isInteger).length}/${a11Questions.length}</span></div><div class="exercise-list">${a11Questions.map((q,i)=>`<fieldset class="exercise-question"><legend>${i+1}. ${q.question}</legend>${q.options.map((option,j)=>`<label class="exercise-option"><input type="radio" name="a11-q${i}" value="${j}" ${state.answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${option}</span></label>`).join("")}</fieldset>`).join("")}</div>${feedback}<div class="course-actions"><button class="secondary" id="backA11Lesson">← กลับไปอ่านเนื้อหา</button>${submitted&&!state.passed?'<button class="primary" id="retryA11Quiz">ลองทำแบบฝึกหัดอีกครั้ง</button>':!submitted?'<button class="primary" id="checkA11Quiz">ตรวจคำตอบ</button>':'<button class="primary" id="continueA11Confirm">ไปยืนยันผล →</button>'}</div>`;
       }else{
         body=state.completed
-          ?`<div class="exercise-feedback pass"><strong>ยืนยันผ่านเรียบร้อย!</strong><br>คุณทำแบบฝึกหัดได้ ${state.score}/5 คะแนน และจบหน่วย A1-1 แล้ว ความคืบหน้าถูกบันทึกไว้ในเบราว์เซอร์นี้</div><div class="course-actions"><span></span><button class="primary" id="closeA11Course">กลับไปแผนการเรียน</button></div>`
-          :`<div class="exercise-feedback pass"><strong>ผ่านแบบฝึกหัดด้วยคะแนน ${state.score}/5</strong><br>ยืนยันว่าคุณพร้อมแนะนำตัวและถามข้อมูลพื้นฐานเป็นภาษาเยอรมัน</div><div class="course-actions"><button class="secondary" id="backA11Quiz">← กลับไปดูผลแบบฝึกหัด</button><button class="primary" id="confirmA11Pass">ยืนยันว่าผ่านและจบหน่วย ✓</button></div>`;
+          ?`<div class="exercise-feedback pass"><strong>หน่วยนี้ผ่านแล้ว!</strong><br>สถานะเดิมยังคงอยู่ หากต้องการฝึกชุด 10 ข้อเวอร์ชันใหม่ กดทบทวนได้โดยไม่ลบความสำเร็จเดิม</div><div class="course-actions"><button class="secondary" id="reviewA11Quiz">ทบทวนเนื้อหาและทำแบบฝึกใหม่</button><button class="primary" id="closeA11Course">กลับไปแผนการเรียน</button></div>`
+          :`<div class="exercise-feedback pass"><strong>ผ่านแบบฝึกหัด ${state.score}/${a11Questions.length} คะแนน</strong><br>ยืนยันว่าคุณพร้อมแนะนำตัวและถามข้อมูลพื้นฐานเป็นภาษาเยอรมัน</div><div class="course-actions"><button class="secondary" id="backA11Quiz">← กลับไปดูผลแบบฝึกหัด</button><button class="primary" id="confirmA11Pass">ยืนยันว่าผ่านและจบหน่วย ✓</button></div>`;
       }
       document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>A1-1 · ทักทายและแนะนำตัว</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="course-steps">${stepHtml}</div>${body}</div></section>`;
       document.querySelector(".close-detail").addEventListener("click",()=>document.getElementById("unitDetail").innerHTML="");
       const listen=(id,handler)=>{const el=document.getElementById(id);if(el)el.addEventListener("click",handler);};
-      listen("markA11Read",()=>{const next=getA11State();next.learned=true;next.stage=next.passed?3:2;saveA11State(next);renderA11Unit();renderUnits("A1");});
+      listen("markA11Read",()=>{const next=getA11State();next.learned=true;next.assessmentVersion=2;next.stage=2;saveA11State(next);renderA11Unit();renderUnits("A1");});
       listen("backA11Lesson",()=>{const next=getA11State();next.stage=1;saveA11State(next);renderA11Unit();});
       listen("checkA11Quiz",()=>{
         const next=getA11State();
         const selected=a11Questions.map((_,i)=>{const answer=document.querySelector(`input[name="a11-q${i}"]:checked`);return answer?Number(answer.value):null;});
-        if(selected.some(answer=>answer===null)){document.getElementById("a11QuizError")?.remove();const error=document.createElement("div");error.id="a11QuizError";error.className="exercise-feedback retry";error.textContent="กรุณาตอบให้ครบทั้ง 5 ข้อก่อนตรวจคำตอบ";document.querySelector(".exercise-list").after(error);return;}
+        if(selected.some(answer=>answer===null)){document.getElementById("a11QuizError")?.remove();const error=document.createElement("div");error.id="a11QuizError";error.className="exercise-feedback retry";error.textContent=`กรุณาตอบให้ครบทั้ง ${a11Questions.length} ข้อก่อนตรวจคำตอบ`;document.querySelector(".exercise-list").after(error);return;}
         const score=selected.reduce((sum,answer,i)=>sum+(answer===a11Questions[i].answer?1:0),0);
-        next.answers=selected;next.submitted=true;next.score=score;next.passed=score>=4;next.stage=next.passed?3:2;saveA11State(next);renderA11Unit();renderUnits("A1");
+        next.answers=selected;next.submitted=true;next.score=score;next.passed=score>=passScore;next.stage=next.passed?3:2;next.assessmentVersion=2;saveA11State(next);renderA11Unit();renderUnits("A1");
       });
-      listen("retryA11Quiz",()=>{const next=getA11State();next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=2;saveA11State(next);renderA11Unit();renderUnits("A1");});
+      listen("retryA11Quiz",()=>{const next=getA11State();next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=2;next.assessmentVersion=2;saveA11State(next);renderA11Unit();renderUnits("A1");});
       listen("continueA11Confirm",()=>{const next=getA11State();if(!next.passed)return;next.stage=3;saveA11State(next);renderA11Unit();});
       listen("backA11Quiz",()=>{const next=getA11State();next.stage=2;saveA11State(next);renderA11Unit();});
       listen("confirmA11Pass",()=>{const next=getA11State();if(!next.passed)return;next.completed=true;next.stage=3;saveA11State(next);renderA11Unit();renderUnits("A1");});
+      listen("reviewA11Quiz",()=>{const next=getA11State();next.learned=true;next.answers=[];next.submitted=false;next.passed=false;next.score=null;next.stage=1;next.assessmentVersion=2;saveA11State(next);renderA11Unit();});
       listen("closeA11Course",()=>document.getElementById("unitDetail").innerHTML="");
       document.querySelectorAll('input[name^="a11-q"]').forEach(input=>input.addEventListener("change",()=>{
         const next=getA11State();const i=Number(input.name.replace("a11-q",""));next.answers[i]=Number(input.value);saveA11State(next);
+        const answerCount=document.getElementById("a11AnswerCount");
+        if(answerCount)answerCount.textContent=`ตอบแล้ว ${next.answers.filter(Number.isInteger).length}/${a11Questions.length}`;
       }));
       document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
