@@ -163,11 +163,16 @@
     .search-row { display:flex; gap:10px; margin-bottom:18px; }
     .search { flex:1; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff; outline:none; }
     .search:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(46,99,184,.1); }
+    .vocab-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+    .vocab-filter { border:1px solid var(--line); border-radius:999px; padding:7px 12px; background:var(--card); color:var(--muted); cursor:pointer; font:inherit; font-size:12px; }
+    .vocab-filter.active { border-color:var(--blue); background:#edf3ff; color:var(--blue); font-weight:700; }
+    .vocab-count { color:var(--muted); font-size:13px; margin:0 0 12px; }
     .vocab-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
     .word-card { border:1px solid var(--line); border-radius:12px; padding:15px; background:var(--card); min-height:98px; }
     .word-card strong { display:block; color:var(--ink); margin-bottom:5px; }
-    .word-card span { color:var(--muted); font-size:13px; }
-    .word-card small { display:block; margin-top:8px; color:var(--green); }
+    .word-card .word-translation { color:var(--muted); font-size:13px; }
+    .word-card .vocab-type { display:inline-block; margin-bottom:8px; padding:3px 7px; border-radius:999px; background:#f1f3f6; color:var(--muted); font-size:10px; font-weight:700; }
+    .word-card .vocab-detail { display:block; margin-top:8px; color:var(--green); font-size:12px; }
     .phrase-list { display:grid; gap:8px; }
     .phrase { display:grid; grid-template-columns:150px 1fr; gap:16px; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--card); }
     .phrase strong { color:var(--red); }
@@ -289,7 +294,17 @@
 
         <section class="view" id="vocab">
           <div class="section-head"><div><div class="eyebrow">Vocabulary</div><h2>คำศัพท์พร้อมใช้</h2></div><div class="tabs"><button class="tab active" data-vocab-level="A1">A1</button><button class="tab" data-vocab-level="A2">A2</button></div></div>
-          <div class="search-row"><input class="search" id="vocabSearch" placeholder="ค้นหาเยอรมัน หรือ ภาษาไทย…"></div>
+          <div class="search-row"><input class="search" id="vocabSearch" placeholder="ค้นหาเยอรมัน ภาษาไทย หรือรูปผัน…"></div>
+          <div class="vocab-filters" id="vocabFilters">
+            <button class="vocab-filter active" data-vocab-filter="all">ทั้งหมด</button>
+            <button class="vocab-filter" data-vocab-filter="der">der · เพศชาย</button>
+            <button class="vocab-filter" data-vocab-filter="die">die · เพศหญิง</button>
+            <button class="vocab-filter" data-vocab-filter="das">das · เพศกลาง</button>
+            <button class="vocab-filter" data-vocab-filter="verb">Verben · กริยา</button>
+            <button class="vocab-filter" data-vocab-filter="adj">คำคุณศัพท์</button>
+            <button class="vocab-filter" data-vocab-filter="other">คำอื่น ๆ</button>
+          </div>
+          <p class="vocab-count" id="vocabCount" aria-live="polite"></p>
           <div class="vocab-grid" id="vocabGrid"></div>
         </section>
 
@@ -336,18 +351,108 @@
     };
     const vocab = {
       A1:[
-        ["der Vater","พ่อ","Väter"],["die Mutter","แม่","Mütter"],["der Bruder","พี่/น้องชาย","Brüder"],["die Schwester","พี่/น้องสาว","Schwestern"],
-        ["das Haus","บ้าน","Häuser"],["die Wohnung","อพาร์ตเมนต์","Wohnungen"],["das Zimmer","ห้อง","Zimmer"],["die Straße","ถนน","Straßen"],
-        ["der Bahnhof","สถานีรถไฟ","Bahnhöfe"],["das Handy","โทรศัพท์มือถือ","Handys"],["die Tasche","กระเป๋า","Taschen"],["der Tisch","โต๊ะ","Tische"],
-        ["lernen","เรียน","lernen"],["essen","กิน","gegessen"],["fahren","ไป/ขับ","gefahren"],["helfen","ช่วย","geholfen"],
-        ["kaufen","ซื้อ","gekauft"],["wohnen","อาศัย","gewohnt"],["sprechen","พูด","gesprochen"],["arbeiten","ทำงาน","gearbeitet"]
+        ["der Vater","พ่อ","Plural: Väter","der"],["die Mutter","แม่","Plural: Mütter","die"],["der Bruder","พี่/น้องชาย","Plural: Brüder","der"],["die Schwester","พี่/น้องสาว","Plural: Schwestern","die"],
+        ["das Haus","บ้าน","Plural: Häuser","das"],["die Wohnung","อพาร์ตเมนต์","Plural: Wohnungen","die"],["das Zimmer","ห้อง","Plural: Zimmer","das"],["die Straße","ถนน","Plural: Straßen","die"],
+        ["der Bahnhof","สถานีรถไฟ","Plural: Bahnhöfe","der"],["das Handy","โทรศัพท์มือถือ","Plural: Handys","das"],["die Tasche","กระเป๋า","Plural: Taschen","die"],["der Tisch","โต๊ะ","Plural: Tische","der"],
+        ["lernen","เรียน","ich lerne · Perfekt: hat gelernt","verb"],["essen","กิน","ich esse · Perfekt: hat gegessen","verb"],["fahren","ไป/ขับ","ich fahre · Perfekt: ist gefahren","verb"],["helfen","ช่วย","ich helfe · Perfekt: hat geholfen","verb"],
+        ["kaufen","ซื้อ","ich kaufe · Perfekt: hat gekauft","verb"],["wohnen","อาศัย","ich wohne · Perfekt: hat gewohnt","verb"],["sprechen","พูด","du sprichst · Perfekt: hat gesprochen","verb"],["arbeiten","ทำงาน","ich arbeite · Perfekt: hat gearbeitet","verb"],
+        ["der Mann","ผู้ชาย/สามี","Plural: Männer","der"],["die Frau","ผู้หญิง/ภรรยา","Plural: Frauen","die"],["das Kind","เด็ก/ลูก","Plural: Kinder","das"],["das Mädchen","เด็กผู้หญิง","Plural: Mädchen","das"],
+        ["die Eltern","พ่อแม่","มีแต่รูปพหูพจน์","die"],["die Geschwister","พี่น้อง","มีแต่รูปพหูพจน์","die"],["der Sohn","ลูกชาย","Plural: Söhne","der"],["die Tochter","ลูกสาว","Plural: Töchter","die"],
+        ["der Freund","เพื่อนชาย/แฟนชาย","Plural: Freunde","der"],["die Freundin","เพื่อนหญิง/แฟนหญิง","Plural: Freundinnen","die"],["die Familie","ครอบครัว","Plural: Familien","die"],["der Mensch","มนุษย์/คน","Plural: Menschen","der"],["der Junge","เด็กผู้ชาย","Plural: Jungen","der"],
+        ["der Lehrer","ครูชาย","Plural: Lehrer","der"],["die Lehrerin","ครูหญิง","Plural: Lehrerinnen","die"],["der Arzt","แพทย์ชาย","Plural: Ärzte","der"],["die Ärztin","แพทย์หญิง","Plural: Ärztinnen","die"],
+        ["der Student","นักศึกษาชาย","Plural: Studenten","der"],["die Studentin","นักศึกษาหญิง","Plural: Studentinnen","die"],["der Verkäufer","พนักงานขายชาย","Plural: Verkäufer","der"],["die Verkäuferin","พนักงานขายหญิง","Plural: Verkäuferinnen","die"],
+        ["der Kollege","เพื่อนร่วมงานชาย","Plural: Kollegen","der"],["die Kollegin","เพื่อนร่วมงานหญิง","Plural: Kolleginnen","die"],["der Beruf","อาชีพ","Plural: Berufe","der"],["die Arbeit","งาน","Plural: Arbeiten","die"],
+        ["das Buch","หนังสือ","Plural: Bücher","das"],["der Stift","ปากกา","Plural: Stifte","der"],["der Bleistift","ดินสอ","Plural: Bleistifte","der"],["das Papier","กระดาษ","Plural: Papiere","das"],
+        ["die Schule","โรงเรียน","Plural: Schulen","die"],["der Kurs","หลักสูตร/ชั้นเรียน","Plural: Kurse","der"],["die Frage","คำถาม","Plural: Fragen","die"],["die Antwort","คำตอบ","Plural: Antworten","die"],
+        ["die Sprache","ภาษา","Plural: Sprachen","die"],["das Wort","คำ/คำศัพท์","Plural: Wörter","das"],["der Name","ชื่อ","Plural: Namen","der"],["das Beispiel","ตัวอย่าง","Plural: Beispiele","das"],
+        ["das Brot","ขนมปัง","Plural: Brote","das"],["der Apfel","แอปเปิล","Plural: Äpfel","der"],["die Banane","กล้วย","Plural: Bananen","die"],["die Orange","ส้ม","Plural: Orangen","die"],
+        ["das Ei","ไข่","Plural: Eier","das"],["der Käse","ชีส","Plural: Käse","der"],["der Fisch","ปลา","Plural: Fische","der"],["das Fleisch","เนื้อสัตว์","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],
+        ["die Milch","นม","ไม่มีพหูพจน์ที่ใช้ทั่วไป","die"],["das Wasser","น้ำ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],["der Kaffee","กาแฟ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","der"],["der Tee","ชา","ไม่มีพหูพจน์ที่ใช้ทั่วไป","der"],
+        ["der Saft","น้ำผลไม้","Plural: Säfte","der"],["die Kartoffel","มันฝรั่ง","Plural: Kartoffeln","die"],["das Gemüse","ผัก","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],["das Obst","ผลไม้","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],
+        ["die Suppe","ซุป","Plural: Suppen","die"],["der Kuchen","เค้ก","Plural: Kuchen","der"],["der Zucker","น้ำตาล","ไม่มีพหูพจน์ที่ใช้ทั่วไป","der"],["das Salz","เกลือ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],
+        ["das Frühstück","อาหารเช้า","Plural: Frühstücke","das"],["das Mittagessen","อาหารกลางวัน","Plural: Mittagessen","das"],["das Abendessen","อาหารเย็น","Plural: Abendessen","das"],["die Rechnung","ใบเสร็จ/บิล","Plural: Rechnungen","die"],
+        ["die Zeit","เวลา","Plural: Zeiten","die"],["der Tag","วัน","Plural: Tage","der"],["die Woche","สัปดาห์","Plural: Wochen","die"],["der Monat","เดือน","Plural: Monate","der"],
+        ["das Jahr","ปี","Plural: Jahre","das"],["die Stunde","ชั่วโมง","Plural: Stunden","die"],["die Minute","นาที","Plural: Minuten","die"],["der Morgen","ตอนเช้า","Plural: Morgen","der"],
+        ["der Abend","ตอนเย็น","Plural: Abende","der"],["die Nacht","กลางคืน","Plural: Nächte","die"],["der Montag","วันจันทร์","Plural: Montage","der"],["der Dienstag","วันอังคาร","Plural: Dienstage","der"],
+        ["der Mittwoch","วันพุธ","Plural: Mittwoche","der"],["der Donnerstag","วันพฤหัสบดี","Plural: Donnerstage","der"],["der Freitag","วันศุกร์","Plural: Freitage","der"],["der Samstag","วันเสาร์","Plural: Samstage","der"],
+        ["der Sonntag","วันอาทิตย์","Plural: Sonntage","der"],["der Frühling","ฤดูใบไม้ผลิ","Plural: Frühlinge","der"],["der Sommer","ฤดูร้อน","Plural: Sommer","der"],["der Herbst","ฤดูใบไม้ร่วง","Plural: Herbste","der"],["der Winter","ฤดูหนาว","Plural: Winter","der"],
+        ["der Bus","รถประจำทาง","Plural: Busse","der"],["das Auto","รถยนต์","Plural: Autos","das"],["das Fahrrad","จักรยาน","Plural: Fahrräder","das"],["die Haltestelle","ป้ายรถ","Plural: Haltestellen","die"],
+        ["der Fahrplan","ตารางเดินรถ","Plural: Fahrpläne","der"],["das Ticket","ตั๋ว","Plural: Tickets","das"],["der Weg","ทาง/เส้นทาง","Plural: Wege","der"],["die Ampel","สัญญาณไฟจราจร","Plural: Ampeln","die"],
+        ["die Tür","ประตู","Plural: Türen","die"],["das Fenster","หน้าต่าง","Plural: Fenster","das"],["der Stuhl","เก้าอี้","Plural: Stühle","der"],["das Bett","เตียง","Plural: Betten","das"],
+        ["die Lampe","โคมไฟ","Plural: Lampen","die"],["der Schrank","ตู้","Plural: Schränke","der"],["die Küche","ห้องครัว","Plural: Küchen","die"],["das Bad","ห้องน้ำ","Plural: Bäder","das"],
+        ["der Schlüssel","กุญแจ","Plural: Schlüssel","der"],["der Computer","คอมพิวเตอร์","Plural: Computer","der"],["das Telefon","โทรศัพท์","Plural: Telefone","das"],["die Uhr","นาฬิกา","Plural: Uhren","die"],
+        ["sein","เป็น/อยู่/คือ","ich bin · Perfekt: ist gewesen","verb"],["haben","มี","ich habe · Perfekt: hat gehabt","verb"],["heißen","ชื่อว่า","ich heiße · Perfekt: hat geheißen","verb"],
+        ["kommen","มา","ich komme · Perfekt: ist gekommen","verb"],["gehen","ไป/เดิน","ich gehe · Perfekt: ist gegangen","verb"],["machen","ทำ","ich mache · Perfekt: hat gemacht","verb"],
+        ["sehen","เห็น/ดู","du siehst · Perfekt: hat gesehen","verb"],["geben","ให้","du gibst · Perfekt: hat gegeben","verb"],["nehmen","หยิบ/เอา","du nimmst · Perfekt: hat genommen","verb"],
+        ["trinken","ดื่ม","ich trinke · Perfekt: hat getrunken","verb"],["kochen","ทำอาหาร","ich koche · Perfekt: hat gekocht","verb"],["lesen","อ่าน","du liest · Perfekt: hat gelesen","verb"],["schreiben","เขียน","ich schreibe · Perfekt: hat geschrieben","verb"],
+        ["hören","ฟัง/ได้ยิน","ich höre · Perfekt: hat gehört","verb"],["spielen","เล่น","ich spiele · Perfekt: hat gespielt","verb"],["fragen","ถาม","ich frage · Perfekt: hat gefragt","verb"],["antworten","ตอบ","ich antworte · Perfekt: hat geantwortet","verb"],
+        ["verstehen","เข้าใจ","ich verstehe · Perfekt: hat verstanden","verb"],["brauchen","ต้องการ/จำเป็นต้องใช้","ich brauche · Perfekt: hat gebraucht","verb"],["kosten","ราคา/มีราคา","es kostet · Perfekt: hat gekostet","verb"],["bezahlen","จ่ายเงิน","ich bezahle · Perfekt: hat bezahlt","verb"],
+        ["suchen","ค้นหา","ich suche · Perfekt: hat gesucht","verb"],["finden","พบ/คิดว่า","ich finde · Perfekt: hat gefunden","verb"],["schlafen","นอน","du schläfst · Perfekt: hat geschlafen","verb"],["aufstehen","ตื่นนอน/ลุกขึ้น","ich stehe auf · Perfekt: ist aufgestanden","verb"],
+        ["anrufen","โทรหา","ich rufe an · Perfekt: hat angerufen","verb"],["einkaufen","ซื้อของ","ich kaufe ein · Perfekt: hat eingekauft","verb"],["warten","รอ","ich warte · Perfekt: hat gewartet","verb"],["öffnen","เปิด","ich öffne · Perfekt: hat geöffnet","verb"],
+        ["schließen","ปิด","ich schließe · Perfekt: hat geschlossen","verb"],["leben","ใช้ชีวิต/อาศัยอยู่","ich lebe · Perfekt: hat gelebt","verb"],["bleiben","พัก/คงอยู่","ich bleibe · Perfekt: ist geblieben","verb"],["bekommen","ได้รับ","ich bekomme · Perfekt: hat bekommen","verb"],
+        ["müssen","ต้อง","ich muss · Perfekt: hat gemusst","verb"],["können","สามารถ","ich kann · Perfekt: hat gekonnt","verb"],["wollen","ต้องการ/อยาก","ich will · Perfekt: hat gewollt","verb"],["möchten","ต้องการ (สุภาพ)","ich möchte · ใช้รูป möchten ในปัจจุบัน","verb"],
+        ["sollen","ควร/ถูกคาดหวังให้","ich soll · Präteritum: sollte","verb"],["dürfen","ได้รับอนุญาต","ich darf · Präteritum: durfte","verb"],["mögen","ชอบ","ich mag · Präteritum: mochte","verb"],["werden","กลายเป็น/จะ","ich werde · Perfekt: ist geworden","verb"],
+        ["sagen","พูด/บอก","ich sage · Perfekt: hat gesagt","verb"],["denken","คิด","ich denke · Perfekt: hat gedacht","verb"],["wissen","รู้ข้อเท็จจริง","ich weiß · Perfekt: hat gewusst","verb"],["kennen","รู้จัก","ich kenne · Perfekt: hat gekannt","verb"],
+        ["bringen","นำมา/เอามา","ich bringe · Perfekt: hat gebracht","verb"],["zeigen","แสดง/ชี้ให้ดู","ich zeige · Perfekt: hat gezeigt","verb"],["laufen","วิ่ง/เดิน","ich laufe · Perfekt: ist gelaufen","verb"],["schwimmen","ว่ายน้ำ","ich schwimme · Perfekt: ist geschwommen","verb"],
+        ["tanzen","เต้น","ich tanze · Perfekt: hat getanzt","verb"],
+        ["gut","ดี","Komparativ: besser · Superlativ: am besten","adj"],["schlecht","แย่/ไม่ดี","Komparativ: schlechter · Superlativ: am schlechtesten","adj"],["groß","ใหญ่/สูง","Komparativ: größer · Superlativ: am größten","adj"],["klein","เล็ก","Komparativ: kleiner · Superlativ: am kleinsten","adj"],
+        ["alt","เก่า/แก่","Komparativ: älter · Superlativ: am ältesten","adj"],["jung","อายุน้อย/หนุ่มสาว","Komparativ: jünger · Superlativ: am jüngsten","adj"],["neu","ใหม่","Komparativ: neuer · Superlativ: am neuesten","adj"],["schön","สวย/ดี","Komparativ: schöner · Superlativ: am schönsten","adj"],
+        ["teuer","แพง","Komparativ: teurer · Superlativ: am teuersten","adj"],["billig","ราคาถูก","Komparativ: billiger · Superlativ: am billigsten","adj"],["schnell","เร็ว","Komparativ: schneller · Superlativ: am schnellsten","adj"],["langsam","ช้า","Komparativ: langsamer · Superlativ: am langsamsten","adj"],
+        ["warm","อุ่น","Komparativ: wärmer · Superlativ: am wärmsten","adj"],["kalt","หนาว/เย็น","Komparativ: kälter · Superlativ: am kältesten","adj"],["müde","เหนื่อย","Komparativ: müder · Superlativ: am müdesten","adj"],["hungrig","หิว","Komparativ: hungriger · Superlativ: am hungrigsten","adj"],
+        ["durstig","กระหายน้ำ","Komparativ: durstiger · Superlativ: am durstigsten","adj"],["freundlich","เป็นมิตร","Komparativ: freundlicher · Superlativ: am freundlichsten","adj"],["wichtig","สำคัญ","Komparativ: wichtiger · Superlativ: am wichtigsten","adj"],["richtig","ถูกต้อง","Komparativ: richtiger · Superlativ: am richtigsten","adj"],
+        ["falsch","ผิด","Komparativ: falscher · Superlativ: am falschesten","adj"],["leicht","ง่าย/เบา","Komparativ: leichter · Superlativ: am leichtesten","adj"],["schwer","ยาก/หนัก","Komparativ: schwerer · Superlativ: am schwersten","adj"],["interessant","น่าสนใจ","Komparativ: interessanter · Superlativ: am interessantesten","adj"],
+        ["heute","วันนี้","คำบอกเวลา","other"],["morgen","พรุ่งนี้/ตอนเช้า","คำบอกเวลา (ตัวเล็ก = พรุ่งนี้)","other"],["gestern","เมื่อวาน","คำบอกเวลา","other"],["immer","เสมอ","คำบอกความถี่","other"],
+        ["oft","บ่อย","คำบอกความถี่","other"],["manchmal","บางครั้ง","คำบอกความถี่","other"],["nie","ไม่เคย","คำบอกความถี่","other"],["hier","ที่นี่","คำบอกสถานที่","other"],
+        ["dort","ที่นั่น","คำบอกสถานที่","other"],["links","ทางซ้าย","คำบอกทิศทาง","other"],["rechts","ทางขวา","คำบอกทิศทาง","other"],["zusammen","ด้วยกัน","คำวิเศษณ์","other"]
       ],
       A2:[
-        ["die Apotheke","ร้านขายยา","Apotheken"],["das Medikament","ยา","Medikamente"],["die Erkältung","หวัด","Erkältungen"],["der Termin","นัดหมาย","Termine"],
-        ["die Küche","ห้องครัว","Küchen"],["das Badezimmer","ห้องน้ำ","Badezimmer"],["die Miete","ค่าเช่า","Mieten"],["der Vermieter","ผู้ให้เช่า","Vermieter"],
-        ["die Größe","ไซส์","Größen"],["die Kasse","จุดชำระเงิน","Kassen"],["der Beruf","อาชีพ","Berufe"],["die Bewerbung","การสมัครงาน","Bewerbungen"],
-        ["die Reise","การเดินทาง","Reisen"],["das Hotel","โรงแรม","Hotels"],["die Verspätung","ความล่าช้า","Verspätungen"],["das Wetter","อากาศ","–"],
-        ["buchen","จอง","gebucht"],["umsteigen","เปลี่ยนสาย","umgestiegen"],["verdienen","ได้รับเงิน","verdient"],["bewerben","สมัครงาน","beworben"]
+        ["die Apotheke","ร้านขายยา","Plural: Apotheken","die"],["das Medikament","ยา","Plural: Medikamente","das"],["die Erkältung","หวัด","Plural: Erkältungen","die"],["der Termin","นัดหมาย","Plural: Termine","der"],
+        ["die Küche","ห้องครัว","Plural: Küchen","die"],["das Badezimmer","ห้องน้ำ","Plural: Badezimmer","das"],["die Miete","ค่าเช่า","Plural: Mieten","die"],["der Vermieter","ผู้ให้เช่า","Plural: Vermieter","der"],
+        ["die Größe","ขนาด/ไซซ์","Plural: Größen","die"],["die Kasse","จุดชำระเงิน","Plural: Kassen","die"],["der Beruf","อาชีพ","Plural: Berufe","der"],["die Bewerbung","ใบสมัคร/การสมัครงาน","Plural: Bewerbungen","die"],
+        ["die Reise","การเดินทาง","Plural: Reisen","die"],["das Hotel","โรงแรม","Plural: Hotels","das"],["die Verspätung","ความล่าช้า","Plural: Verspätungen","die"],["das Wetter","สภาพอากาศ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],
+        ["der Kopf","ศีรษะ","Plural: Köpfe","der"],["der Hals","คอ","Plural: Hälse","der"],["der Rücken","หลัง","Plural: Rücken","der"],["der Bauch","ท้อง","Plural: Bäuche","der"],
+        ["der Arm","แขน","Plural: Arme","der"],["das Bein","ขา","Plural: Beine","das"],["die Hand","มือ","Plural: Hände","die"],["der Fuß","เท้า","Plural: Füße","der"],
+        ["das Auge","ตา","Plural: Augen","das"],["das Ohr","หู","Plural: Ohren","das"],["die Nase","จมูก","Plural: Nasen","die"],["der Mund","ปาก","Plural: Münder","der"],
+        ["der Zahn","ฟัน","Plural: Zähne","der"],["die Gesundheit","สุขภาพ","Plural: Gesundheiten (พบไม่บ่อย)","die"],["die Krankheit","โรค/ความเจ็บป่วย","Plural: Krankheiten","die"],["das Fieber","ไข้","ไม่มีพหูพจน์ที่ใช้ทั่วไป","das"],
+        ["der Husten","อาการไอ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","der"],["der Schmerz","ความเจ็บปวด","Plural: Schmerzen","der"],["der Notfall","เหตุฉุกเฉิน","Plural: Notfälle","der"],["die Untersuchung","การตรวจ","Plural: Untersuchungen","die"],
+        ["die Arztpraxis","คลินิก/ห้องตรวจแพทย์","Plural: Arztpraxen","die"],["die Versicherung","ประกัน","Plural: Versicherungen","die"],["die Tablette","ยาเม็ด","Plural: Tabletten","die"],["das Rezept","ใบสั่งยา/สูตรอาหาร","Plural: Rezepte","das"],
+        ["das Wohnzimmer","ห้องนั่งเล่น","Plural: Wohnzimmer","das"],["das Schlafzimmer","ห้องนอน","Plural: Schlafzimmer","das"],["der Balkon","ระเบียง","Plural: Balkone","der"],["der Flur","โถงทางเดิน","Plural: Flure","der"],
+        ["der Mieter","ผู้เช่าชาย","Plural: Mieter","der"],["die Mieterin","ผู้เช่าหญิง","Plural: Mieterinnen","die"],["der Nachbar","เพื่อนบ้านชาย","Plural: Nachbarn","der"],["die Nachbarin","เพื่อนบ้านหญิง","Plural: Nachbarinnen","die"],
+        ["der Vertrag","สัญญา","Plural: Verträge","der"],["die Nebenkosten","ค่าใช้จ่ายส่วนกลาง/ค่าสาธารณูปโภค","ใช้เป็นพหูพจน์","die"],["die Heizung","เครื่องทำความร้อน","Plural: Heizungen","die"],["der Kühlschrank","ตู้เย็น","Plural: Kühlschränke","der"],
+        ["die Waschmaschine","เครื่องซักผ้า","Plural: Waschmaschinen","die"],["das Sofa","โซฟา","Plural: Sofas","das"],["der Teppich","พรม","Plural: Teppiche","der"],["die Dusche","ฝักบัว","Plural: Duschen","die"],
+        ["die Badewanne","อ่างอาบน้ำ","Plural: Badewannen","die"],["der Umzug","การย้ายบ้าน","Plural: Umzüge","der"],["die Mauer","กำแพง","Plural: Mauern","die"],["der Aufzug","ลิฟต์","Plural: Aufzüge","der"],
+        ["die Kleidung","เสื้อผ้า","ใช้เป็นคำนามรวม","die"],["das Kleid","ชุดเดรส","Plural: Kleider","das"],["der Rock","กระโปรง","Plural: Röcke","der"],["die Hose","กางเกง","Plural: Hosen","die"],
+        ["die Jacke","เสื้อแจ็กเก็ต","Plural: Jacken","die"],["der Mantel","เสื้อโค้ต","Plural: Mäntel","der"],["der Pullover","เสื้อสเวตเตอร์","Plural: Pullover","der"],["das Hemd","เสื้อเชิ้ต","Plural: Hemden","das"],
+        ["die Bluse","เสื้อผู้หญิง","Plural: Blusen","die"],["der Schuh","รองเท้า","Plural: Schuhe","der"],["die Socke","ถุงเท้า","Plural: Socken","die"],["die Farbe","สี","Plural: Farben","die"],
+        ["der Preis","ราคา","Plural: Preise","der"],["der Rabatt","ส่วนลด","Plural: Rabatte","der"],["die Umkleidekabine","ห้องลองเสื้อ","Plural: Umkleidekabinen","die"],["das Angebot","ข้อเสนอ/สินค้าลดราคา","Plural: Angebote","das"],
+        ["der Arbeitsplatz","สถานที่ทำงาน","Plural: Arbeitsplätze","der"],["die Besprechung","การประชุม","Plural: Besprechungen","die"],["der Chef","หัวหน้าชาย","Plural: Chefs","der"],["die Chefin","หัวหน้าหญิง","Plural: Chefinnen","die"],
+        ["das Team","ทีม","Plural: Teams","das"],["die Firma","บริษัท","Plural: Firmen","die"],["die Stellenanzeige","ประกาศรับสมัครงาน","Plural: Stellenanzeigen","die"],["das Vorstellungsgespräch","การสัมภาษณ์งาน","Plural: Vorstellungsgespräche","das"],
+        ["der Lebenslauf","ประวัติย่อ","Plural: Lebensläufe","der"],["die Erfahrung","ประสบการณ์","Plural: Erfahrungen","die"],["die Ausbildung","การฝึกอบรม/สายอาชีพ","Plural: Ausbildungen","die"],["die Aufgabe","งาน/โจทย์","Plural: Aufgaben","die"],
+        ["die Pause","เวลาพัก","Plural: Pausen","die"],["der Urlaub","วันหยุดพักร้อน","Plural: Urlaube","der"],["die Fahrkarte","ตั๋วเดินทาง","Plural: Fahrkarten","die"],["der Zug","รถไฟ","Plural: Züge","der"],
+        ["der Flug","เที่ยวบิน","Plural: Flüge","der"],["das Gleis","ชานชาลา/รางรถไฟ","Plural: Gleise","das"],["der Koffer","กระเป๋าเดินทาง","Plural: Koffer","der"],["die Sonne","ดวงอาทิตย์/แดด","Plural: Sonnen","die"],
+        ["der Regen","ฝน","Plural: Regen","der"],["der Schnee","หิมะ","ไม่มีพหูพจน์ที่ใช้ทั่วไป","der"],["der Wind","ลม","Plural: Winde","der"],["die Wolke","เมฆ","Plural: Wolken","die"],
+        ["das Gewitter","พายุฝนฟ้าคะนอง","Plural: Gewitter","das"],["die Temperatur","อุณหภูมิ","Plural: Temperaturen","die"],["die Landschaft","ภูมิประเทศ/ทิวทัศน์","Plural: Landschaften","die"],["der Strand","ชายหาด","Plural: Strände","der"],
+        ["die Insel","เกาะ","Plural: Inseln","die"],["der Ausflug","การท่องเที่ยวระยะสั้น","Plural: Ausflüge","der"],["der Reiseplan","แผนการเดินทาง","Plural: Reisepläne","der"],["die Unterkunft","ที่พัก","Plural: Unterkünfte","die"],
+        ["freundlich","เป็นมิตร","Komparativ: freundlicher · Superlativ: am freundlichsten","adj"],["nett","น่ารัก/ใจดี","Komparativ: netter · Superlativ: am nettesten","adj"],["lustig","ตลก/สนุก","Komparativ: lustiger · Superlativ: am lustigsten","adj"],["ruhig","สงบ","Komparativ: ruhiger · Superlativ: am ruhigsten","adj"],
+        ["ehrlich","ซื่อตรง","Komparativ: ehrlicher · Superlativ: am ehrlichsten","adj"],["fleißig","ขยัน","Komparativ: fleißiger · Superlativ: am fleißigsten","adj"],["glücklich","มีความสุข","Komparativ: glücklicher · Superlativ: am glücklichsten","adj"],["traurig","เศร้า","Komparativ: trauriger · Superlativ: am traurigsten","adj"],
+        ["nervös","ประหม่า","Komparativ: nervöser · Superlativ: am nervösesten","adj"],["zufrieden","พอใจ","Komparativ: zufriedener · Superlativ: am zufriedensten","adj"],["gestresst","เครียด","Komparativ: gestresster · Superlativ: am gestresstesten","adj"],["wütend","โกรธ","Komparativ: wütender · Superlativ: am wütendsten","adj"],
+        ["sauer","หงุดหงิด/เปรี้ยว","Komparativ: saurer · Superlativ: am sauersten","adj"],["schlank","ผอมเพรียว","Komparativ: schlanker · Superlativ: am schlanksten","adj"],["blond","ผมบลอนด์","คำคุณศัพท์บอกลักษณะ","adj"],["dunkel","มืด/สีเข้ม","Komparativ: dunkler · Superlativ: am dunkelsten","adj"],
+        ["lang","ยาว","Komparativ: länger · Superlativ: am längsten","adj"],["kurz","สั้น","Komparativ: kürzer · Superlativ: am kürzesten","adj"],["krank","ป่วย","Komparativ: kränker · Superlativ: am kränksten","adj"],["gesund","สุขภาพดี","Komparativ: gesünder · Superlativ: am gesündesten","adj"],
+        ["bequem","สบาย","Komparativ: bequemer · Superlativ: am bequemsten","adj"],["sauber","สะอาด","Komparativ: sauberer · Superlativ: am saubersten","adj"],["schmutzig","สกปรก","Komparativ: schmutziger · Superlativ: am schmutzigsten","adj"],["gefährlich","อันตราย","Komparativ: gefährlicher · Superlativ: am gefährlichsten","adj"],
+        ["buchen","จอง","ich buche · Perfekt: hat gebucht","verb"],["reservieren","สำรอง/จอง","ich reserviere · Perfekt: hat reserviert","verb"],["abfahren","ออกเดินทาง","ich fahre ab · Perfekt: ist abgefahren","verb"],["ankommen","มาถึง","ich komme an · Perfekt: ist angekommen","verb"],
+        ["einsteigen","ขึ้นรถ","ich steige ein · Perfekt: ist eingestiegen","verb"],["aussteigen","ลงรถ","ich steige aus · Perfekt: ist ausgestiegen","verb"],["fliegen","บิน","ich fliege · Perfekt: ist geflogen","verb"],["reisen","เดินทาง","ich reise · Perfekt: ist gereist","verb"],
+        ["mieten","เช่า","ich miete · Perfekt: hat gemietet","verb"],["vermieten","ให้เช่า","ich vermiete · Perfekt: hat vermietet","verb"],["umziehen","ย้ายบ้าน/เปลี่ยนเสื้อผ้า","ich ziehe um · Perfekt: ist umgezogen","verb"],["reparieren","ซ่อม","ich repariere · Perfekt: hat repariert","verb"],
+        ["anprobieren","ลองสวม","ich probiere an · Perfekt: hat anprobiert","verb"],["passen","พอดี/เหมาะ","es passt · Perfekt: hat gepasst","verb"],["gefallen","ถูกใจ","es gefällt · Perfekt: hat gefallen","verb"],["umtauschen","เปลี่ยนสินค้า","ich tausche um · Perfekt: hat umgetauscht","verb"],
+        ["kosten","มีราคา","es kostet · Perfekt: hat gekostet","verb"],["abholen","ไปรับ","ich hole ab · Perfekt: hat abgeholt","verb"],["mitbringen","นำมาด้วย","ich bringe mit · Perfekt: hat mitgebracht","verb"],["einladen","เชิญ","ich lade ein · Perfekt: hat eingeladen","verb"],
+        ["feiern","ฉลอง/จัดงาน","ich feiere · Perfekt: hat gefeiert","verb"],["besuchen","ไปเยี่ยม/เข้าร่วม","ich besuche · Perfekt: hat besucht","verb"],["erzählen","เล่า","ich erzähle · Perfekt: hat erzählt","verb"],["erklären","อธิบาย","ich erkläre · Perfekt: hat erklärt","verb"],
+        ["vergessen","ลืม","ich vergesse · Perfekt: hat vergessen","verb"],["sich erinnern","จำได้/ระลึกถึง","ich erinnere mich · Perfekt: habe mich erinnert","verb"],["sich fühlen","รู้สึก","ich fühle mich · Perfekt: habe mich gefühlt","verb"],["wehtun","เจ็บ/ปวด","es tut weh · Perfekt: hat wehgetan","verb"],
+        ["untersuchen","ตรวจ","ich untersuche · Perfekt: hat untersucht","verb"],["empfehlen","แนะนำ","ich empfehle · Perfekt: hat empfohlen","verb"],["sich entspannen","ผ่อนคลาย","ich entspanne mich · Perfekt: habe mich entspannt","verb"],["sich freuen","ดีใจ/ตั้งตารอ","ich freue mich · Perfekt: habe mich gefreut","verb"],
+        ["sich interessieren","สนใจ","ich interessiere mich · Perfekt: habe mich interessiert","verb"],["hoffen","หวัง","ich hoffe · Perfekt: habe gehofft","verb"],["meinen","คิด/หมายความว่า","ich meine · Perfekt: habe gemeint","verb"],["glauben","เชื่อ/คิดว่า","ich glaube · Perfekt: habe geglaubt","verb"],
+        ["finden","คิดว่า/พบ","ich finde · Perfekt: habe gefunden","verb"],["wünschen","ปรารถนา/อวยพร","ich wünsche · Perfekt: habe gewünscht","verb"],["bitten","ขอร้อง","ich bitte · Perfekt: habe gebeten","verb"],["dauern","ใช้เวลา","es dauert · Perfekt: hat gedauert","verb"],
+        ["zuerst","ก่อนอื่น","คำบอกลำดับ","other"],["danach","หลังจากนั้น","คำบอกลำดับ","other"],["zum Schluss","ท้ายที่สุด","คำบอกลำดับ","other"],["außerdem","นอกจากนี้","คำเชื่อม","other"],
+        ["deshalb","ดังนั้น","คำเชื่อมบอกผล","other"],["trotzdem","ถึงอย่างนั้น","คำเชื่อม","other"],["weil","เพราะว่า","คำเชื่อม ส่งกริยาไปท้ายประโยค","other"],["dass","ว่า","คำเชื่อม ส่งกริยาไปท้ายประโยค","other"],
+        ["wenn","ถ้า/เมื่อ","คำเชื่อม ส่งกริยาไปท้ายประโยค","other"],["als","เมื่อ (เหตุการณ์อดีตครั้งเดียว)","คำเชื่อม ส่งกริยาไปท้ายประโยค","other"],["ob","หรือไม่","คำเชื่อมในคำถามทางอ้อม","other"],["denn","เพราะว่า","คำเชื่อม ไม่เปลี่ยนตำแหน่งกริยา","other"],
+        ["vielleicht","บางที/อาจจะ","คำวิเศษณ์","other"],["leider","น่าเสียดาย","คำวิเศษณ์","other"],["deswegen","เพราะฉะนั้น","คำเชื่อมบอกผล","other"],["meiner Meinung nach","ตามความเห็นของฉัน","สำนวนแสดงความคิดเห็น","other"]
       ]
     };
     const phrases = {
@@ -1197,15 +1302,18 @@
     renderGrammar("A1");
     document.querySelectorAll("[data-grammar-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-grammar-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGrammar(b.dataset.grammarLevel)}));
 
-    let vocabLevel="A1";
+    let vocabLevel="A1", vocabFilter="all";
+    const vocabTypeLabels={der:"คำนาม · der · เพศชาย",die:"คำนาม · die · เพศหญิง",das:"คำนาม · das · เพศกลาง",verb:"กริยา · Verb",adj:"คำคุณศัพท์ · Adjektiv",other:"คำอื่น ๆ"};
     function renderVocab() {
       const q=document.getElementById("vocabSearch").value.trim().toLowerCase();
-      const words=vocab[vocabLevel].filter(w=>w.join(" ").toLowerCase().includes(q));
-      document.getElementById("vocabGrid").innerHTML=words.map(w=>`<article class="word-card"><strong>${w[0]}</strong><span>${w[1]}</span>${w[2]&&w[2]!=="–"?`<small>พหูพจน์/อดีต: ${w[2]}</small>`:""}</article>`).join("") || '<p style="color:var(--muted)">ไม่พบคำศัพท์</p>';
+      const words=vocab[vocabLevel].filter(w=>(vocabFilter==="all"||w[3]===vocabFilter)&&`${w.join(" ")} ${vocabTypeLabels[w[3]]}`.toLowerCase().includes(q));
+      document.getElementById("vocabCount").textContent=`แสดง ${words.length} จาก ${vocab[vocabLevel].length} คำ · ระดับ ${vocabLevel}`;
+      document.getElementById("vocabGrid").innerHTML=words.map(w=>`<article class="word-card" data-vocab-type="${w[3]}"><span class="vocab-type">${vocabTypeLabels[w[3]]}</span><strong>${w[0]}</strong><span class="word-translation">${w[1]}</span><small class="vocab-detail">${w[2]}</small></article>`).join("") || '<p style="color:var(--muted)">ไม่พบคำศัพท์</p>';
     }
     renderVocab();
     document.getElementById("vocabSearch").addEventListener("input",renderVocab);
     document.querySelectorAll("[data-vocab-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vocab-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");vocabLevel=b.dataset.vocabLevel;renderVocab()}));
+    document.querySelectorAll("[data-vocab-filter]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vocab-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");vocabFilter=b.dataset.vocabFilter;renderVocab()}));
 
     let phraseLevel="A1";
     function renderPhrases(){document.getElementById("phraseList").innerHTML=phrases[phraseLevel].map(p=>`<article class="phrase"><strong>${p[0]}</strong><div><div class="example">${p[1]}</div><span>${p[2]}</span></div></article>`).join("")}
