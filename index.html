@@ -102,6 +102,25 @@
     .unit-card h3 { font-size:16px; margin:0 0 4px; }
     .unit-card p { margin:0; color:var(--muted); font-size:13px; }
     .unit-arrow { color:var(--muted); }
+    .unit-card { cursor:pointer; transition:transform .18s, border-color .18s, box-shadow .18s; }
+    .unit-card:hover { transform:translateY(-2px); border-color:#aeb7c5; box-shadow:var(--shadow); }
+    .unit-card.completed { border-color:#9ac5b3; background:#f6fbf8; }
+    .unit-card.completed .unit-num { background:#dcefe5; color:var(--green); }
+    .unit-detail { margin-top:18px; border:1px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden; }
+    .unit-detail-head { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; border-bottom:1px solid var(--line); }
+    .unit-detail-head h3 { margin:0; }
+    .close-detail { border:0; background:#f0ede5; border-radius:8px; width:34px; height:34px; color:var(--ink); }
+    .unit-detail-body { padding:20px; }
+    .lesson-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .lesson-card { border:1px solid var(--line); border-radius:12px; padding:14px; background:#fff; }
+    .lesson-card strong { display:block; margin-bottom:7px; }
+    .lesson-card p { min-height:42px; margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .lesson-card button { margin-top:12px; border:0; border-radius:8px; padding:8px 10px; background:#edf1f6; color:var(--ink); font-size:12px; font-weight:700; }
+    .lesson-card.done { border-color:#9ac5b3; background:#f6fbf8; }
+    .lesson-card.done button { background:var(--green); color:#fff; }
+    .unit-complete-bar { display:flex; align-items:center; justify-content:flex-end; margin-top:16px; }
+    .unit-complete-bar button { border:0; border-radius:10px; padding:11px 16px; background:var(--green); color:#fff; font-weight:700; }
+    .unit-complete-bar button.reset { background:#ece9e1; color:var(--ink); }
     .accordion { display:grid; gap:10px; }
     .accordion-item { border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
     .accordion-btn { width:100%; border:0; background:transparent; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; text-align:left; color:var(--ink); font-weight:700; }
@@ -224,6 +243,7 @@
         <section class="view" id="units">
           <div class="section-head"><div><div class="eyebrow">Study plan</div><h2>แผนการเรียน</h2></div><div class="tabs"><button class="tab active" data-unit-level="A1">A1 · 10 หน่วย</button><button class="tab" data-unit-level="A2">A2 · 10 หน่วย</button></div></div>
           <div class="unit-grid" id="unitGrid"></div>
+          <div id="unitDetail"></div>
         </section>
 
         <section class="view" id="grammar">
@@ -323,18 +343,91 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
       document.getElementById("crumb").textContent = levelNames[id];
       document.getElementById("sidebar").classList.remove("open");
-      const pct = id === "quiz" ? 90 : ({units:25,grammar:40,vocab:55,phrases:70,exam:82}[id] || 18);
-      document.getElementById("progressFill").style.width = pct + "%";
-      document.getElementById("progressLabel").textContent = pct > 80 ? "ใกล้จบ" : pct > 18 ? "กำลังเรียน" : "เริ่มต้น";
+      if (id === "units" && typeof updateOverallProgress === "function") {
+        updateOverallProgress();
+      } else {
+        const pct = id === "quiz" ? 90 : ({grammar:40,vocab:55,phrases:70,exam:82}[id] || 18);
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressLabel").textContent = pct > 80 ? "ใกล้จบ" : pct > 18 ? "กำลังเรียน" : "เริ่มต้น";
+      }
       window.scrollTo({top:0, behavior:"smooth"});
     }
     document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showView(b.dataset.go)));
     document.getElementById("menuBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
 
+    const unitLessons = {
+      "A1":[
+        ["คำศัพท์การทักทาย","เรียนสวัสดี ทักลาทำความรู้จัก","ใช้ 6 สำนวนแนะนำตัว"],
+        ["ตัวเลขและเวลา","ฝึกอ่านเลข วันที่ และเวลาพูด","บอกเบอร์โทรและเวลานัด"],
+        ["ครอบครัวและของใช้","จำ der/die/das และคำนามครอบครัว","อธิบายครอบครัว 5 ประโยค"],
+        ["อาหารและเครื่องดื่ม","ฝึกสั่งอาหารและ Akkusativ","แต่งบทสนทนาร้านอาหาร"],
+        ["ซื้อของและเสื้อผ้า","ถามราคา ไซส์ และชำระเงิน","เล่นบทซื้อเสื้อผ้า"],
+        ["กิจวัตรประจำวัน","ใช้ trennbare Verben และเวลา","เล่าวันทั่วไป 8 ประโยค"],
+        ["ที่อยู่อาศัย","บรรยายห้องบ้านและเฟอร์นิเจอร์","เขียนรายละเอียดห้องของฉัน"],
+        ["เมืองและการเดินทาง","ถามทาง Imperativ และขนส่ง","ทำตามคำบอกทาง"],
+        ["งานอดิเรกและนัดหมาย","ชวน ตอบรับ และปฏิเสธ","เขียนข้อความนัดหมาย"],
+        ["ทบทวน A1","ทบทวน V2 Akkusativ และ Perfekt","ทำชุดจำลอง A1"]
+      ],
+      "A2":[
+        ["เล่าสัปดาห์ที่ผ่านมา","ฝึก Perfekt กับ haben","เล่าสุดสัปดาห์ 5 ประโยค"],
+        ["จัดห้องและเช่าบ้าน","ใช้ Wechselpräpositionen","อธิบายการวางของในห้อง"],
+        ["ซื้อเสื้อผ้าและเปรียบเทียบ","ฝึก Dativ และคำคุณศัพท์","พูดต่อรองและให้ความเห็น"],
+        ["บอกอาการป่วย","ใช้ Reflexivverben และ sollen","บทสนทนากับแพทย์"],
+        ["งานและอาชีพ","ใช้ Präteritum และนัดหมาย","แนะนำงานของฉัน"],
+        ["เล่าทริปที่ผ่านมา","ฝึก sein และประโยค als","เล่าทริปหนึ่งครั้ง"],
+        ["เหตุผลและความเห็น","ใช้ weil dass deshalb","เขียนความเห็น 5 ข้อ"],
+        ["วางแผนเดินทาง","จองที่พักและถามทางรถไฟ","วางแผนทริป 2 วัน"],
+        ["คำขออย่างสุภาพ","ใช้ würde hätte könnte wäre","เชิญและตอบรับสุภาพ"],
+        ["ทบทวน A2","ทบทวนไวยากรณ์ทั้งระดับ","ทำชุดจำลอง A2"]
+      ]
+    };
+    let currentUnitLevel="A1";
+    let currentUnitIndex=null;
+    function getUnitProgress(level,index){
+      return JSON.parse(localStorage.getItem(`sts-unit-${level}-${index}`)||"[]");
+    }
+    function setUnitProgress(level,index,doneLessons){
+      localStorage.setItem(`sts-unit-${level}-${index}`,JSON.stringify(doneLessons));
+      updateOverallProgress();
+    }
+    function updateOverallProgress(){
+      let done=0;
+      ["A1","A2"].forEach(level=>{for(let i=0;i<10;i++){if(getUnitProgress(level,i).length===3)done++;}});
+      const pct=Math.round(done/20*100);
+      document.getElementById("progressFill").style.width=pct+"%";
+      document.getElementById("progressLabel").textContent=pct?"ความคืบหน้า "+pct+"%":"เริ่มต้น";
+    }
     function renderUnits(level) {
+      currentUnitLevel=level;
       const grid = document.getElementById("unitGrid");
-      grid.innerHTML = units[level].map((name,i)=>`<article class="unit-card"><div class="unit-num">${i+1}</div><div><h3>${level}-${i+1} · ${name}</h3><p>${i%3===0?"หลักการสื่อสาร":"ไวยากรณ์และงานปลายหน่วย"}</p></div><div class="unit-arrow">›</div></article>`).join("");
+      grid.innerHTML = units[level].map((name,i)=>{
+        const completed=getUnitProgress(level,i).length===3;
+        return `<article class="unit-card ${completed?"completed":""}" data-unit-index="${i}" role="button" tabindex="0"><div class="unit-num">${completed?"✓":i+1}</div><div><h3>${level}-${i+1} · ${name}</h3><p>${unitLessons[level][i][0]}</p></div><div class="unit-arrow">›</div></article>`;
+      }).join("");
+      document.querySelectorAll(".unit-card").forEach(card=>{
+        const open=()=>openUnit(Number(card.dataset.unitIndex));
+        card.addEventListener("click",open);
+        card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")open();});
+      });
+      updateOverallProgress();
+    }
+    function openUnit(index){
+      currentUnitIndex=index;
+      const level=currentUnitLevel;
+      const lessons=unitLessons[level][index];
+      const done=getUnitProgress(level,index);
+      document.getElementById("unitDetail").innerHTML=`<section class="unit-detail"><div class="unit-detail-head"><h3>${level}-${index+1} · ${units[level][index]}</h3><button class="close-detail" aria-label="ปิด">×</button></div><div class="unit-detail-body"><div class="lesson-grid"><article class="lesson-card ${done.includes(0)?"done":""}"><strong>1. เรียนเนื้อหา</strong><p>${lessons[0]}<br>${lessons[1]}</p><button data-lesson="0">${done.includes(0)?"✓ เรียนแล้ว":"ทำเครื่องหมายว่าเรียนแล้ว"}</button></article><article class="lesson-card ${done.includes(1)?"done":""}"><strong>2. ฝึกด้วยตัวเอง</strong><p>${lessons[2]}</p><button data-lesson="1">${done.includes(1)?"✓ ฝึกแล้ว":"ทำเครื่องหมายว่าฝึกแล้ว"}</button></article><article class="lesson-card ${done.includes(2)?"done":""}"><strong>3. ยืนยันผล</strong><p>ทบทวนจากไวยากรณ์ คำศัพท์ และสำนวนของหน่วยนี้</p><button data-lesson="2">${done.includes(2)?"✓ ทบทวนแล้ว":"ทำเครื่องหมายว่าทบทวนแล้ว"}</button></article></div><div class="unit-complete-bar"><button id="finishUnit">${done.length===3?"กลับไปหน้าหน่วย":"จบหน่วยนี้"}</button></div></div></section>`;
+      document.querySelector(".close-detail").addEventListener("click",()=>document.getElementById("unitDetail").innerHTML="");
+      document.querySelectorAll("[data-lesson]").forEach(btn=>btn.addEventListener("click",()=>{
+        const n=Number(btn.dataset.lesson);const arr=getUnitProgress(level,index);const next=arr.includes(n)?arr.filter(x=>x!==n):[...arr,n];
+        setUnitProgress(level,index,next);openUnit(index);renderUnits(level);
+      }));
+      document.getElementById("finishUnit").addEventListener("click",()=>{
+        const arr=getUnitProgress(level,index); if(arr.length===3){document.getElementById("unitDetail").innerHTML="";return;}
+        setUnitProgress(level,index,[0,1,2]);openUnit(index);renderUnits(level);
+      });
+      document.getElementById("unitDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
     renderUnits("A1");
     document.querySelectorAll("[data-unit-level]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-unit-level]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderUnits(b.dataset.unitLevel)}));
