@@ -6775,5 +6775,25 @@ if(typeof setLang==="function"){var o=setLang;setLang=function(){var v=o.apply(t
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="langSel")setTimeout(upd,0);});
 }catch(e){console.error("wipJs",e)}})();
 </script>
+<!-- ===== TEMP LOGOUT (14 Dec 2026): ปุ่ม "กลับหน้าล็อกอิน" ในเมนูข้าง — ตอนมี Google login ให้เปลี่ยนเป็น "ออกจากระบบ" -->
+<style id="stOutCss">
+.st-out{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:10px 12px 4px;padding:11px 14px;min-height:44px;border-radius:14px;border:1.5px dashed rgba(217,71,58,.55);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.st-out:hover,.st-out:focus-visible{background:rgba(217,71,58,.10);outline:none;border-style:solid}
+.st-out .ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#d9473a;color:#fff;font-size:14px;flex:none}
+</style>
+<script id="stOutJs">
+(function(){try{
+I18N_DATA["กลับหน้าล็อกอิน"]="Back to login";DEMAP["Back to login"]="Zurück zur Anmeldung";
+var sb=document.getElementById("sidebar");if(!sb||document.getElementById("stOut"))return;
+var b=document.createElement("button");b.type="button";b.className="st-out";b.id="stOut";
+b.innerHTML='<span class="ic" aria-hidden="true">⎋</span><span>กลับหน้าล็อกอิน</span>';
+var f=sb.querySelector(".sidebar-foot");if(f)sb.insertBefore(b,f);else sb.appendChild(b);
+b.addEventListener("click",function(){
+  try{var c=document.getElementById("sideClose");if(c&&getComputedStyle(c).display!=="none")c.click();}catch(e){}
+  if(window.stLogin&&stLogin.signOut)stLogin.signOut();
+});
+if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLang();
+}catch(e){console.error("stOutJs",e)}})();
+</script>
 </body>
 </html>
