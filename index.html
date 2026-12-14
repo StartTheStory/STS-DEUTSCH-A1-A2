@@ -6507,7 +6507,7 @@ body.stl-lock{overflow:hidden}
       if(t.closest("[data-stl-play]")){startGame();return;}
       if(t.closest("[data-stl-skip]")){if(G.on){clearTimeout(G.hintT);newWord();say(G.word[1]);}return;}
       if(t.closest("[data-stl-back]")){stopGame();return;}
-      if(t.closest("[data-stl-enter]")){close();return;}   // TEMP-ENTER
+      if(t.closest("[data-stl-enter]")){try{safeLS.setItem("stl-in","1");}catch(e){}close();return;}   // TEMP-ENTER
     });
     box.addEventListener("pointerover",function(e){var tl=e.target.closest&&e.target.closest(".stl-t");if(tl&&e.pointerType==="mouse"&&!tl.classList.contains("hop"))hop(tl,false);});
     box.addEventListener("keydown",function(e){if(e.key==="Escape"&&G.on)stopGame();});
@@ -6518,8 +6518,10 @@ body.stl-lock{overflow:hidden}
   // เปลี่ยนภาษาแล้ววาดหน้าล็อกอินใหม่ (เกมยังเล่นต่อคำเดิม)
   var _slL=setLang;setLang=function(l){var r=_slL.apply(this,arguments);if(box){render();}return r;};
 
-  window.stLogin={open:open,close:close};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open();
+  window.stLogin={open:open,close:close,signOut:function(){try{safeLS.setItem("stl-in","");}catch(e){}open();}};
+  /* จำว่าเข้าเว็บแล้ว: รีเฟรชไม่เด้งกลับหน้าล็อกอิน (ตอนมี Google login ให้เช็กสถานะล็อกอินแทน stl-in) */
+  var _in="";try{_in=safeLS.getItem("stl-in")||"";}catch(e){}
+  if(_in!=="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open();}
 })();
 </script>
 
