@@ -432,7 +432,7 @@
     <aside class="sidebar" id="sidebar"><button type="button" class="side-close" id="sideClose" aria-label="ปิดเมนู / Close menu">✕</button>
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">ß</div>
-        <div class="brand-name">ST-Deutsch<small>Start The Deutsch<br>เรียนเยอรมัน A1–B1</small></div>
+        <div class="brand-name">ST-Deutsch<small>Start The Story<br>เรียนเยอรมัน A1–B1</small></div>
       </div>
       <nav class="nav">
         <button class="nav-btn active" data-view="home"><span class="nav-icon">⌂</span>ภาพรวม</button>
@@ -6289,7 +6289,7 @@ body.stl-lock{overflow:hidden}
 
   function typeSub(){
     var el=box&&box.querySelector(".stl-subt");if(!el)return;
-    var s="Start The Deutsch";clearTimeout(subT);
+    var s="Start The Story";clearTimeout(subT);
     if(RM){el.textContent=s;return;}
     var i=0;(function st(){el.textContent=s.slice(0,i);if(i++<s.length)subT=setTimeout(st,i===1?400:70);})();
   }
