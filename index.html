@@ -6890,5 +6890,26 @@ if(!DEMAP["Spelling game"])DEMAP["Spelling game"]="Buchstabenspiel";
 if(typeof LANG!=="undefined"&&LANG==="en"&&typeof applyLang==="function")applyLang();
 }catch(e){console.error("miscFix1214",e)}})();
 </script>
+<!-- ===== Right/wrong colours + footer credit (14 Dec 2026) -->
+<style id="optFixCss">
+html:root body .exercise-option.opt-right,html:root body .quiz-option.opt-right{background:#e7f4eb!important;border-color:#2f8a5f!important}
+html:root body .exercise-option.opt-wrong,html:root body .quiz-option.opt-wrong{background:#fff0ee!important;border-color:#d9473a!important}
+html:root body.dark .exercise-option.opt-right,html:root body.dark .quiz-option.opt-right{background:#1f3b2e!important}
+html:root body.dark .exercise-option.opt-wrong,html:root body.dark .quiz-option.opt-wrong{background:#472624!important}
+.neo-l .big::after{-webkit-text-stroke:0!important;-webkit-text-fill-color:#1d2b4a!important;color:#1d2b4a!important;font-family:Jost,"Noto Sans Thai",sans-serif!important;font-style:normal!important;text-shadow:none!important;background:#f2b632!important}
+.st-credit{max-width:1100px;margin:-18px auto 0;padding:0 18px 28px;font-size:13px;color:var(--muted,#5d6577)}
+.st-credit b{color:var(--ink,#1d2b4a)}
+body.dark .st-credit b{color:#f3eee4}
+</style>
+<script id="creditJs">
+(function(){try{
+var n=document.getElementById("tmNote");if(!n||document.getElementById("stCredit"))return;
+var p=document.createElement("p");p.className="footer-note st-credit";p.id="stCredit";
+p.innerHTML='<span>สร้างโดย</span> <b>STS-Boss</b> · ST-Deutsch';
+n.parentNode.insertBefore(p,n.nextSibling);
+if(!I18N_DATA["สร้างโดย"])I18N_DATA["สร้างโดย"]="Made by";if(!DEMAP["Made by"])DEMAP["Made by"]="Erstellt von";
+if(typeof LANG!=="undefined"&&LANG==="en"&&typeof applyLang==="function")applyLang();
+}catch(e){console.error("creditJs",e)}})();
+</script>
 </body>
 </html>
