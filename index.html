@@ -446,7 +446,7 @@
         <button class="nav-btn" data-view="progress"></button>
         <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 30 พฤศจิกายน 2026</div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 14 ธันวาคม 2026</div>
     </aside>
 
     <main>
@@ -2039,7 +2039,7 @@
           {kind:"text",title:{th:"ส่วนที่ 2: ข้อความถึงเพื่อนที่จะย้ายบ้าน",en:"Part 2: Message to a friend who is moving"},task:{th:"เพื่อน Julia จะย้ายบ้าน เขียนถึงเธอ (30–40 คำ): ขอให้โชคดี เสนอช่วย ถามวันที่ย้าย",en:"Your friend Julia is moving. Write to her (30–40 words): wish her luck, offer help, ask for the date."},min:30,max:45,model:"Liebe Julia,\nich habe gehört, dass du umziehst. Viel Glück mit der neuen Wohnung! Ich kann dir gern beim Umzug helfen. Wann ziehst du denn um?\nLiebe Grüße\nSomchai",tips:{th:["Viel Glück!","เสนอ: Ich kann dir helfen","ถาม: Wann …?"],en:["Viel Glück!","Offer: Ich kann dir helfen","Ask: Wann …?"]}}
         ],
         sprechen:{
-          t1:{title:{th:"ส่วนที่ 1: นำเสนอ “ชีวิตประจำวันของฉัน”",en:"Part 1: Presentation “My daily routine”"},cards:["Morgen","Arbeit / Schule","Freizeit","Abend"],model:"Ich möchte über meinen Alltag sprechen. Am Morgen stehe ich um sechs Uhr auf und frühstücke. Dann fahre ich mit dem Bus zur Arbeit. Nach der Arbeit treffe ich oft Freunde. Am Abend koche ich und sehe fern. Das war meine Präsentation. Danke!",tip:{th:"ใช้คำเชื่อม: dann, danach, am Abend",en:"Use connectors: dann, danach, am Abend"}},
+          t1:{title:{th:"ส่วนที่ 1: เล่าเรื่องตัวเอง “ชีวิตประจำวันของฉัน”",en:"Part 1: Talking about yourself “My daily routine”"},cards:["Morgen","Arbeit / Schule","Freizeit","Abend"],model:"Ich möchte über meinen Alltag sprechen. Am Morgen stehe ich um sechs Uhr auf und frühstücke. Dann fahre ich mit dem Bus zur Arbeit. Nach der Arbeit treffe ich oft Freunde. Am Abend koche ich und sehe fern. Das war meine Präsentation. Danke!",tip:{th:"ใช้คำเชื่อม: dann, danach, am Abend",en:"Use connectors: dann, danach, am Abend"}},
           t2:{title:{th:"ส่วนที่ 2: ถาม-ตอบจากคำบนการ์ด",en:"Part 2: Word-card Q&A"},cards:[["Verkehr","Wie fährst du zur Arbeit? – Mit dem Bus, weil es billig ist."],["Gesundheit","Was machst du für deine Gesundheit? – Ich gehe oft spazieren."],["Wohnung","Wie wohnst du? – In einer kleinen Wohnung mit Balkon."],["Einkaufen","Wo kaufst du ein? – Im Supermarkt."],["Feiertag","Was machst du an Feiertagen? – Ich besuche meine Familie."]],tip:{th:"ตอบ 2 ประโยค + เหตุผล",en:"Two sentences + a reason."}},
           t3:{title:{th:"ส่วนที่ 3: วางแผนร่วมกัน (ทริปวันหยุด)",en:"Part 3: Planning together (weekend trip)"},cards:["Wohin?","Wann?","Wie fahren wir?","Was nehmen wir mit?"],model:"A: Wir wollen am Wochenende einen Ausflug machen. Wohin fahren wir?\nB: Wie wäre es mit dem See? Das Wetter soll gut werden.\nA: Gute Idee! Wann fahren wir los?\nB: Am Samstag um neun Uhr. Wir können mit dem Zug fahren.\nA: Einverstanden. Ich bringe Essen mit, du die Getränke.",tip:{th:"Wie wäre es mit …? / Einverstanden! / Ich schlage vor …",en:"Wie wäre es mit …? / Einverstanden! / Ich schlage vor …"}}
         }
@@ -2138,7 +2138,7 @@
     const SKILLS=()=>[["overview",x("ภาพรวม","Overview")],["hoeren","Hören · "+x("ฟัง","Listening")],["lesen","Lesen · "+x("อ่าน","Reading")],["schreiben","Schreiben · "+x("เขียน","Writing")],["sprechen","Sprechen · "+x("พูด","Speaking")]];
     function examOverview(level){
       const a1=[['Hören',x('20 นาที','20 min'),x('ฟัง 15 ข้อ','15 items')],['Lesen',x('25 นาที','25 min'),x('อ่าน 15 ข้อ','15 items')],['Schreiben',x('20 นาที','20 min'),x('ฟอร์ม 5 จุด + ข้อความ 30 คำ','Form (5 fields) + 30-word message')],['Sprechen','≈15 min',x('แนะนำตัว ถามตอบ ขอร้อง','Introduce, Q&A, requests')]];
-      const a2=[['Lesen',x('30 นาที','30 min'),x('4 ส่วน · 20 ข้อ','4 parts · 20 items')],['Hören',x('30 นาที','30 min'),x('4 ส่วน · 20 ข้อ','4 parts · 20 items')],['Schreiben',x('30 นาที','30 min'),x('ข้อความ 2 ส่วน · 25 คะแนน','2 texts · 25 points')],['Sprechen','≈15 min',x('นำเสนอ ถามตอบ วางแผนร่วมกัน','Presentation, Q&A, planning together')]];
+      const a2=[['Lesen',x('30 นาที','30 min'),x('4 ส่วน · 20 ข้อ','4 parts · 20 items')],['Hören',x('30 นาที','30 min'),x('4 ส่วน · 20 ข้อ','4 parts · 20 items')],['Schreiben',x('30 นาที','30 min'),x('ข้อความ 2 ส่วน · 25 คะแนน','2 texts · 25 points')],['Sprechen','≈15 min',x('ถามตอบ เล่าเรื่องตัวเอง วางแผนร่วมกัน','Q&A, talking about yourself, planning together')]];
       const links=level==="A1"?"https://www.goethe.de/de/spr/prf/ueb/pa1.html":"https://www.goethe.de/de/spr/prf/ueb/pa2.html";
       return `<div class="exam-grid">${(level==="A1"?a1:a2).map(v=>`<article class="exam-card"><strong>${v[0]}</strong><span>${v[1]}</span><span>${v[2]}</span></article>`).join("")}</div>
       <div class="rule" style="margin-top:16px"><strong>${x("เกณฑ์ผ่าน:","Pass mark:")}</strong> ${level==="A1"?x("รวม 60/100 จากทุกส่วน","60/100 overall"):x("รวม 60/100 โดยเขียนอย่างน้อย 45/75 และพูดอย่างน้อย 15/25","60/100 overall"+" (check the current rules with your exam centre)")} · ${x("ตรวจรูปแบบล่าสุดกับศูนย์สอบก่อนสอบจริง","check the latest format with your exam centre")}</div>
@@ -3832,7 +3832,7 @@ DERX.push(
 
     /* ===== Frequently missed words (คำที่ผิดบ่อย) — shown on the Progress page ===== */
 (function(){
-  var SRC=[["artW",function(){return x("ฝึก der/die/das","Article trainer");}],["sepW",function(){return x("กริยาแยกได้","Separable verbs");}],["pfW",function(){return "Perfekt";}],["tyW",function(){return x("เกมพิมพ์คำ","Type the word");}],["cjW",function(){return x("ฝึกผันกริยา","Verb trainer");}],["bzW",function(){return x("จับเวลา 60 วิ","60-sec blitz");}]];
+  var SRC=[["artW",function(){return x("ฝึก der/die/das","Article trainer");}],["sepW",function(){return x("กริยาแยกได้","Separable verbs");}],["pfW",function(){return "Perfekt";}],["tyW",function(){return x("เกมพิมพ์คำ","Type the word");}],["cjW",function(){return x("ฝึกผันกริยา","Verb trainer");}],["bzW",function(){return x("จับเวลา 60 วิ","60-sec blitz");}],["spW",function(){return x("เกมสะกดคำ","Spelling game");}]];
   ST.tyW=ST.tyW||{};ST.cjW=ST.cjW||{};
   window.tyMark=function(w,ok){if(ok)delete ST.tyW[w];else ST.tyW[w]=1;saveST();};
   window.cjMark=function(p,ok){var m=/\(([^)]+)\)/.exec(p||"");if(!m)return;var v=m[1];if(ok)delete ST.cjW[v];else ST.cjW[v]=1;saveST();};
@@ -6297,7 +6297,8 @@ body.stl-lock{overflow:hidden}
     termT.forEach(clearTimeout);termT=[];
     var el=box&&box.querySelector(".stl-term");if(!el)return;
     var lines=[
-      '📚 <span>'+x("บทเรียน","Lessons")+'</span> A1 · A2 · B1 <span class="ok"><span>'+x("พร้อม","ready")+'</span></span>',
+      '📚 <span>'+x("บทเรียน","Lessons")+'</span> A1 <span class="ok"><span>'+x("พร้อม","ready")+'</span></span>',
+      '🛠 <span>'+x("บทเรียน","Lessons")+'</span> A2 · B1 <span class="off"><span>'+x("กำลังทำ","In progress")+'</span></span>',
       '🔒 <span>'+x("ล็อกอิน Google","Google sign-in")+'</span> <span class="off"><span>'+x("เร็วๆ นี้","Soon")+'</span></span>'
     ];
     el.innerHTML="";
@@ -6823,6 +6824,7 @@ if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLa
 var DEC="aeinrstlhugmobdkfwzcp".split("");
 var S=LAB.sp={w:null,idx:0,miss:0,score:0,done:false,fb:"",tiles:[],last:"",hintT:0,nx:0};
 function pool(){var lv=LAB.level||"A1";return (vocab[lv]||[]).filter(function(r){return /^(der|die|das)$/.test(r[3])&&/^(der|die|das) [A-Za-zÄÖÜäöüß]{3,10}$/.test(r[0]);});}
+function spMark(w,ok){try{ST.spW=ST.spW||{};if(ok)delete ST.spW[w];else ST.spW[w]=1;saveST();}catch(e){}}
 function best(){try{return parseInt(safeLS.getItem("lab-spell-best-"+(LAB.level||"A1"))||"0",10)||0;}catch(e){return 0;}}
 function setBest(v){try{safeLS.setItem("lab-spell-best-"+(LAB.level||"A1"),String(v));}catch(e){}}
 function next(){
@@ -6853,11 +6855,11 @@ function view(){
 function tap(id,btn){
   if(!S.w||S.done)return;var t=S.tiles.find(function(z){return z.id===id;});if(!t||t.used)return;
   if(t.c===S.w.ch[S.idx]){t.used=true;S.idx++;armHint();
-    if(S.idx>=S.w.ch.length){S.done=true;S.fb="ok";S.score++;if(S.score>best())setBest(S.score);clearTimeout(S.hintT);try{bump("q");}catch(e){}try{markToday();saveST();}catch(e){}sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},1700);}
+    if(S.idx>=S.w.ch.length){S.done=true;S.fb="ok";spMark(S.w.row[0],S.miss===0);S.score++;if(S.score>best())setBest(S.score);clearTimeout(S.hintT);try{bump("q");}catch(e){}try{markToday();saveST();}catch(e){}sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},1700);}
     renderLab();
   }else{S.miss++;if(btn){btn.classList.remove("bad");void btn.offsetWidth;btn.classList.add("bad");setTimeout(function(){btn.classList.remove("bad");},450);}try{if(navigator.vibrate)navigator.vibrate(50);}catch(e){}}
 }
-function skip(){if(!S.w||S.done)return;S.done=true;S.fb="no";S.score=0;clearTimeout(S.hintT);S.idx=S.w.ch.length;renderLab();sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},2200);}
+function skip(){if(!S.w||S.done)return;S.done=true;S.fb="no";spMark(S.w.row[0],false);S.score=0;clearTimeout(S.hintT);S.idx=S.w.ch.length;renderLab();sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},2200);}
 var _lt=labTabs;labTabs=function(){var t=_lt();var i=t.findIndex(function(z){return z[0]==="blitz";});t.splice(i<0?t.length:i+1,0,["spell","🔤 <span>"+x("สะกดคำ","Spelling")+"</span>"]);return t;};
 var _rl=renderLab;renderLab=function(){
   if(LAB.mode==="spell"){
@@ -6880,6 +6882,13 @@ document.getElementById("labRoot").addEventListener("click",function(e){
 (function(o){for(var k in o)if(!(k in I18N_DATA))I18N_DATA[k]=o[k];})({"เกมสะกดคำ":"Spelling game","ดูความหมาย ฟังเสียง แล้วแตะตัวอักษรให้เรียงถูกลำดับ":"Read the meaning, listen, then tap the letters in the right order","ฟังเสียง":"Listen","ถูกต้อง!":"Correct!","คำตอบ:":"Answer:","คำที่ถูก":"Words","สถิติ":"Best","ข้าม":"Skip","สะกดคำ":"Spelling"});
 (function(o){for(var k in o)if(!(k in DEMAP))DEMAP[k]=o[k];})({"Spelling game":"Buchstabenspiel","Read the meaning, listen, then tap the letters in the right order":"Lies die Bedeutung, hör zu und tippe die Buchstaben in der richtigen Reihenfolge","Listen":"Anhören","Correct!":"Richtig!","Answer:":"Lösung:","Words":"Wörter","Best":"Rekord","Skip":"Überspringen","Spelling":"Buchstabieren"});
 }catch(e){console.error("spJs",e)}})();
+</script>
+<script id="miscFix1214">
+(function(){try{
+I18N_DATA["อัปเดต 14 ธันวาคม 2026"]="Updated 14 December 2026";DEMAP["Updated 14 December 2026"]="Stand: 14. Dezember 2026";DEMAP["Q&A, talking about yourself, planning together"]="Fragen und Antworten, über sich sprechen, gemeinsam planen";DEMAP["Part 1: Talking about yourself “My daily routine”"]="Teil 1: Über sich sprechen „Mein Tagesablauf“";
+if(!DEMAP["Spelling game"])DEMAP["Spelling game"]="Buchstabenspiel";
+if(typeof LANG!=="undefined"&&LANG==="en"&&typeof applyLang==="function")applyLang();
+}catch(e){console.error("miscFix1214",e)}})();
 </script>
 </body>
 </html>
