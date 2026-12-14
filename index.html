@@ -6795,5 +6795,91 @@ b.addEventListener("click",function(){
 if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLang();
 }catch(e){console.error("stOutJs",e)}})();
 </script>
+<!-- ===== LAB SPELLING GAME (14 Dec 2026): เกมสะกดคำจากหน้าล็อกอิน ย้ายมาไว้ใน "ศัพท์และเกม" (mode "spell") -->
+<style id="spCss">
+.sp-wrap{text-align:center}
+.sp-mean{font-size:18px;font-weight:600;margin:6px 0 4px}
+.sp-art{font-size:14px;color:var(--muted,#5d6577);min-height:20px}
+.sp-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.sp-slot{width:38px;height:46px;border-radius:10px;border:2px dashed rgba(29,43,74,.3);display:grid;place-items:center;font-size:22px;font-weight:700;background:rgba(255,255,255,.6)}
+.sp-slot.f{border-style:solid;border-color:#2f8a5f;background:#e8f5ee;color:#1d6b45}
+.sp-slot.nx{border-color:#f2b632;box-shadow:0 0 0 3px rgba(242,182,50,.3)}
+.sp-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 6px}
+.sp-tile{min-width:46px;height:50px;padding:0 10px;border-radius:12px;border:0;background:#1d2b4a;color:#fff;font:inherit;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #0f1a30;transition:transform .12s}
+.sp-tile:active{transform:translateY(2px);box-shadow:0 2px 0 #0f1a30}
+.sp-tile:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.sp-tile.used{display:none}.sp-done .sp-tile{display:none}@media (max-width:480px){.sp-slots{gap:4px}.sp-slot{width:30px;height:40px;font-size:18px;border-radius:8px}.sp-tile{min-width:42px;height:46px;font-size:20px}}
+.sp-tile.bad{background:#d9473a;animation:spShake .4s}
+.sp-tile.hint{background:#f2b632;color:#1d2b4a;box-shadow:0 4px 0 #c08a12}
+@keyframes spShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sp-fb{min-height:26px;margin:8px 0;font-weight:600}
+.sp-fb.ok{color:#2f8a5f}.sp-fb.no{color:#d9473a}
+.sp-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:6px}
+.sp-row .sc{font-size:14px;color:var(--muted,#5d6577)}
+@media (prefers-reduced-motion:reduce){.sp-tile.bad{animation:none}}
+</style>
+<script id="spJs">
+(function(){try{
+var DEC="aeinrstlhugmobdkfwzcp".split("");
+var S=LAB.sp={w:null,idx:0,miss:0,score:0,done:false,fb:"",tiles:[],last:"",hintT:0,nx:0};
+function pool(){var lv=LAB.level||"A1";return (vocab[lv]||[]).filter(function(r){return /^(der|die|das)$/.test(r[3])&&/^(der|die|das) [A-Za-zÄÖÜäöüß]{3,10}$/.test(r[0]);});}
+function best(){try{return parseInt(safeLS.getItem("lab-spell-best-"+(LAB.level||"A1"))||"0",10)||0;}catch(e){return 0;}}
+function setBest(v){try{safeLS.setItem("lab-spell-best-"+(LAB.level||"A1"),String(v));}catch(e){}}
+function next(){
+  clearTimeout(S.hintT);clearTimeout(S.nx);var P=pool();if(!P.length){S.w=null;return;}
+  var r;do{r=P[Math.floor(Math.random()*P.length)];}while(P.length>1&&r[0]===S.last);S.last=r[0];
+  var word=r[0].replace(/^(der|die|das) /,""),ch=Array.from(word),extra=word.length<6?3:2,t=ch.slice();
+  for(var i=0;i<extra;i++)t.push(DEC[Math.floor(Math.random()*DEC.length)]);
+  t=shuffled(t).map(function(c,i){return {c:c,used:false,id:i};});
+  S.w={row:r,word:word,ch:ch};S.idx=0;S.miss=0;S.done=false;S.fb="";S.tiles=t;armHint();
+}
+function armHint(){clearTimeout(S.hintT);S.hintT=setTimeout(function(){if(LAB.mode!=="spell"||!S.w||S.done)return;var need=S.w.ch[S.idx];var b=[].find.call(document.querySelectorAll("#labRoot .sp-tile:not(.used)"),function(e){return e.dataset.c===need;});if(b)b.classList.add("hint");},6000);}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function view(){
+  if(!S.w)next();
+  var h='<div class="exam-sec sp-wrap'+(S.done?' sp-done':'')+'"><h3>🔤 <span>'+x("เกมสะกดคำ","Spelling game")+'</span></h3>';
+  h+='<p style="color:var(--muted)"><span>'+x("ดูความหมาย ฟังเสียง แล้วแตะตัวอักษรให้เรียงถูกลำดับ","Read the meaning, listen, then tap the letters in the right order")+'</span></p>';
+  if(!S.w)return h+'</div>';
+  var r=S.w.row;
+  h+='<div class="sp-mean">'+esc(r[1])+'</div>';
+  h+='<div class="sp-art">'+(S.done?esc(r[0])+' · '+esc(r[2]):'&nbsp;')+'</div>';
+  h+='<div class="sp-row"><button type="button" class="tab" data-sp="say">🔊 <span>'+x("ฟังเสียง","Listen")+'</span></button></div>';
+  h+='<div class="sp-slots">'+S.w.ch.map(function(c,i){return '<div class="sp-slot'+(i<S.idx?" f":"")+(i===S.idx&&!S.done?" nx":"")+'">'+(i<S.idx?esc(c):"")+'</div>';}).join("")+'</div>';
+  h+='<div class="sp-tiles">'+S.tiles.map(function(t){return '<button type="button" class="sp-tile'+(t.used?" used":"")+'" data-sp="t" data-id="'+t.id+'" data-c="'+esc(t.c)+'"'+(t.used||S.done?' disabled':'')+'>'+esc(t.c)+'</button>';}).join("")+'</div>';
+  h+='<div class="sp-fb '+(S.fb==="ok"?"ok":S.fb==="no"?"no":"")+'">'+(S.fb==="ok"?'✓ <span>'+x("ถูกต้อง!","Correct!")+'</span> '+esc(r[0])+(S.miss===0?" ⭐":" · ✗×"+S.miss):S.fb==="no"?'✗ <span>'+x("คำตอบ:","Answer:")+'</span> '+esc(r[0]):"")+'</div>';
+  h+='<div class="sp-row"><span class="sc"><span>'+x("คำที่ถูก","Words")+'</span> <b>'+S.score+'</b> · <span>'+x("สถิติ","Best")+'</span> <b>'+best()+'</b></span>'+(S.done?'':'<button type="button" class="tab" data-sp="skip"><span>'+x("ข้าม","Skip")+'</span> ↷</button>')+'</div>';
+  return h+'</div>';
+}
+function tap(id,btn){
+  if(!S.w||S.done)return;var t=S.tiles.find(function(z){return z.id===id;});if(!t||t.used)return;
+  if(t.c===S.w.ch[S.idx]){t.used=true;S.idx++;armHint();
+    if(S.idx>=S.w.ch.length){S.done=true;S.fb="ok";S.score++;if(S.score>best())setBest(S.score);clearTimeout(S.hintT);try{bump("q");}catch(e){}try{markToday();saveST();}catch(e){}sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},1700);}
+    renderLab();
+  }else{S.miss++;if(btn){btn.classList.remove("bad");void btn.offsetWidth;btn.classList.add("bad");setTimeout(function(){btn.classList.remove("bad");},450);}try{if(navigator.vibrate)navigator.vibrate(50);}catch(e){}}
+}
+function skip(){if(!S.w||S.done)return;S.done=true;S.fb="no";S.score=0;clearTimeout(S.hintT);S.idx=S.w.ch.length;renderLab();sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},2200);}
+var _lt=labTabs;labTabs=function(){var t=_lt();var i=t.findIndex(function(z){return z[0]==="blitz";});t.splice(i<0?t.length:i+1,0,["spell","🔤 <span>"+x("สะกดคำ","Spelling")+"</span>"]);return t;};
+var _rl=renderLab;renderLab=function(){
+  if(LAB.mode==="spell"){
+    var root=document.getElementById("labRoot");if(!root)return;
+    var h=hd("Vocabulary lab","ฝึกคำศัพท์และประโยค","Words & sentences practice");
+    h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+labTabs().map(function(t){return '<button class="tab '+(LAB.mode===t[0]?"active":"")+'" data-lab-mode="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>';
+    var lvs=["A1","A2"].concat(vocab.B1&&vocab.B1.length?["B1"]:[]);
+    h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+lvs.map(function(l){return '<button class="tab '+(LAB.level===l?"active":"")+'" data-lab-level="'+l+'">'+l+'</button>';}).join("")+'</div>';
+    root.innerHTML=h+view();return;
+  }
+  clearTimeout(S.hintT);clearTimeout(S.nx);
+  _rl();
+};
+document.getElementById("labRoot").addEventListener("click",function(e){
+  if(LAB.mode!=="spell")return;
+  var lv=e.target.closest("[data-lab-level]");if(lv){S.w=null;S.score=0;return;}
+  var b=e.target.closest("[data-sp]");if(!b)return;var a=b.dataset.sp;
+  if(a==="t")tap(Number(b.dataset.id),b);else if(a==="say"&&S.w)sayDe(S.w.row[0],1);else if(a==="skip")skip();
+},true);
+(function(o){for(var k in o)if(!(k in I18N_DATA))I18N_DATA[k]=o[k];})({"เกมสะกดคำ":"Spelling game","ดูความหมาย ฟังเสียง แล้วแตะตัวอักษรให้เรียงถูกลำดับ":"Read the meaning, listen, then tap the letters in the right order","ฟังเสียง":"Listen","ถูกต้อง!":"Correct!","คำตอบ:":"Answer:","คำที่ถูก":"Words","สถิติ":"Best","ข้าม":"Skip","สะกดคำ":"Spelling"});
+(function(o){for(var k in o)if(!(k in DEMAP))DEMAP[k]=o[k];})({"Spelling game":"Buchstabenspiel","Read the meaning, listen, then tap the letters in the right order":"Lies die Bedeutung, hör zu und tippe die Buchstaben in der richtigen Reihenfolge","Listen":"Anhören","Correct!":"Richtig!","Answer:":"Lösung:","Words":"Wörter","Best":"Rekord","Skip":"Überspringen","Spelling":"Buchstabieren"});
+}catch(e){console.error("spJs",e)}})();
+</script>
 </body>
 </html>
