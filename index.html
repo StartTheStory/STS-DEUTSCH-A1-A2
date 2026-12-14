@@ -6969,5 +6969,47 @@ document.addEventListener("click",function(ev){var b=ev.target.closest("[data-a1
 var a=document.querySelector("[data-grammar-level].active");renderGrammar(a?a.dataset.grammarLevel:"A1");addU();
 }catch(err){console.error("a1PlusJs",err)}})();
 </script>
+<!-- ===== SUN (14 Dec 2026): light-mode sun, twin of #nbMoon -->
+<style id="nbSunCss">
+#nbSun{position:relative;display:inline-block;width:46px;height:46px;flex:none;margin-right:6px;pointer-events:none;align-self:center;animation:nbSunRise .9s cubic-bezier(.2,.9,.3,1.3) both}
+body.dark #nbSun{display:none}
+@keyframes nbSunRise{from{opacity:0;transform:translateY(26px) scale(.4) rotate(30deg)}to{opacity:1;transform:none}}
+#nbSun svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,198,26,.65)) drop-shadow(0 0 20px rgba(255,150,40,.3))}
+#nbSun .r,#nbSunHi .r{transform-origin:50px 50px;animation:nbSunSpin 18s linear infinite}
+#nbSun .c{transform-origin:50px 50px;animation:nbSunPulse 3.2s ease-in-out infinite}
+@keyframes nbSunSpin{to{transform:rotate(360deg)}}
+@keyframes nbSunPulse{50%{transform:scale(1.06)}}
+#nbSunHi{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;opacity:0}
+#nbSunHi.go{animation:nbSunHiBg 1.5s ease-out forwards}
+#nbSunHi svg{width:min(240px,46vw);height:auto;overflow:visible;filter:drop-shadow(0 0 30px rgba(255,198,26,.75)) drop-shadow(0 0 90px rgba(255,150,40,.35))}
+#nbSunHi.go svg{animation:nbSunHiS 1.5s cubic-bezier(.3,1.3,.5,1) forwards}
+@keyframes nbSunHiBg{0%{opacity:0;background:rgba(255,236,170,0)}20%{opacity:1;background:rgba(255,236,170,.45)}70%{opacity:1;background:rgba(255,236,170,.25)}100%{opacity:0;background:rgba(255,236,170,0)}}
+@keyframes nbSunHiS{0%{transform:translateY(90px) scale(.4) rotate(40deg)}45%{transform:none}100%{transform:translate(var(--tx,28vw),var(--ty,-40vh)) scale(.2) rotate(-10deg)}}
+@media (max-width:420px){#nbSun{width:34px;height:34px;margin-right:2px}}
+@media (prefers-reduced-motion:reduce){#nbSun,#nbSun .r,#nbSun .c,#nbSunHi .r{animation:none}#nbSunHi.go,#nbSunHi.go svg{animation-duration:.01s}}
+</style>
+<script id="nbSunJs">
+(function(){try{
+  // พระอาทิตย์: วงกลมสีทอง + รัศมี 12 แฉกที่หมุนช้าๆ (คู่กับพระจันทร์ #nbMoon)
+  function sunSvg(id){
+    var rays="";for(var i=0;i<12;i++){var a=i*30,l=i%2?10:15;rays+='<rect x="47.5" y="'+(6-(l-10)*.3)+'" width="5" height="'+l+'" rx="2.5" fill="#ffb21a" transform="rotate('+a+' 50 50)"/>';}
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="'+id+'g" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6c7"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>'+
+      '<g class="r">'+rays+'</g><circle class="c" cx="50" cy="50" r="27" fill="url(#'+id+'g)"/></svg>';
+  }
+  var sun=document.createElement("div");sun.id="nbSun";sun.setAttribute("aria-hidden","true");sun.innerHTML=sunSvg("nbSs");
+  var moon=document.getElementById("nbMoon"),ctl=document.querySelector(".topbar .theme-ctl");
+  if(moon&&moon.parentNode)moon.parentNode.insertBefore(sun,moon);else if(ctl&&ctl.parentNode)ctl.parentNode.insertBefore(sun,ctl);else document.body.appendChild(sun);
+  var hi=document.createElement("div");hi.id="nbSunHi";hi.setAttribute("aria-hidden","true");hi.innerHTML=sunSvg("nbSh");document.body.appendChild(hi);
+  // ตอนกดเปลี่ยนเป็นโหมดสว่าง: พระอาทิตย์ใหญ่ขึ้นกลางจอ แล้วบินไปเกาะแถบด้านบน
+  var was=document.body.classList.contains("dark");
+  new MutationObserver(function(){
+    var now=document.body.classList.contains("dark");
+    if(!now&&was){sun.style.animation="none";void sun.offsetWidth;sun.style.animation="";
+      var r=sun.getBoundingClientRect();if(r.width){hi.style.setProperty("--tx",(r.left+r.width/2-innerWidth/2)+"px");hi.style.setProperty("--ty",(r.top+r.height/2-innerHeight/2)+"px");}
+      hi.classList.remove("go");void hi.offsetWidth;hi.classList.add("go");}
+    was=now;
+  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+}catch(e){console.error("nbSunJs",e)}})();
+</script>
 </body>
 </html>
