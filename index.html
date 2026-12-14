@@ -6753,5 +6753,17 @@ I18N_DATA["การซื้อของ"]="Shopping";Object.assign(DEMAP,{"Tak
 ["A1","A2"].forEach(function(lv){(vocab[lv]||[]).forEach(function(r){var d=Object.getOwnPropertyDescriptor(r,1);if(!d||d.get)return;var th=r[1];try{Object.defineProperty(r,1,{configurable:true,get:function(){var v=VX[r[0]];if(!v)return th;return DE?v[2]:RU?(RUV[r[0]]||v[1]):(LANG==="en"?v[1]:v[0]);}});}catch(e){}});});
 }catch(e){console.error("a1VocabFix",e)}})();
 </script>
+<!-- ===== WIP badges for A2/B1 (14 Dec 2026): change the numbers in WIP below -->
+<style id="wipCss">[data-unit-level="A2"]::after,[data-grammar-level="A2"]::after,[data-vocab-level="A2"]::after,[data-phrase-level="A2"]::after,[data-quiz-level="A2"]::after,[data-exam-level="A2"]::after,[data-lab-level="A2"]::after,.neo-l[data-neo-lv="A2"] .big::after{content:var(--wipA2);}[data-unit-level="B1"]::after,[data-grammar-level="B1"]::after,[data-vocab-level="B1"]::after,[data-phrase-level="B1"]::after,[data-quiz-level="B1"]::after,[data-exam-level="B1"]::after,[data-lab-level="B1"]::after,.neo-l[data-neo-lv="B1"] .big::after{content:var(--wipB1);}[data-unit-level]::after,[data-grammar-level]::after,[data-vocab-level]::after,[data-phrase-level]::after,[data-quiz-level]::after,[data-exam-level]::after,[data-lab-level]::after,.neo-l .big::after{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f2b632;color:#1d2b4a;font-size:11px;font-weight:700;line-height:1.5;vertical-align:middle;letter-spacing:0;font-style:normal;text-transform:none}.neo-l .big::after{font-size:12px;margin-left:10px}</style>
+<script id="wipJs">
+(function(){try{
+var WIP={A2:67,B1:40};
+var T={th:"กำลังทำ",en:"in progress",de:"in Arbeit"};
+function upd(){var l=(typeof DE!=="undefined"&&DE)?"de":(typeof LANG!=="undefined"&&LANG==="en"?"en":"th");var r=document.documentElement.style;Object.keys(WIP).forEach(function(k){r.setProperty("--wip"+k,'"'+T[l]+" "+WIP[k]+'%"');});}
+upd();
+if(typeof setLang==="function"){var o=setLang;setLang=function(){var v=o.apply(this,arguments);upd();return v;};}
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="langSel")setTimeout(upd,0);});
+}catch(e){console.error("wipJs",e)}})();
+</script>
 </body>
 </html>
