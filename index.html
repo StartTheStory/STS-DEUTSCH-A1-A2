@@ -2393,7 +2393,7 @@
       const m=LAB.match;const all=Object.keys(m.done).length===m.ws.length;
       if(all)return '<div class="exam-sec"><h3>🎉 '+x("จับคู่ครบแล้ว","All matched!")+'</h3><p>'+x("ผิด "+m.err+" ครั้ง","Mistakes: "+m.err)+'</p><button class="primary" data-lab-act="matchnew">'+x("เล่นรอบใหม่","Play again")+'</button></div>';
       const col=(arr,side)=>arr.map(i=>{const w=m.ws[i];const done=m.done[i];const sel=(side==="L"?m.sl:m.sr)===i;const bad=m.bad===side+i;return '<button class="match-item '+(done?"done":"")+(sel?" sel":"")+(bad?" bad":"")+'" data-match="'+side+i+'" '+(done?"disabled":"")+'>'+(side==="L"?w[0]:w[1])+'</button>'}).join("");
-      return '<p style="color:var(--muted)">'+x("แตะคำเยอรมันหนึ่งคำ แล้วแตะความหมายที่ตรงกัน","Tap a German word, then its meaning")+'</p><div class="match-grid"><div>'+col(m.L,"L")+'</div><div>'+col(m.R,"R")+'</div></div><p style="color:var(--muted)">'+x("ผิด "+m.err+" ครั้ง","Mistakes: "+m.err)+'</p>';
+      return (m.why?'<div class="whyBox">✗ <b>'+m.ws[m.why[0]][0]+'</b> = '+m.ws[m.why[0]][1]+' &nbsp;·&nbsp; <b>'+m.ws[m.why[1]][0]+'</b> = '+m.ws[m.why[1]][1]+'</div>':'')+'<p style="color:var(--muted)">'+x("แตะคำเยอรมันหนึ่งคำ แล้วแตะความหมายที่ตรงกัน","Tap a German word, then its meaning")+'</p><div class="match-grid"><div>'+col(m.L,"L")+'</div><div>'+col(m.R,"R")+'</div></div><p style="color:var(--muted)">'+x("ผิด "+m.err+" ครั้ง","Mistakes: "+m.err)+'</p>';
     }
     function normW(s){return s.toLowerCase().replace(/^(der|die|das)\s+/,"").replace(/\s+/g," ").trim()}
     function labType(){
@@ -2410,8 +2410,8 @@
       if(d.labLevel){LAB.level=d.labLevel;LAB.deck=[];LAB.match=null;LAB.type_.w=null;renderLab();return;}
       if(d.labType){LAB.type=d.labType;LAB.deck=[];LAB.match=null;LAB.type_.w=null;renderLab();return;}
       if(d.match){const m=LAB.match;const side=d.match[0],i=Number(d.match.slice(1));
-        if(side==="L")m.sl=i;else m.sr=i;m.bad="";
-        if(m.sl>=0&&m.sr>=0){if(m.sl===m.sr){m.done[m.sl]=true;bump("w");markToday();}else{m.err++;m.bad="R"+m.sr;}m.sl=-1;m.sr=-1;if(Object.keys(m.done).length===m.ws.length&&m.err===0&&!m.marked){m.marked=1;m.ws.forEach(w=>setBox(w,Math.max(2,boxOf(w))));saveST();}}
+        if(side==="L")m.sl=i;else m.sr=i;m.bad="";m.why=null;
+        if(m.sl>=0&&m.sr>=0){if(m.sl===m.sr){m.done[m.sl]=true;bump("w");markToday();}else{m.err++;m.bad="R"+m.sr;m.why=[m.sl,m.sr];}m.sl=-1;m.sr=-1;if(Object.keys(m.done).length===m.ws.length&&m.err===0&&!m.marked){m.marked=1;m.ws.forEach(w=>setBox(w,Math.max(2,boxOf(w))));saveST();}}
         renderLab();return;}
       const a=d.labAct;if(a!=="resetknown"&&LAB.arm)LAB.arm=0;
       if(a==="flip"){LAB.flip=true;renderLab();}
@@ -2705,7 +2705,7 @@
       h+='<h4 style="margin-top:14px">'+x("ตอบคำถาม","Questions")+'</h4>';
       let right=0,ans=0;
       s.q.forEach((q,qi)=>{const ord=[0,1,2].map(j=>(j+qi+R.i)%3);const sel=R.sel[R.i+"."+qi];if(sel!==undefined){ans++;if(sel===0)right++;}
-        h+='<div style="margin:10px 0"><strong>'+(qi+1)+'. '+q.q+'</strong>'+ord.map(oi=>{const picked=sel===oi;const cls=sel===undefined?"":(oi===0?"correct":(picked?"wrong":""));return '<button class="quiz-option '+cls+'" style="display:block;width:100%;margin-top:6px" data-rd-ans="'+qi+'.'+oi+'" '+(sel!==undefined?"disabled":"")+'>'+q.o[oi]+'</button>';}).join("")+'</div>';});
+        h+='<div style="margin:10px 0"><strong>'+(qi+1)+'. '+q.q+'</strong>'+ord.map(oi=>{const picked=sel===oi;const cls=sel===undefined?"":(oi===0?"correct":(picked?"wrong":""));return '<button class="quiz-option '+cls+'" style="display:block;width:100%;margin-top:6px" data-rd-ans="'+qi+'.'+oi+'" '+(sel!==undefined?"disabled":"")+'>'+q.o[oi]+'</button>';}).join("")+(sel!==undefined&&sel!==0&&window.rdWhy?rdWhy(s.de,q.o[0]):"")+'</div>';});
       if(ans===s.q.length)h+='<div class="rule" style="border-left-color:'+(right>=2?"var(--green)":"var(--red)")+'"><strong>'+x("ได้ ","Score: ")+right+'/'+s.q.length+'</strong> '+(right===s.q.length?"🎉":"")+'</div>';
       return h+'</div>';
     }
@@ -2757,7 +2757,7 @@
         if(d.od==="next"){O.s=null;renderLab();return;}
         if(d.od==="reset"){if(!O.fb){O.chosen=[];renderLab();}return;}
         if(d.od==="say"){sayDe(plain(O.s[1]),0.85);return;}
-        if(d.od==="check"&&!O.fb){if(O.chosen.length<O.pool.length)return;const ok=O.chosen.map(c=>c.t).join(" ")===O.s[1];O.total++;if(ok){O.score++;bump("q");}O.fb=(ok?"✓ ":"✗ ")+plain(O.s[1]);markToday();saveST();renderLab();}
+        if(d.od==="check"&&!O.fb){if(O.chosen.length<O.pool.length)return;const ok=O.chosen.map(c=>c.t).join(" ")===O.s[1];O.total++;if(ok){O.score++;bump("q");}O.fb=(ok?"✓ ":"✗ ")+plain(O.s[1])+(!ok&&window.ordTip?ordTip(plain(O.s[1])):"");markToday();saveST();renderLab();}
       }
     });
     document.getElementById("labRoot").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="dkIn"){const b=document.querySelector('[data-dk="check"]');if(b)b.click();}});
@@ -2914,6 +2914,7 @@
             else rec=x("พร้อมแล้ว! ลองข้อสอบจำลอง A2 ในหมวดเตรียมสอบ","You're ready! Try the A2 mock exams in Exam prep.");
             return '<div class="exam-sec"><h3>🎯 '+x("ผลการวัดระดับ","Your result")+'</h3><div class="stat-row"><div class="stat-card"><div class="stat-big">'+a1+'/10</div><div>A1</div></div><div class="stat-card"><div class="stat-big">'+a2+'/10</div><div>A2</div></div></div>'
               +'<p style="margin-top:12px"><strong>'+x("คำแนะนำ","Suggestion")+':</strong> '+rec+'</p>'
+              +(function(){const bad=P.qs.map((q,i)=>[q,i]).filter(z=>P.sel[z[1]]!==z[0].answer_index);if(!bad.length)return "";return '<details class="whyRev"><summary>'+'<span>'+x("ดูข้อที่ผิดและเหตุผล","See your mistakes and why")+'</span> <span>('+bad.length+')</span></summary>'+bad.map(z=>{const q=z[0],i=z[1];return '<div class="whyItem"><b>'+(i+1)+'. '+(LANG==="en"&&q.question_en?q.question_en:q.question)+'</b><div>✗ '+(q.options[P.sel[i]]||"–")+' → ✓ <strong>'+q.options[q.answer_index]+'</strong></div><div class="whyTxt">💡 '+qExp(q)+'</div></div>';}).join("")+'</details>';})()
               +(weak.length?'<p>'+x("หัวข้อที่ควรทบทวน","Topics to review")+': '+weak.map(t=>'<span class="chip">'+t+'</span>').join(" ")+'</p>':"")
               +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-pl="plan">'+x("ไปที่แผนการเรียน","Go to study plan")+'</button><button class="tab" data-pl="again">'+x("ทำอีกครั้ง","Retake")+'</button></div></div>';
           }
@@ -7060,6 +7061,51 @@ new MutationObserver(function(){if(document.querySelector(".course-content:not(:
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-a1say]");if(b&&typeof sayDe==="function")sayDe(b.getAttribute("data-a1say"),1);});
 var a=document.querySelector("[data-grammar-level].active");renderGrammar(a?a.dataset.grammarLevel:"A1");addU();
 }catch(err){console.error("a1PlusJs",err)}})();
+</script>
+<!-- ===== WHY WRONG (15 Dec 2026): explain every wrong answer -->
+<style id="whyCss">
+.whyBox,.whyTxt{margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:rgba(242,182,50,.16);border-left:4px solid #f2b632;color:var(--ink);line-height:1.6;font-size:15px}
+.whyTxt{margin:6px 0 0;padding:6px 10px}
+.exercise-question .whyBox{margin-top:10px}
+.whyRev{margin:12px 0}.whyRev summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.whyItem{margin:10px 0;padding:8px 0;border-bottom:1px dashed rgba(29,43,74,.2)}
+body.dark .whyBox,body.dark .whyTxt{background:rgba(242,182,50,.12)}
+</style>
+<script id="whyJs">
+(function(){try{
+Object.assign(I18N_DATA,{"ทำไมถึงผิด":"Why it's wrong","คำตอบที่ถูก":"Correct answer","ในบทอ่านเขียนว่า":"The text says",
+"ประโยคบอกเล่า: กริยาที่ผันแล้วต้องอยู่ตำแหน่งที่ 2 เสมอ":"Statement: the conjugated verb is always in position 2.",
+"คำถาม Ja/Nein: กริยาที่ผันแล้วขึ้นต้นประโยค":"Yes/no question: the conjugated verb comes first.",
+"คำถาม W-: คำถามอยู่ตำแหน่งที่ 1 แล้วตามด้วยกริยาทันที":"W-question: the question word comes first, then the verb straight away.",
+"ส่วนที่สองของกริยา (Infinitiv, Partizip II หรือคำนำหน้าที่แยก) ไปอยู่ท้ายประโยค":"The second part of the verb (infinitive, Partizip II or separated prefix) goes to the end.",
+"ดูข้อที่ผิดและเหตุผล":"See your mistakes and why"});
+Object.assign(DEMAP,{"Why it's wrong":"Darum ist es falsch","Correct answer":"Richtige Antwort","The text says":"Im Text steht",
+"Statement: the conjugated verb is always in position 2.":"Aussagesatz: Das konjugierte Verb steht immer auf Position 2.",
+"Yes/no question: the conjugated verb comes first.":"Ja/Nein-Frage: Das konjugierte Verb steht am Anfang.",
+"W-question: the question word comes first, then the verb straight away.":"W-Frage: Zuerst das Fragewort, dann sofort das Verb.",
+"The second part of the verb (infinitive, Partizip II or separated prefix) goes to the end.":"Der zweite Verbteil (Infinitiv, Partizip II oder abgetrenntes Präfix) steht am Satzende.",
+"See your mistakes and why":"Deine Fehler und warum"});
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// บทอ่าน: หาประโยคในบทอ่านที่มีคำตอบ
+window.rdWhy=function(text,ans){var ss=String(text).split(/(?<=[.!?])\s+/),ws=String(ans).toLowerCase().match(/[a-zäöüß0-9]{2,}/g)||[],best="",bs=-1;
+ ss.forEach(function(s){var l=s.toLowerCase(),sc=0;ws.forEach(function(w){if(l.indexOf(w)>=0)sc+=w.length;});if(sc>bs){bs=sc;best=s;}});
+ return '<div class="whyBox"><span>💡 </span><span>คำตอบที่ถูก</span><span>: </span><b>'+esc(ans)+'</b>'+(bs>0?'<br><span>ในบทอ่านเขียนว่า</span><span>: </span><i>„'+esc(best)+'“</i>':'')+'</div>';};
+// เรียงประโยค: บอกกฎลำดับคำที่เกี่ยวข้อง
+var W=/^(wer|was|wo|woher|wohin|wann|wie|warum|welche|welcher|welches|welchen|wen|wem)$/i,
+ M=/^(kann|kannst|können|könnt|muss|musst|müssen|müsst|will|willst|wollen|wollt|möchte|möchtest|möchten|möchtet|darf|darfst|dürfen|soll|sollst|sollen|habe|hast|hat|haben|habt|bin|bist|ist|sind|seid)$/i,
+ PRE=/^(an|auf|aus|ein|mit|zu|ab|vor|zurück|fern|nach|weg|los)$/i;
+window.ordTip=function(s){var t=String(s).replace(/[.,!?]/g," ").trim().split(/\s+/),q=/\?\s*$/.test(s),tips=[];
+ if(q&&W.test(t[0]))tips.push("คำถาม W-: คำถามอยู่ตำแหน่งที่ 1 แล้วตามด้วยกริยาทันที");else if(q)tips.push("คำถาม Ja/Nein: กริยาที่ผันแล้วขึ้นต้นประโยค");else tips.push("ประโยคบอกเล่า: กริยาที่ผันแล้วต้องอยู่ตำแหน่งที่ 2 เสมอ");
+ var last=t[t.length-1]||"";if(PRE.test(last)||(t.some(function(w){return M.test(w);})&&/(en|t|n)$/i.test(last)&&!M.test(last)&&t.length>3))tips.push("ส่วนที่สองของกริยา (Infinitiv, Partizip II หรือคำนำหน้าที่แยก) ไปอยู่ท้ายประโยค");
+ return '<div class="whyTxt">'+tips.map(function(x){return '<div><span>💡 </span><span>'+x+'</span></div>';}).join("")+'</div>';};
+// แผนการเรียน: ใส่เหตุผลใต้ข้อที่ผิดทันที (ดึงจากสรุปผลด้านล่าง)
+function inl(){var d=document.getElementById("unitDetail");if(!d)return;var fs=d.querySelectorAll(".exercise-list fieldset.exercise-question");if(!fs.length)return;
+ var rows=d.querySelectorAll(".qr");if(!rows.length)return;
+ fs.forEach(function(f,i){if(!f.classList.contains("q-bad")||f.querySelector(".whyBox"))return;var r=rows[i];if(!r)return;var parts=r.innerHTML.split(/<br\s*\/?>/i);var why=parts.length>1?parts.slice(1).join(" "):"";if(!why.trim())return;
+  f.insertAdjacentHTML("beforeend",'<div class="whyBox"><span>💡 </span><span>ทำไมถึงผิด</span><span>: </span><span class="w">'+why+'</span></div>');});}
+var pend=0;new MutationObserver(function(){if(pend)return;pend=1;setTimeout(function(){pend=0;inl();},60);}).observe(document.body,{childList:true,subtree:true});
+inl();
+}catch(e){console.error("whyJs",e)}})();
 </script>
 </body>
 </html>
