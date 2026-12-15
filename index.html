@@ -7011,5 +7011,51 @@ body.dark #nbSun{display:none}
   }).observe(document.body,{attributes:true,attributeFilter:["class"]});
 }catch(e){console.error("nbSunJs",e)}})();
 </script>
+<!-- ===== MOBILE TABLES + NEXT UNIT (15 Dec 2026) -->
+<style id="tblNextCss">
+.tblWrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.tblWrap>table{margin:0}
+.tblHint{display:none;font-size:12px;color:var(--muted);margin:2px 0 0;text-align:right}
+.tblWrap.over+.tblHint{display:block}
+@media (max-width:640px){
+ .tblWrap>table{font-size:13px}
+ .tblWrap>table th,.tblWrap>table td{padding:7px 5px!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:manual}
+ .tblWrap>table th{font-size:12px}
+}
+.unit-card.nextUp{outline:3px solid #f2b632;outline-offset:3px;animation:nextUpPulse 1.2s ease-in-out 3}
+.unit-card .nextTag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#f2b632;color:#1d2b4a;font-size:13px;font-weight:700}
+@keyframes nextUpPulse{50%{box-shadow:0 0 0 8px rgba(242,182,50,.35)}}
+@media (prefers-reduced-motion:reduce){.unit-card.nextUp{animation:none}}
+</style>
+<script id="tblNextJs">
+(function(){try{
+Object.assign(I18N_DATA,{"← เลื่อนดูตารางได้ →":"← Swipe to see the whole table →","👉 เรียนต่อที่หน่วยนี้":"👉 Continue with this unit"});
+Object.assign(DEMAP,{"← Swipe to see the whole table →":"← Wischen, um die ganze Tabelle zu sehen →","👉 Continue with this unit":"👉 Hier weiterlernen"});
+// 1) ตารางบนมือถือ: ห่อทุกตารางด้วยกล่องที่เลื่อนซ้าย-ขวาได้ + ข้อความบอกให้เลื่อนเมื่อกว้างเกินจอ
+function wrap(){document.querySelectorAll("main table, #unitDetail table, .accordion-body table, table").forEach(function(t){
+  if(t.parentElement&&t.parentElement.classList.contains("tblWrap"))return;if(t.closest("#nbSun,#nbMoon,svg"))return;
+  var w=document.createElement("div");w.className="tblWrap";t.parentNode.insertBefore(w,t);w.appendChild(t);
+  var h=document.createElement("p");h.className="tblHint";h.textContent="← เลื่อนดูตารางได้ →";w.parentNode.insertBefore(h,w.nextSibling);});
+  document.querySelectorAll(".tblWrap").forEach(function(w){w.classList.toggle("over",w.scrollWidth>w.clientWidth+4);});}
+var pend=0;function later(){if(pend)return;pend=1;setTimeout(function(){pend=0;wrap();},120);}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].addedNodes;for(var j=0;j<n.length;j++){if(n[j].nodeType===1&&(n[j].tagName==="TABLE"||n[j].querySelector&&n[j].querySelector("table"))){later();return;}}}}).observe(document.body,{childList:true,subtree:true});
+addEventListener("resize",later);wrap();
+// 2) เรียนจบหน่วยแล้ว: เลื่อนกลับขึ้นไปที่หน่วยถัดไปให้อัตโนมัติ
+document.addEventListener("click",function(ev){
+  if(!ev.target.closest("#confirmCoursePass,#confirmA11Pass"))return;
+  var lu=(typeof ST!=="undefined"&&ST.last&&ST.last.unit)||[];var idx=Number(lu[1]);if(isNaN(idx))return;
+  setTimeout(function(){
+    var cards=[].slice.call(document.querySelectorAll("#unitGrid .unit-card[data-unit-index]"));
+    var nx=cards.filter(function(c){return Number(c.dataset.unitIndex)>idx;}).sort(function(a,b){return a.dataset.unitIndex-b.dataset.unitIndex;})[0];
+    if(!nx)return;
+    cards.forEach(function(c){c.classList.remove("nextUp");var t=c.querySelector(".nextTag");t&&t.remove();});
+    nx.classList.add("nextUp");var cp=nx.querySelector(".unit-card-copy")||nx;
+    var tag=document.createElement("span");tag.className="nextTag";tag.textContent="👉 เรียนต่อที่หน่วยนี้";cp.appendChild(tag);
+    nx.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){nx.classList.remove("nextUp");},8000);
+  },1300);
+},true);
+}catch(e){console.error("tblNextJs",e)}})();
+</script>
 </body>
 </html>
