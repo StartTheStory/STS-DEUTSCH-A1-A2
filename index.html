@@ -7107,5 +7107,13 @@ var pend=0;new MutationObserver(function(){if(pend)return;pend=1;setTimeout(func
 inl();
 }catch(e){console.error("whyJs",e)}})();
 </script>
+<!-- ===== TOP BAR FIX (15 Dec 2026): scroll progress sits on the bottom edge of the top bar, flag stripe stays clean -->
+<style id="barFixCss">
+.topbar>#neoBar{position:absolute!important;left:0;top:auto!important;bottom:-2px;height:3px;border-radius:0 3px 3px 0;z-index:5}
+</style>
+<script id="barFixJs">
+(function(){try{var b=document.getElementById("neoBar"),t=document.querySelector(".topbar");if(!b||!t)return;
+if(getComputedStyle(t).position==="static")t.style.position="relative";t.appendChild(b);}catch(e){console.error("barFixJs",e)}})();
+</script>
 </body>
 </html>
