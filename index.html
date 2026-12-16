@@ -3283,7 +3283,7 @@
     function deDo(){
       let n;const L=[];deUsed=true;
       const w2=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while((n=w2.nextNode())){const p=n.parentNode&&n.parentNode.nodeName;if(p!=="SCRIPT"&&p!=="STYLE")L.push(n);}
-      L.forEach(node=>{const out=deTr(node.data);if(out===node.data)return;const old=DEREC.get(node);DEREC.set(node,{orig:old?old.orig:node.data,de:out});const t=I18N_TXT.get(node);if(t&&t.en===node.data)t.en=out;node.data=out;});
+      L.forEach(node=>{if(LANG==="th"&&node.parentElement&&node.parentElement.closest("#sdPop,.srsCard"))return;const out=deTr(node.data);if(out===node.data)return;const old=DEREC.get(node);DEREC.set(node,{orig:old?old.orig:node.data,de:out});const t=I18N_TXT.get(node);if(t&&t.en===node.data)t.en=out;node.data=out;});
       document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{["placeholder","aria-label","title"].forEach(a=>{const v=el.getAttribute(a);if(!v)return;const o=deTr(v);if(o===v)return;let st={};try{st=JSON.parse(el.getAttribute("data-de-orig")||"{}");}catch(e){}if(!(a in st))st[a]=v;el.setAttribute("data-de-orig",JSON.stringify(st));el.setAttribute(a,o);});});
     }
     let _lastM="";
@@ -7225,6 +7225,192 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")hide();});
 addEventListener("scroll",function(){if(pop.style.display==="block"){var s=getSelection();if(!s||s.isCollapsed)hide();}},{passive:true});
 window.stLookup=function(w){if(!IDX)build();return find(w);};
 }catch(e){console.error("selDictJs",e)}})();
+</script>
+<!-- ===== XP + SMART REVIEW (16 Dec 2026): XP, levels, badges + spaced-repetition review view -->
+<style id="xpSrsCss">
+#xpBox{margin:14px 0}
+.xpCard{padding:14px 16px;border-radius:16px;border:2px solid var(--ink,#1d2b4a);background:var(--card,#fffdf7)}
+body.dark .xpCard{border-color:#4a5a74;background:#1b2433}
+.xpTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.xpLv{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#1d2b4a;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2b632 60%,#e08a1e);box-shadow:0 0 0 3px rgba(242,182,50,.35)}
+.xpLv>div{display:flex;flex-direction:column;align-items:center;line-height:1}.xpLv small{font-size:10px;font-weight:700;margin-top:2px}
+.xpInfo{flex:1;min-width:180px}.xpInfo b{font-size:17px}
+.xpBar{height:10px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin:6px 0 2px}
+.xpBar i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#d9473a);border-radius:99px;transition:width .5s}
+.xpSub{color:var(--muted);font-size:13px}
+.bdg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bdg span.b{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(242,182,50,.22)}
+.bdg span.b.off{background:rgba(127,127,127,.12);color:var(--muted);filter:grayscale(1);opacity:.75}
+#xpToast{position:fixed;right:14px;bottom:18px;z-index:95;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+#xpToast div{padding:8px 14px;border-radius:12px;background:#1d2b4a;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:xpIn .25s ease-out,xpOut .4s ease-in 2.2s forwards}
+#xpToast div.big{background:linear-gradient(90deg,#f2b632,#d9473a);color:#1d2b4a;font-size:17px}
+@keyframes xpIn{from{transform:translateY(14px);opacity:0}}@keyframes xpOut{to{transform:translateY(-10px);opacity:0}}
+#review .srsWrap{max-width:720px}
+.srsStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.srsStats div{padding:10px 12px;border-radius:12px;background:rgba(242,182,50,.14);text-align:center}
+.srsStats b{display:block;font-size:24px}
+.srsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.srsCard{margin:14px 0;padding:22px 18px;border-radius:18px;border:2px solid var(--ink,#1d2b4a);background:var(--card,#fffdf7);text-align:center}
+body.dark .srsCard{border-color:#4a5a74;background:#1b2433}
+.srsCard .fw{font-size:30px;font-weight:900;margin:6px 0}
+.srsCard .g-der{color:#2f6fdc}.srsCard .g-die{color:#d9473a}.srsCard .g-das{color:#1f9d55}
+.srsCard .mn{font-size:19px;font-weight:700;margin:10px 0 4px}
+.srsCard .inf{color:var(--muted)}
+.srsBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.srsBtns button{padding:10px 4px;border-radius:12px;border:2px solid transparent;font-weight:800;cursor:pointer;line-height:1.25}
+.srsBtns button small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.srsBtns .r0{background:#f6d1cd;color:#8a1f16}.srsBtns .r1{background:#fbe3b8;color:#7a4b00}.srsBtns .r2{background:#cfeedd;color:#0f5c34}.srsBtns .r3{background:#cfe0fb;color:#173f86}
+.srsFc{display:flex;gap:6px;align-items:flex-end;height:70px;margin:8px 0}
+.srsFc div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.srsFc i{display:block;margin:0 auto 3px;width:70%;background:#f2b632;border-radius:4px 4px 0 0;min-height:2px}
+#sdPop .sdAdd{margin-top:6px;padding:3px 10px;border-radius:99px;border:1px solid #f2b632;background:rgba(242,182,50,.18);font-weight:700;cursor:pointer;font-size:13px}
+@media (max-width:480px){.srsBtns{grid-template-columns:repeat(2,1fr)}.srsCard .fw{font-size:26px}}
+</style>
+<script id="xpSrsJs">
+(function(){try{
+var TR={},DE={};
+function T(th,en,de){TR[th]=en;if(de)DE[en]=de;return th;}
+function S(th){return '<span>'+th+'</span>';}
+// ---------- texts ----------
+var t={
+ lv:T("เลเวล","Level","Level"),xpTo:T("XP ถึงเลเวลถัดไป","XP to next level","XP bis zum nächsten Level"),
+ bd:T("เหรียญรางวัล","Badges","Abzeichen"),xpHow:T("ได้ XP จากการทำแบบฝึก เล่นเกม เรียนจบหน่วย และทบทวนคำศัพท์","Earn XP from exercises, games, finished units and word reviews","XP bekommst du für Übungen, Spiele, abgeschlossene Einheiten und Wiederholungen"),
+ lvUp:T("เลเวลอัป!","Level up!","Level up!"),newB:T("ได้เหรียญใหม่","New badge","Neues Abzeichen"),
+ rv:T("ทบทวนอัจฉริยะ","Smart review","Intelligente Wiederholung"),
+ rvHow:T("ระบบจะเลือกคำให้ทบทวนในเวลาที่เหมาะ: คำที่จำได้จะกลับมาห่างขึ้นเรื่อย ๆ คำที่ลืมจะกลับมาเร็วขึ้น","The system picks words at the right time: words you know come back less and less often, words you forget come back sooner","Das System wählt die Wörter zur richtigen Zeit: Bekannte Wörter kommen immer seltener, vergessene schneller wieder"),
+ due:T("ถึงรอบวันนี้","Due today","Heute fällig"),nw:T("คำใหม่วันนี้","New today","Neu heute"),all:T("เคยทบทวนแล้ว","Studied","Gelernt"),good:T("จำได้ดีแล้ว","Well known","Gut gelernt"),
+ src:T("ทบทวนคำจาก","Review words from","Wörter aus"),mine:T("คำที่ฉันบันทึก","My saved words","Meine gespeicherten Wörter"),
+ perDay:T("คำใหม่ต่อวัน","New words per day","Neue Wörter pro Tag"),
+ start:T("เริ่มทบทวน","Start review","Wiederholung starten"),
+ show:T("ดูคำตอบ","Show answer","Antwort zeigen"),left:T("เหลือ","Left","Noch"),
+ again:T("ลืม","Forgot","Vergessen"),hard:T("ยาก","Hard","Schwer"),ok:T("จำได้","Good","Gut"),easy:T("ง่ายมาก","Easy","Leicht"),
+ soon:T("อีกสักครู่","in a moment","gleich"),day:T("วัน","day(s)","Tag(e)"),
+ done:T("เสร็จแล้วสำหรับวันนี้!","All done for today!","Für heute fertig!"),
+ doneSub:T("กลับมาพรุ่งนี้ คำที่ถึงรอบจะรออยู่","Come back tomorrow – due words will be waiting","Komm morgen wieder – fällige Wörter warten auf dich"),
+ fc:T("คำที่จะถึงรอบใน 7 วันข้างหน้า","Words due in the next 7 days","Fällige Wörter in den nächsten 7 Tagen"),
+ today:T("วันนี้","Today","Heute"),
+ plural:T("พหูพจน์","Plural","Plural"),
+ save:T("⭐ บันทึกไว้ทบทวน","⭐ Save for review","⭐ Zum Wiederholen speichern"),saved:T("✓ บันทึกแล้ว","✓ Saved","✓ Gespeichert"),
+ none:T("ยังไม่มีคำในชุดนี้","No words in this set yet","Noch keine Wörter in dieser Auswahl"),
+ back:T("กลับหน้าทบทวน","Back to review","Zurück zur Übersicht")
+};
+var BADGES=[
+ ["first","🌱",T("ก้าวแรก","First step","Erster Schritt"),function(){return ST.xp>0;}],
+ ["s3","🔥",T("เรียน 3 วันติด","3-day streak","3 Tage in Folge"),function(){return streak()>=3;}],
+ ["s7","🔥",T("เรียน 7 วันติด","7-day streak","7 Tage in Folge"),function(){return streak()>=7;}],
+ ["s30","🏆",T("เรียน 30 วันติด","30-day streak","30 Tage in Folge"),function(){return streak()>=30;}],
+ ["u1","📘",T("จบหน่วยแรก","First unit done","Erste Einheit geschafft"),function(){return unitsDone()>=1;}],
+ ["a1","🎓",T("จบ A1 ครบทุกหน่วย","All A1 units done","Alle A1-Einheiten geschafft"),function(){return unitsDone()>=unitsTotal()&&unitsTotal()>0;}],
+ ["q100","✅",T("ตอบถูก 100 ข้อ","100 correct answers","100 richtige Antworten"),function(){return (ST.xc.q||0)>=100;}],
+ ["r50","🧠",T("ทบทวน 50 ครั้ง","50 reviews","50 Wiederholungen"),function(){return (ST.xc.r||0)>=50;}],
+ ["r300","🧠",T("ทบทวน 300 ครั้ง","300 reviews","300 Wiederholungen"),function(){return (ST.xc.r||0)>=300;}],
+ ["m50","💎",T("จำได้ดี 50 คำ","50 words well known","50 Wörter gut gelernt"),function(){return known()>=50;}],
+ ["look20","🔎",T("ใช้กล่องคำแปล 20 ครั้ง","Used the word popup 20 times","20-mal das Wort-Popup benutzt"),function(){return (ST.xc.l||0)>=20;}],
+ ["lv5","⭐",T("ถึงเลเวล 5","Reached level 5","Level 5 erreicht"),function(){return lvOf(ST.xp)>=5;}],
+ ["lv10","🌟",T("ถึงเลเวล 10","Reached level 10","Level 10 erreicht"),function(){return lvOf(ST.xp)>=10;}]
+];
+Object.assign(I18N_DATA,TR);Object.assign(DEMAP,DE);
+// ---------- state ----------
+ST.xp=ST.xp||0;ST.xc=ST.xc||{};ST.bdg=ST.bdg||{};ST.srs=ST.srs||{};ST.srsMine=ST.srsMine||{};ST.srsCfg=ST.srsCfg||{src:["A1"],n:10};
+function today(){return todayStr();}
+function addD(n){var d=new Date();d.setDate(d.getDate()+n);return todayStr(d);}
+function streak(){try{return streakDays();}catch(e){return 0;}}
+function unitsTotal(){try{return units.A1.length;}catch(e){return 0;}}
+function unitsDone(){var n=0;try{for(var i=0;i<units.A1.length;i++){var s=getCourseUnitState("A1",i);if(s&&s.completed)n++;}}catch(e){}return n;}
+function known(){var n=0;for(var k in ST.srs)if(ST.srs[k].i>=21)n++;return n;}
+function lvOf(xp){var l=1;while(xp>=50*l*(l+1))l++;return l;}           // Lv2 at 100, Lv3 at 300, Lv4 at 600 …
+function lvStart(l){return 50*(l-1)*l;}
+// ---------- toast ----------
+var tb=document.createElement("div");tb.id="xpToast";document.body.appendChild(tb);
+function toast(html,big){var d=document.createElement("div");if(big)d.className="big";d.innerHTML=html;tb.appendChild(d);setTimeout(function(){d.remove();},2800);}
+var pendXP=0,pendT=0;
+function addXP(n,why){if(!n)return;var before=lvOf(ST.xp);
+ if(ST.xd!==today()){ST.xd=today();ST.xp+=10;pendXP+=10;}   // โบนัสเรียนวันแรกของวัน
+ ST.xp+=n;pendXP+=n;saveST();clearTimeout(pendT);pendT=setTimeout(function(){toast("+"+pendXP+" XP");pendXP=0;},400);
+ var after=lvOf(ST.xp);if(after>before)toast("⭐ "+S(t.lvUp)+" "+S(t.lv)+" "+after,true);
+ checkBadges();renderXP();}
+window.stAddXP=addXP;
+function checkBadges(){BADGES.forEach(function(b){if(!ST.bdg[b[0]]&&b[3]()){ST.bdg[b[0]]=today();saveST();toast(b[1]+" "+S(t.newB)+": "+S(b[2]),true);}});}
+// ---------- hooks ----------
+try{var _bump=bump;bump=function(k){_bump(k);if(k==="q"){ST.xc.q=(ST.xc.q||0)+1;addXP(5);}else if(k==="w")addXP(2);};}catch(e){}
+document.addEventListener("click",function(ev){
+ if(ev.target.closest("#checkCourseQuiz,#checkA11Quiz"))setTimeout(function(){var n=document.querySelectorAll("#unitDetail fieldset.q-ok").length;if(n){ST.xc.q=(ST.xc.q||0)+n;addXP(n*3);}},400);
+ if(ev.target.closest("#confirmCoursePass,#confirmA11Pass"))setTimeout(function(){addXP(50);},500);
+},true);
+// นับการใช้กล่องคำแปล (ไม่เกิน 20 XP ต่อวัน)
+new MutationObserver(function(){var p=document.getElementById("sdPop");if(p&&p.style.display==="block"&&!p.dataset.xpc){p.dataset.xpc=1;ST.xc.l=(ST.xc.l||0)+1;if(ST.lkd!==today()){ST.lkd=today();ST.lkn=0;}if(ST.lkn<20){ST.lkn++;addXP(1);}else{saveST();checkBadges();}}
+ else if(p&&p.style.display!=="block")delete p.dataset.xpc;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["style"]});
+// ---------- XP card (home + progress) ----------
+function xpHTML(mini){var l=lvOf(ST.xp),s=lvStart(l),e=lvStart(l+1),pct=Math.round((ST.xp-s)/(e-s)*100);
+ return '<div class="xpCard"><div class="xpTop"><div class="xpLv"><div>'+l+'<small>LV</small></div></div><div class="xpInfo"><b>⭐ '+ST.xp+' XP</b> · '+S(t.lv)+' '+l+
+ '<div class="xpBar"><i style="width:'+pct+'%"></i></div><div class="xpSub">'+(e-ST.xp)+' '+S(t.xpTo)+'</div></div></div>'+
+ (mini?'</div>':'<div class="xpSub" style="margin-top:8px">'+S(t.xpHow)+'</div><div class="xpSub" style="margin-top:8px;font-weight:700">🏅 '+S(t.bd)+' ('+Object.keys(ST.bdg).length+'/'+BADGES.length+')</div><div class="bdg">'+
+ BADGES.map(function(b){return '<span class="b'+(ST.bdg[b[0]]?'':' off')+'">'+b[1]+' '+S(b[2])+'</span>';}).join("")+'</div></div>');}
+function renderXP(){var hb=document.getElementById("xpBox");if(!hb){var r=document.getElementById("resumeBox");if(!r)return;hb=document.createElement("div");hb.id="xpBox";r.parentNode.insertBefore(hb,r);}
+ hb.innerHTML=xpHTML();var rx=document.getElementById("rvXp");if(rx)rx.innerHTML=xpHTML(true);}
+// ---------- smart review ----------
+function pool(src){var out=[],seen={};src.forEach(function(s){
+ if(s==="mine"){for(var k in ST.srsMine){var m=ST.srsMine[k];if(!seen[k]){seen[k]=1;out.push({k:k,w:m.w,th:m.th,en:m.en,info:m.info||"",t:m.t||"other",lv:"mine"});}}return;}
+ try{(vocab[s]||[]).forEach(function(v){if(seen[v[0]])return;seen[v[0]]=1;out.push({k:v[0],w:v[0],th:v[1],info:v[2]||"",t:v[3]||"other",lv:s});});}catch(e){}});return out;}
+function stats(){var P=pool(ST.srsCfg.src),d=0,n=0,a=0,g=0,td=today();P.forEach(function(c){var s=ST.srs[c.k];if(!s)n++;else{a++;if(s.d<=td)d++;if(s.i>=21)g++;}});
+ var nd=ST.srsNew&&ST.srsNew.d===td?ST.srsNew.n:0;return {P:P,due:d,fresh:n,all:a,good:g,newLeft:Math.max(0,Math.min(ST.srsCfg.n-nd,n))};}
+var Q=null,cur=null,shown=false;
+function queue(){var s=stats(),td=today(),due=s.P.filter(function(c){var r=ST.srs[c.k];return r&&r.d<=td;}).sort(function(a,b){return ST.srs[a.k].d<ST.srs[b.k].d?-1:1;});
+ var fresh=s.P.filter(function(c){return !ST.srs[c.k];}).slice(0,s.newLeft);return due.concat(fresh);}
+function ivLabel(i){return i<=0?S(t.soon):i+" "+S(t.day);}
+function nextIv(c,r){var s=ST.srs[c.k]||{i:0,e:2.5,r:0};var e=s.e,i;
+ if(r===0)return 0;if(r===1)i=s.r?Math.max(1,Math.round(s.i*1.2)):1;else if(r===2)i=s.r===0?1:(s.r===1?3:Math.round(s.i*e));else i=s.r===0?3:Math.round(Math.max(s.i,1)*e*1.3);return Math.min(i,365);}
+function rate(r){var c=cur,s=ST.srs[c.k];var isNew=!s;if(!s)s={i:0,e:2.5,r:0};
+ if(isNew){if(!ST.srsNew||ST.srsNew.d!==today())ST.srsNew={d:today(),n:0};ST.srsNew.n++;}
+ var i=nextIv(c,r);if(r===0){s.r=0;s.i=0;s.e=Math.max(1.3,s.e-0.2);Q.splice(Math.min(3,Q.length),0,c);}
+ else{if(r===1)s.e=Math.max(1.3,s.e-0.15);if(r===3)s.e+=0.15;s.r++;s.i=i;}
+ s.d=addD(r===0?0:i);ST.srs[c.k]=s;ST.xc.r=(ST.xc.r||0)+1;try{markToday();}catch(e){}saveST();addXP(r===0?1:4);step();}
+function mean(c){var L="th";try{L=LANG;}catch(e){}return L==="th"?c.th:(c.en||I18N_DATA[c.th]||c.th);}
+function front(c){var w=c.w,a=(w.match(/^(der|die|das)\s/i)||[])[1];if(!a&&/^(der|die|das)$/.test(c.t)){a=c.t;w=a+" "+w;}
+ return a?'<span class="g-'+a.toLowerCase()+'">'+a+'</span> '+esc(w.replace(/^(der|die|das)\s+/i,"")):esc(w);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function back(c){var h='<div class="mn">'+esc(mean(c))+'</div>';var m=(c.info||"").match(/Plural:\s*([^·,;]+)/i);
+ if(/^(der|die|das)$/.test(c.t)&&m){var pl=m[1].trim(),bare=c.w.replace(/^(der|die|das)\s+/i,"");pl=(pl==="-"||/kein/i.test(pl))?"–":(pl.charAt(0)==="-"?bare+pl.slice(1):pl.replace(/^die\s+/i,""));h+='<div class="inf">'+S(t.plural)+': <b class="g-die">die</b> '+esc(pl)+'</div>';}
+ else if(c.info&&!/^คำ/.test(c.info))h+='<div class="inf">'+esc(c.info)+'</div>';return h;}
+function root(){return document.getElementById("rvRoot");}
+function step(){var R=root();if(!R)return;cur=Q.shift();shown=false;
+ if(!cur){R.innerHTML='<div class="srsCard"><div class="fw">🎉</div><h3>'+S(t.done)+'</h3><p class="inf">'+S(t.doneSub)+'</p><button class="primary" data-srs="home">'+S(t.back)+'</button></div>';return;}
+ R.innerHTML='<div class="srsRow"><button class="tab" data-srs="home">← '+S(t.back)+'</button><span class="xpSub">'+S(t.left)+' '+(Q.length+1)+'</span></div><div class="srsCard"><div class="xpSub">'+esc(cur.lv)+'</div><div class="fw">'+front(cur)+'</div><button class="tab" data-srs="say">🔊</button><div id="srsBack"></div><div id="srsAct" style="margin-top:14px"><button class="primary" data-srs="show">'+S(t.show)+'</button></div></div>';
+ try{sayDe(cur.w.replace(/\s*\(.*?\)/g,""),0.9);}catch(e){}var cd=R.querySelector(".srsCard");if(cd&&cd.getBoundingClientRect().bottom>innerHeight)cd.scrollIntoView({block:"center",behavior:"smooth"});}
+function reveal(){if(shown)return;shown=true;document.getElementById("srsBack").innerHTML=back(cur);
+ document.getElementById("srsAct").innerHTML='<div class="srsBtns">'+[0,1,2,3].map(function(r){return '<button class="r'+r+'" data-srs-r="'+r+'">'+S([t.again,t.hard,t.ok,t.easy][r])+'<small>'+ivLabel(nextIv(cur,r))+'</small></button>';}).join("")+'</div>';}
+function home(){var R=root();if(!R)return;var s=stats(),cfg=ST.srsCfg;
+ var fc=[];for(var d=0;d<7;d++){var day=addD(d),n=0;for(var k in ST.srs){var x=ST.srs[k];if(d===0?x.d<=day:x.d===day)n++;}fc.push(n);}var mx=Math.max.apply(null,fc.concat([1]));
+ var srcs=[["A1","A1"],["A2","A2"],["B1","B1"],["mine",t.mine]];
+ R.innerHTML='<div class="srsStats"><div><b>'+s.due+'</b>'+S(t.due)+'</div><div><b>'+s.newLeft+'</b>'+S(t.nw)+'</div><div><b>'+s.all+'</b>'+S(t.all)+'</div><div><b>'+s.good+'</b>'+S(t.good)+'</div></div>'+
+ '<div class="srsRow"><b>'+S(t.src)+':</b> '+srcs.map(function(x){var on=cfg.src.indexOf(x[0])>=0;return '<button class="tab'+(on?' active':'')+'" data-srs-src="'+x[0]+'">'+(x[0]==="mine"?'⭐ '+S(x[1])+' ('+Object.keys(ST.srsMine).length+')':x[1])+'</button>';}).join("")+'</div>'+
+ '<div class="srsRow"><b>'+S(t.perDay)+':</b> '+[5,10,20].map(function(n){return '<button class="tab'+(cfg.n===n?' active':'')+'" data-srs-n="'+n+'">'+n+'</button>';}).join("")+'</div>'+
+ '<div class="srsRow"><button class="primary" data-srs="start"'+((s.due+s.newLeft)?'':' disabled')+'>🧠 '+S(t.start)+' ('+(s.due+s.newLeft)+')</button>'+(s.P.length?'':' <span class="xpSub">'+S(t.none)+'</span>')+'</div>'+
+ '<h4 style="margin-top:16px">📅 '+S(t.fc)+'</h4><div class="srsFc">'+fc.map(function(n,i){return '<div><i style="height:'+Math.round(n/mx*50)+'px"></i>'+n+'<br>'+(i===0?S(t.today):'+'+i)+'</div>';}).join("")+'</div>';}
+// view
+var sec=document.createElement("section");sec.className="view";sec.id="review";
+sec.innerHTML='<div class="srsWrap"><div class="section-head"><div><div class="eyebrow">Smart review</div><h2>🧠 '+S(t.rv)+'</h2><p class="xpSub">'+S(t.rvHow)+'</p></div></div><div id="rvXp" style="margin:10px 0"></div><div id="rvRoot"></div></div>';
+var prog=document.getElementById("progress");(prog&&prog.parentNode||document.querySelector("main")||document.body).appendChild(sec);
+try{levelNames.review=t.rv;}catch(e){}
+var nb=document.createElement("button");nb.className="nav-btn";nb.dataset.view="review";nb.innerHTML='<span class="nav-icon">🧠</span>'+t.rv;
+var pv=document.querySelector('nav.nav [data-view="lab"]');if(pv)pv.parentNode.insertBefore(nb,pv.nextSibling);else{var nv=document.querySelector("nav.nav");nv&&nv.appendChild(nb);}
+nb.addEventListener("click",function(){showView("review");Q=null;home();renderXP();});
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-srs],[data-srs-r],[data-srs-src],[data-srs-n],[data-srs-add]");if(!b)return;
+ if(b.dataset.srsAdd!==undefined){var w=b.dataset.srsAdd,e=(window._sdLast||{})[w];if(e){ST.srsMine[e.w]={w:e.w,th:e.th,en:e.en,info:e.info,t:e.t};saveST();b.innerHTML=S(t.saved);b.disabled=true;}ev.stopPropagation();return;}
+ if(b.dataset.srsSrc){var a=ST.srsCfg.src,i=a.indexOf(b.dataset.srsSrc);if(i>=0){if(a.length>1)a.splice(i,1);}else a.push(b.dataset.srsSrc);saveST();home();return;}
+ if(b.dataset.srsN){ST.srsCfg.n=Number(b.dataset.srsN);saveST();home();return;}
+ if(b.dataset.srsR!==undefined){rate(Number(b.dataset.srsR));return;}
+ var a2=b.dataset.srs;if(a2==="start"){Q=queue();step();}else if(a2==="show")reveal();else if(a2==="home"){Q=null;home();}else if(a2==="say"&&cur){try{sayDe(cur.w.replace(/\s*\(.*?\)/g,""),0.9);}catch(e){}}
+});
+document.addEventListener("keydown",function(ev){if(!document.getElementById("review").classList.contains("active")||!cur||/INPUT|TEXTAREA/.test((ev.target||{}).tagName))return;
+ if(ev.key===" "&&!shown){ev.preventDefault();reveal();}else if(shown&&/^[1-4]$/.test(ev.key))rate(Number(ev.key)-1);});
+// ปุ่มบันทึกคำในกล่องคำแปล
+new MutationObserver(function(){var p=document.getElementById("sdPop");if(!p||p.style.display!=="block"||p.querySelector(".sdAdd"))return;var w=(p.querySelector(".sdW")||{}).textContent;if(!w||!window.stLookup)return;
+ var bare=w.replace(/^(der|die|das)\s+/i,"").trim(),r=stLookup(bare);if(!r||!r[0])return;var e=r[0].e;window._sdLast={};window._sdLast[e.w]=e;
+ var on=!!ST.srsMine[e.w];p.querySelector(".sdW").insertAdjacentHTML("afterend",'');(p.querySelector(".sdM")||p).insertAdjacentHTML("afterend",'<button type="button" class="sdAdd" data-srs-add="'+esc(e.w)+'"'+(on?' disabled':'')+'>'+S(on?t.saved:t.save)+'</button>');
+}).observe(document.body,{childList:true,subtree:true});
+renderXP();checkBadges();
+}catch(e){console.error("xpSrsJs",e)}})();
 </script>
 </body>
 </html>
