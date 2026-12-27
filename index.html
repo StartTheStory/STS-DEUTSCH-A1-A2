@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.28.2">
+<meta name="site-version" content="B1-2026.12.28.3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -447,7 +447,7 @@
         <button class="nav-btn" data-view="progress"></button>
         <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.2</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.3</span></div>
     </aside>
 
     <main>
@@ -6267,6 +6267,8 @@ DERX.push([/^(\d+)\. (.+)$/,function(m,n,t){return n+". "+(Object.prototype.hasO
     var enter=function(){if(frozen)return;A.busy=false;A.msg="";_set("stl-in","1");changed();if(window.stLogin)stLogin.close();};
     var wait=setTimeout(enter,8000);               // เน็ตช้า: เข้าเรียนได้เลย ค่อยบันทึกทีหลัง
     _set("stl-in","1");
+    // ผู้พัฒนาเท่านั้นที่อ่านได้ (firestore.rules) คนอื่นโดนปฏิเสธ จึงไม่เห็นลิงก์ B2–C2
+    F.runTransaction(db,function(tx){return tx.get(F.doc(db,"devContent","index"));}).then(function(){A.dev=true;changed();}).catch(function(){});
     sync().then(function(){clearTimeout(wait);if(A.busy)enter();});
   }
 
@@ -7009,6 +7011,8 @@ document.addEventListener("change",function(e){if(e.target&&e.target.id==="langS
 .st-acc{margin:10px 12px 0;padding:0 14px;display:flex;flex-direction:column;gap:2px;color:#e9ecf3;font-size:14px;overflow-wrap:anywhere}
 .st-acc[hidden]{display:none}
 .st-acc small{font-size:12px;color:#b8c0d0}
+.st-acc .dv{padding:8px 0;color:#f2b632;font-weight:600}
+.st-acc .dv[hidden]{display:none}
 </style>
 <script id="stOutJs">
 (function(){try{
@@ -7026,10 +7030,11 @@ if(window.stAuth&&stAuth.on){
   I18N_DATA["ออกจากระบบ"]="Sign out";I18N_DATA["กำลังออกจากระบบ…"]="Signing out…";I18N_DATA["บันทึกความก้าวหน้าแล้ว"]="Progress saved";I18N_DATA["กำลังบันทึก…"]="Saving…";I18N_DATA["ยังไม่ได้บันทึกออนไลน์"]="Not saved online yet";
   b.lastElementChild.textContent="ออกจากระบบ";
   var ac=document.createElement("div");ac.className="st-acc";ac.id="stAcc";ac.hidden=true;
-  ac.innerHTML='<strong></strong><small class="em"></small><small class="sy"></small>';sb.insertBefore(ac,b);
+  ac.innerHTML='<strong></strong><small class="em"></small><small class="sy"></small><a class="dv" href="dev/" hidden>B2–C2 (<span>เฉพาะผู้พัฒนา</span>)</a>';sb.insertBefore(ac,b);
+  I18N_DATA["เฉพาะผู้พัฒนา"]="developer only";DEMAP["developer only"]="nur Entwicklung";
   stAuth.onchange=function(){
     var u=stAuth.user;ac.hidden=!u;if(!u)return;
-    ac.querySelector("strong").textContent=u.displayName||"";ac.querySelector(".em").textContent=u.email||"";
+    ac.querySelector("strong").textContent=u.displayName||"";ac.querySelector(".em").textContent=u.email||"";ac.querySelector(".dv").hidden=!stAuth.dev;
     var m={ok:["✓","บันทึกความก้าวหน้าแล้ว"],saving:["…","กำลังบันทึก…"],err:["⚠","ยังไม่ได้บันทึกออนไลน์"]}[stAuth.sync];
     ac.querySelector(".sy").innerHTML=m?m[0]+" <span>"+x(m[1],I18N_DATA[m[1]])+"</span>":"";
     if(typeof applyLang==="function"&&LANG==="en")applyLang();
@@ -7729,7 +7734,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.28.2";</script>
+<script>window.SITE_VERSION="B1-2026.12.28.3";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
