@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.28">
+<meta name="site-version" content="B1-2026.12.28.2">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -447,7 +447,7 @@
         <button class="nav-btn" data-view="progress"></button>
         <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.2</span></div>
     </aside>
 
     <main>
@@ -6122,9 +6122,196 @@ DERX.push([/^(\d+)\. (.+)$/,function(m,n,t){return n+". "+(Object.prototype.hasO
     initLang();
     updateNav();
   </script>
+<!-- ===== GOOGLE LOGIN + PROGRESS SYNC (28 Dec 2026) =====
+     FB_CONFIG = null: เว็บใช้ปุ่ม "เข้าเว็บ" แบบเดิม · ใส่ค่าจาก Firebase แล้ว: ใช้ล็อกอิน Google จริง
+     ค่าใน FB_CONFIG ไม่ใช่ความลับ สิ่งที่ป้องกันข้อมูลคือกฎใน firebase/firestore.rules
+     ที่อื่นนอกจาก FB_HOSTS (เช่นหน้าเว็บบน Claude) ใช้ปุ่ม "เข้าเว็บ" เพราะ Google login ทำงานที่นั่นไม่ได้ -->
+<script id="stAuthJs">
+(function(){
+  "use strict";
+  var FB_CONFIG={apiKey:"AIzaSyAcxGGLLa-qwCuJRME41h_oHznGp8fQM4s",authDomain:"sts-deutsch.firebaseapp.com",projectId:"sts-deutsch",storageBucket:"sts-deutsch.firebasestorage.app",messagingSenderId:"42441929130",appId:"1:42441929130:web:d508bc74699f451a413bd3"};
+  var FB_HOSTS=["startthestory.github.io"];
+  var SDK="./assets/firebase-13.5.1.js";
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var TEST=LOCAL&&window.ST_FB_TEST||null;            // ใช้ทดสอบกับ Firebase emulator ในเครื่องเท่านั้น
+  var CFG=TEST?TEST.config:FB_CONFIG;
+  var on=!!CFG&&(LOCAL||FB_HOSTS.indexOf(location.hostname)>=0);
+
+  // ---------- ข้อมูลที่บันทึกตามบัญชี (ภาษา ธีม ขนาดตัวอักษร เป็นของแต่ละเครื่อง) ----------
+  var DEVICE={"sts-lang":1,"sts-theme":1,"sts-fs":1,"sts-optmix-v1":1};
+  function isProg(k){return !DEVICE[k]&&(k.indexOf("sts-")===0||k==="stl-best"||k.indexOf("lab-spell-best-")===0);}
+  function dec(s){try{var v=JSON.parse(s);if(v!==null&&typeof v!=="string")return v;}catch(e){}return s;}
+  function enc(v){return typeof v==="string"?v:JSON.stringify(v);}
+  function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
+  function canon(v){
+    if(Array.isArray(v))return "["+v.map(canon).join(",")+"]";
+    if(isObj(v))return "{"+Object.keys(v).filter(function(k){return v[k]!==undefined;}).sort().map(function(k){return JSON.stringify(k)+":"+canon(v[k]);}).join(",")+"}";
+    return v===undefined?"undefined":JSON.stringify(v);
+  }
+  function eq(a,b){return a===b||canon(a)===canon(b);}
+
+  // ---------- รวมความก้าวหน้า: l = เครื่องนี้, b = ครั้งล่าสุดที่ตรงกัน, c = บนฐานข้อมูล ----------
+  function union(l,b,c){
+    var has=function(a){var s={};(a||[]).forEach(function(v){s[canon(v)]=1;});return s;},L=has(l),B=has(b),C=has(c),seen={};
+    return c.concat(l).filter(function(v){var k=canon(v);if(seen[k]||(B[k]&&!(L[k]&&C[k])))return false;seen[k]=1;return true;});
+  }
+  function courseRank(s){return (s.completed?8:0)+(s.passed?4:0)+(s.submitted?2:0)+(s.learned?1:0)+((s.answers||[]).length/100);}
+  function merge(l,b,c,path){
+    if(eq(l,c)||eq(c,b))return l;
+    if(eq(l,b))return c;
+    if(l===undefined)return c;
+    if(c===undefined)return l;
+    var k=path[path.length-1]||"",up=path[path.length-2]||"",r;
+    if(isObj(l)&&isObj(c)){
+      if(k.indexOf("sts-course-")===0){
+        r=Object.assign({},courseRank(c)>courseRank(l)?c:l);
+        ["learned","passed","completed"].forEach(function(f){r[f]=!!(l[f]||c[f]);});
+        return r;
+      }
+      if(k.indexOf("sts-lesen-bank")===0){
+        r=Object.assign({},l);b=b||{};
+        ["done","wrong"].forEach(function(f){r[f]=union(l[f]||[],b[f],c[f]||[]);});
+        return r;
+      }
+      if(up==="srs"||k==="place")return String(c.d)>String(l.d)?c:l;
+      if(k==="last")return (c.t||0)>(l.t||0)?c:l;
+      r={};b=isObj(b)?b:{};
+      Object.keys(Object.assign({},c,l)).forEach(function(f){var v=merge(l[f],b[f],c[f],path.concat(f));if(v!==undefined)r[f]=v;});
+      return r;
+    }
+    if(Array.isArray(l)&&Array.isArray(c)){
+      if(up==="quiz"&&l.length===c.length)return l.map(function(v,i){return Math.max(v,c[i]);});
+      if(l.concat(c).some(function(v){return typeof v==="number";}))return l;
+      r=union(l,b,c);return k==="days"?r.sort():r;
+    }
+    if(typeof l==="number"&&typeof c==="number")return Math.max(l,c);
+    if(typeof l==="boolean"&&typeof c==="boolean")return l||c;
+    return l;
+  }
+
+  // ---------- ที่เก็บในเครื่อง ----------
+  var frozen=false,_set=safeLS.setItem;
+  function del(k){try{window.localStorage.removeItem(k);}catch(e){}}
+  function getJ(k){try{return JSON.parse(safeLS.getItem(k)||"null");}catch(e){return null;}}
+  function readLocal(){var o={};safeLS.keys().filter(isProg).forEach(function(k){o[k]=dec(safeLS.getItem(k));});return o;}
+  function writeLocal(o){safeLS.keys().filter(isProg).forEach(function(k){if(!(k in o))del(k);});Object.keys(o).filter(isProg).forEach(function(k){_set(k,enc(o[k]));});}
+  // เก็บข้อมูลของบัญชีเดิมที่ยังไม่ได้ขึ้นฐานข้อมูลไว้ต่างหาก แล้วล้างเครื่องให้คนถัดไป
+  function clearAccount(){
+    var uid=safeLS.getItem("stl-uid"),l=readLocal(),b=getJ("stl-base");
+    if(uid&&!eq(l,b||{}))_set("stl-stash-"+uid,JSON.stringify({l:l,b:b}));
+    frozen=true;writeLocal({});del("stl-base");del("stl-uid");
+  }
+
+  var A=window.stAuth={on:on,user:null,ready:false,busy:false,msg:"",sync:"",_merge:function(l,b,c){return merge(l,b,c,[]);}};
+  function changed(){try{if(window.stLogin&&stLogin.refresh)stLogin.refresh();if(A.onchange)A.onchange();}catch(e){}}
+  if(!on)return;
+
+  var F=null,auth=null,db=null,first=true,running=null,again=false,timer=0,retry=0,tries=0;
+  safeLS.setItem=function(k,v){
+    if(isProg(k)){if(frozen)return;var same=safeLS.getItem(k)===String(v);_set(k,v);if(!same&&A.user)later(15000);return;}
+    _set(k,v);
+  };
+  function later(ms){if(!timer)timer=setTimeout(function(){timer=0;sync();},ms);}
+  function flag(v){try{if(v===undefined)return sessionStorage.getItem("stl-rl");sessionStorage.setItem("stl-rl",v);}catch(e){return "1";}}
+  function setSync(s){if(A.sync!==s){A.sync=s;changed();}}
+  function reload(){frozen=true;location.reload();}
+
+  function sync(){
+    if(!A.user||frozen)return Promise.resolve(false);
+    if(running){again=true;return running;}
+    clearTimeout(timer);timer=0;clearTimeout(retry);
+    var uid=A.user.uid,isFirst=first,l=readLocal(),b=getJ("stl-base")||{},ref=F.doc(db,"progress",uid);
+    setSync("saving");
+    running=F.runTransaction(db,function(tx){return tx.get(ref).then(function(s){
+      var c=s.exists()?JSON.parse(s.data().data):{},m=merge(l,b,c,[])||{};
+      if(!s.exists()||!eq(m,c))tx.set(ref,{v:1,data:JSON.stringify(m),updatedAt:F.serverTimestamp()});
+      return m;
+    });}).then(function(m){
+      running=null;
+      if(!A.user||A.user.uid!==uid||frozen)return false;
+      first=false;
+      if(eq(m,l)){_set("stl-base",JSON.stringify(m));flag("");}
+      else if(isFirst){
+        // เครื่องอื่นเรียนไปไกลกว่า: เอามาใส่เครื่องนี้แล้วโหลดหน้าใหม่ครั้งเดียว
+        var now=readLocal(),m2=eq(now,l)?m:merge(now,l,m,[]);
+        if(flag()!=="1"){                          // กันโหลดวน: โหลดใหม่เองได้ครั้งเดียวจนกว่าข้อมูลจะตรงกัน
+          flag("1");writeLocal(m2);_set("stl-base",JSON.stringify(m));reload();return true;
+        }
+      }
+      setSync("ok");
+      if(again){again=false;later(3000);}
+      return true;
+    }).catch(function(e){
+      running=null;again=false;console.warn("sync",e&&e.code||e);setSync("err");
+      retry=setTimeout(sync,60000);return false;
+    });
+    return running;
+  }
+
+  function onUser(u){
+    var was=A.user;A.ready=true;
+    if(!u){
+      if(was){reload();return;}                    // ออกจากระบบจากแท็บอื่น
+      _set("stl-in","");changed();if(window.stLogin)stLogin.open();return;
+    }
+    if(was&&was.uid===u.uid)return;
+    if(was){reload();return;}
+    var owner=safeLS.getItem("stl-uid");
+    if(owner&&owner!==u.uid){clearAccount();location.reload();return;}  // คนละบัญชีกับข้อมูลในเครื่อง
+    if(!owner){
+      _set("stl-uid",u.uid);
+      var st=getJ("stl-stash-"+u.uid);
+      if(st){writeLocal(merge(readLocal(),{},st.l,[]));if(st.b)_set("stl-base",JSON.stringify(st.b));del("stl-stash-"+u.uid);_set("stl-in","1");reload();return;}
+    }
+    A.user=u;A.busy=true;changed();
+    var enter=function(){if(frozen)return;A.busy=false;A.msg="";_set("stl-in","1");changed();if(window.stLogin)stLogin.close();};
+    var wait=setTimeout(enter,8000);               // เน็ตช้า: เข้าเรียนได้เลย ค่อยบันทึกทีหลัง
+    _set("stl-in","1");
+    sync().then(function(){clearTimeout(wait);if(A.busy)enter();});
+  }
+
+  function load(){
+    if(A.loading)return;A.loading=true;A.msg="";
+    import(SDK+(tries++?"?r="+tries:"")).then(function(m){
+      F=m;var app=F.initializeApp(CFG);auth=F.getAuth(app);db=F.getFirestore(app);
+      if(TEST){F.connectAuthEmulator(auth,TEST.auth,{disableWarnings:true});F.connectFirestoreEmulator(db,"127.0.0.1",TEST.fsPort);}
+      F.onAuthStateChanged(auth,onUser);
+    }).catch(function(e){console.warn("firebase",e);A.loading=false;A.msg="load";changed();});
+  }
+
+  A.signIn=function(){
+    if(A.busy)return;
+    if(!A.ready){load();changed();return;}
+    A.busy=true;A.msg="";
+    var p=new F.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+    var job=F.signInWithPopup(auth,p);changed();     // เปิดหน้าต่างก่อน มือถือจะได้ไม่บล็อก
+    job.catch(function(e){
+      var c=e&&e.code||"";A.busy=false;console.warn("login",c||e);
+      A.msg=/popup-closed|cancelled-popup|user-cancelled/.test(c)?"":/popup-blocked/.test(c)?"popup":/network/.test(c)?"net":"fail";
+      changed();
+    });
+  };
+  A.signOut=function(){
+    if(!F||!auth){A.msg="net";changed();return Promise.resolve();}
+    var limit=new Promise(function(r){setTimeout(r,6000);});
+    return Promise.race([Promise.resolve(running).then(function(){return sync();}),limit]).then(function(){
+      clearAccount();_set("stl-in","");A.user=null;
+      return F.signOut(auth);
+    }).catch(function(e){console.warn("signout",e);}).then(function(){location.reload();});
+  };
+  // เบราว์เซอร์ในแอป (LINE, Facebook, Instagram, TikTok): Google ไม่ให้ล็อกอินในนั้น
+  var UA=navigator.userAgent;
+  A.inApp=/\bLine\//i.test(UA)?"line":/FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|; wv\)/i.test(UA)?"app":"";
+  A.lineUrl=function(){var u=new URL(location.href);u.searchParams.set("openExternalBrowser","1");return u.href;};
+
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&timer)sync();});
+  window.addEventListener("online",function(){if(!A.ready)load();else if(A.sync==="err")sync();});
+  load();
+})();
+</script>
 <!-- ===== LOGIN PAGE (13 Dec 2026) — ธีมสมุดเรียนภาษา =====
-     หน้าล็อกอินแบบเต็มจอ ปุ่ม Google ยังปิดอยู่ (สีเทา) จนกว่าจะต่อ Firebase
-     TEMP-ENTER: ปุ่ม "เข้าเว็บ" เป็นปุ่มชั่วคราว ลบตอนเปิดใช้ Google login (ค้นหาคำว่า TEMP-ENTER) -->
+     หน้าล็อกอินแบบเต็มจอ ปุ่ม Google เปิดเมื่อ stAuth.on (ใส่ FB_CONFIG แล้ว)
+     TEMP-ENTER: ปุ่ม "เข้าเว็บ" แสดงเฉพาะที่ที่ยังใช้ Google login ไม่ได้ -->
 <style id="stLoginCss">
 #stLogin{--paper:#f8f2e6;--ink:#1d2b4a;--soft:#5d6577;--red:#d9473a;--gold:#f2b632;--line:#e6d9c2;position:fixed;inset:0;z-index:9999;color:var(--ink);overflow:hidden;font-family:Jost,'DM Sans','Noto Sans Thai',sans-serif;display:flex;align-items:center;justify-content:center;padding:18px;isolation:isolate;touch-action:manipulation;-webkit-user-select:none;user-select:none;
   background-color:var(--paper);
@@ -6222,6 +6409,11 @@ body.stl-lock{overflow:hidden}
 #stLogin .stl-spark{position:absolute;z-index:4;width:9px;height:9px;border-radius:2px;pointer-events:none}
 @media (max-width:520px){#stLogin{background-image:linear-gradient(90deg,transparent 30px,rgba(217,71,58,.35) 30px,rgba(217,71,58,.35) 32px,transparent 32px),repeating-linear-gradient(180deg,transparent 0 33px,var(--line) 33px 34px)}#stLogin .stl-card{padding:30px 20px 18px}}
 @media (prefers-reduced-motion:reduce){#stLogin .stl-blob,#stLogin .stl-sub .cur{animation:none!important}}
+#stLogin .stl-g.live{background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;font-weight:700;box-shadow:0 4px 0 #e3dccf;box-sizing:border-box}
+#stLogin .stl-g.live svg{filter:none;opacity:1}
+#stLogin .stl-g.live:hover{background:#fff8e6}
+#stLogin .stl-g.live:disabled{cursor:progress;opacity:.65}
+#stLogin .stl-msg{margin:12px 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#8f2a20;font-size:14px;line-height:1.5}
 </style>
 <script id="stLoginJs">
 (function(){
@@ -6260,10 +6452,41 @@ body.stl-lock{overflow:hidden}
     "Great!":"Super!",
     "Made by":"Erstellt von"
   });
+  var AT=[["Signing in…","Anmeldung läuft…","Выполняется вход…"],["Open in browser","Im Browser öffnen","Открыть в браузере"],
+    ["Google doesn't allow sign-in inside this app. Please open the site in Chrome or Safari.","Google erlaubt die Anmeldung in dieser App nicht. Bitte öffne die Seite in Chrome oder Safari.","Google не разрешает вход внутри этого приложения. Откройте сайт в Chrome или Safari."],
+    ["Tap the ⋯ menu and choose to open in your browser","Tippe auf das Menü ⋯ und öffne die Seite im Browser","Нажмите меню ⋯ и откройте сайт в браузере"],
+    ["Couldn't reach the sign-in service. Tap the button to try again.","Der Anmeldedienst ist nicht erreichbar. Tippe zum erneuten Versuch auf die Schaltfläche.","Сервис входа недоступен. Нажмите кнопку, чтобы повторить."],
+    ["No internet connection. Please try again.","Keine Internetverbindung. Bitte versuche es noch einmal.","Нет подключения к интернету. Попробуйте ещё раз."],
+    ["Your browser blocked the sign-in window. Allow pop-ups and try again.","Dein Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups und versuche es noch einmal.","Браузер заблокировал окно входа. Разрешите всплывающие окна и попробуйте ещё раз."],
+    ["Sign-in didn't work. Please try again.","Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.","Не удалось войти. Попробуйте ещё раз."],
+    ["We store your name, email and progress so you can continue on any device.","Wir speichern deinen Namen, deine E-Mail und deinen Fortschritt, damit du auf jedem Gerät weiterlernen kannst.","Мы храним ваше имя, эл. почту и прогресс, чтобы вы могли продолжить на любом устройстве."],
+    ["Sign out","Abmelden","Выйти"],["Signing out…","Abmeldung läuft…","Выход…"],["Progress saved","Fortschritt gespeichert","Прогресс сохранён"],["Saving…","Wird gespeichert…","Сохранение…"],["Not saved online yet","Noch nicht online gespeichert","Ещё не сохранено онлайн"]];
+  AT.forEach(function(t){DEMAP[t[0]]=t[1];if(typeof RUMAP==="object")RUMAP[t[0]]=t[2];});
 
   function sp(th,en){return "<span>"+x(th,en)+"</span>";}
   function isDE(){return typeof DE!=="undefined"&&DE;}
   function cur(){return isDE()?"de":LANG;}
+
+  // ปุ่มล็อกอิน Google จริง หรือปุ่ม "เข้าเว็บ" แบบเดิม แล้วแต่ stAuth.on
+  function loginPart(){
+    var AU=window.stAuth||{};
+    var G=
+          '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-3.9-13.6-9.4l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+    if(!AU.on)return '<button type="button" class="stl-g" disabled aria-disabled="true"><span class="stl-badge">'+sp("เร็วๆ นี้","Soon")+'</span>'+G+sp("เข้าสู่ระบบด้วย Google","Sign in with Google")+'</button>'+
+      '<div class="stl-or">'+sp("หรือ","or")+'</div>'+
+      '<button type="button" class="stl-enter" data-stl-enter>'+sp("เข้าเว็บ","Enter the website")+' →</button>'+   /* TEMP-ENTER */
+      '<small class="stl-tmp">'+sp("ปุ่มชั่วคราว จะเอาออกเมื่อเปิดระบบล็อกอิน","Temporary button — will be removed when sign-in opens")+'</small>';
+    if(AU.inApp)return '<div class="stl-msg">'+sp("Google ไม่ให้ล็อกอินจากในแอปนี้ กรุณาเปิดเว็บใน Chrome หรือ Safari","Google doesn't allow sign-in inside this app. Please open the site in Chrome or Safari.")+'</div>'+
+      (AU.inApp==="line"?'<a class="stl-g live" href="'+AU.lineUrl().replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+sp("เปิดในเบราว์เซอร์","Open in browser")+' ↗</a>':'<small class="stl-tmp">'+sp("แตะเมนู ⋯ แล้วเลือกเปิดในเบราว์เซอร์","Tap the ⋯ menu and choose to open in your browser")+'</small>');
+    var M={load:["เชื่อมต่อระบบล็อกอินไม่ได้ แตะปุ่มเพื่อลองใหม่","Couldn't reach the sign-in service. Tap the button to try again."],
+      net:["ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง","No internet connection. Please try again."],
+      popup:["เบราว์เซอร์บล็อกหน้าต่างล็อกอิน กรุณาอนุญาต pop-up แล้วลองใหม่","Your browser blocked the sign-in window. Allow pop-ups and try again."],
+      fail:["ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง","Sign-in didn't work. Please try again."]}[AU.msg];
+    var wait=AU.busy||(!AU.ready&&!AU.msg);
+    return '<button type="button" class="stl-g live" data-stl-google'+(wait?' disabled aria-busy="true"':'')+'>'+G+(AU.busy?sp("กำลังเข้าสู่ระบบ…","Signing in…"):sp("เข้าสู่ระบบด้วย Google","Sign in with Google"))+'</button>'+
+      (M?'<div class="stl-msg" role="alert">'+sp(M[0],M[1])+'</div>':'')+
+      '<small class="stl-tmp">'+sp("เราเก็บชื่อ อีเมล และความก้าวหน้าของคุณ เพื่อให้เรียนต่อได้ทุกเครื่อง","We store your name, email and progress so you can continue on any device.")+'</small>';
+  }
 
   function html(){
     var langs=[["th","TH"],["en","EN"],["de","DE"]].map(function(l){return '<button type="button" data-stl-lang="'+l[0]+'" class="'+(cur()===l[0]?"on":"")+'">'+l[1]+'</button>';}).join("");
@@ -6279,13 +6502,7 @@ body.stl-lock{overflow:hidden}
         '<h1 class="stl-title" id="stlTitle">'+title+'</h1>'+
         '<p class="stl-sub"><span class="stl-subt"></span><span class="cur"></span></p>'+
         '<p class="stl-lede">'+sp("เข้าสู่ระบบเพื่อบันทึกความก้าวหน้า แล้วเรียนต่อได้ทุกเครื่อง","Sign in to save your progress and pick up on any device.")+'</p>'+
-        '<button type="button" class="stl-g" disabled aria-disabled="true"><span class="stl-badge">'+sp("เร็วๆ นี้","Soon")+'</span>'+
-          '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-3.9-13.6-9.4l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>'+
-          sp("เข้าสู่ระบบด้วย Google","Sign in with Google")+'</button>'+
-        '<div class="stl-or">'+sp("หรือ","or")+'</div>'+
-        /* TEMP-ENTER: ปุ่มชั่วคราว ลบตอนเปิดใช้ Google login */
-        '<button type="button" class="stl-enter" data-stl-enter>'+sp("เข้าเว็บ","Enter the website")+' →</button>'+
-        '<small class="stl-tmp">'+sp("ปุ่มชั่วคราว จะเอาออกเมื่อเปิดระบบล็อกอิน","Temporary button — will be removed when sign-in opens")+'</small>'+
+        '<div class="stl-login">'+loginPart()+'</div>'+
         '<button type="button" class="stl-play" data-stl-play>🎮 '+sp("เกมสะกดคำ","Spelling game")+'</button>'+
         '<div class="stl-term" aria-live="off"></div>'+
         '<div class="stl-by">'+sp("สร้างโดย","Made by")+' <b>STS-Boss</b></div>'+
@@ -6305,7 +6522,7 @@ body.stl-lock{overflow:hidden}
     var el=box&&box.querySelector(".stl-term");if(!el)return;
     var lines=[
       '📚 <span>'+x("บทเรียน","Lessons")+'</span> A1 · A2 · B1 <span class="ok"><span>'+x("พร้อม","ready")+'</span></span>',
-      '🔒 <span>'+x("ล็อกอิน Google","Google sign-in")+'</span> <span class="off"><span>'+x("เร็วๆ นี้","Soon")+'</span></span>'
+      '🔒 <span>'+x("ล็อกอิน Google","Google sign-in")+'</span> '+(window.stAuth&&stAuth.on?'<span class="ok"><span>'+x("พร้อม","ready")+'</span></span>':'<span class="off"><span>'+x("เร็วๆ นี้","Soon")+'</span></span>')
     ];
     el.innerHTML="";
     lines.forEach(function(l,i){termT.push(setTimeout(function(){var d=document.createElement("div");d.innerHTML=l;el.appendChild(d);},RM?0:500+i*350));});
@@ -6514,6 +6731,7 @@ body.stl-lock{overflow:hidden}
       if(t.closest("[data-stl-play]")){startGame();return;}
       if(t.closest("[data-stl-skip]")){if(G.on){clearTimeout(G.hintT);newWord();say(G.word[1]);}return;}
       if(t.closest("[data-stl-back]")){stopGame();return;}
+      if(t.closest("[data-stl-google]")){stAuth.signIn();return;}
       if(t.closest("[data-stl-enter]")){try{safeLS.setItem("stl-in","1");}catch(e){}close();return;}   // TEMP-ENTER
     });
     box.addEventListener("pointerover",function(e){var tl=e.target.closest&&e.target.closest(".stl-t");if(tl&&e.pointerType==="mouse"&&!tl.classList.contains("hop"))hop(tl,false);});
@@ -6525,8 +6743,9 @@ body.stl-lock{overflow:hidden}
   // เปลี่ยนภาษาแล้ววาดหน้าล็อกอินใหม่ (เกมยังเล่นต่อคำเดิม)
   var _slL=setLang;setLang=function(l){var r=_slL.apply(this,arguments);if(box){render();}return r;};
 
-  window.stLogin={open:open,close:close,signOut:function(){try{safeLS.setItem("stl-in","");}catch(e){}open();}};
-  /* จำว่าเข้าเว็บแล้ว: รีเฟรชไม่เด้งกลับหน้าล็อกอิน (ตอนมี Google login ให้เช็กสถานะล็อกอินแทน stl-in) */
+  window.stLogin={open:open,close:close,signOut:function(){if(window.stAuth&&stAuth.on){stAuth.signOut();return;}try{safeLS.setItem("stl-in","");}catch(e){}open();},
+    refresh:function(){var o=box&&box.querySelector(".stl-login");if(o){o.innerHTML=loginPart();if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLang();}}};
+  /* จำว่าเข้าเว็บแล้ว: รีเฟรชไม่เด้งกลับหน้าล็อกอิน (ถ้าใช้ Google login: stAuth จะเปิดหน้านี้เองเมื่อรู้ว่ายังไม่ได้ล็อกอิน) */
   var _in="";try{_in=safeLS.getItem("stl-in")||"";}catch(e){}
   if(_in!=="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open();}
 })();
@@ -6782,11 +7001,14 @@ if(typeof setLang==="function"){var o=setLang;setLang=function(){var v=o.apply(t
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="langSel")setTimeout(upd,0);});
 }catch(e){console.error("wipJs",e)}})();
 </script>
-<!-- ===== TEMP LOGOUT (14 Dec 2026): ปุ่ม "กลับหน้าล็อกอิน" ในเมนูข้าง — ตอนมี Google login ให้เปลี่ยนเป็น "ออกจากระบบ" -->
+<!-- ===== TEMP LOGOUT (14 Dec 2026): ปุ่ม "กลับหน้าล็อกอิน" ในเมนูข้าง — ถ้าใช้ Google login จะเป็น "ออกจากระบบ" พร้อมชื่อบัญชี -->
 <style id="stOutCss">
 .st-out{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:10px 12px 4px;padding:11px 14px;min-height:44px;border-radius:14px;border:1.5px dashed rgba(217,71,58,.55);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
 .st-out:hover,.st-out:focus-visible{background:rgba(217,71,58,.10);outline:none;border-style:solid}
 .st-out .ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#d9473a;color:#fff;font-size:14px;flex:none}
+.st-acc{margin:10px 12px 0;padding:0 14px;display:flex;flex-direction:column;gap:2px;color:#e9ecf3;font-size:14px;overflow-wrap:anywhere}
+.st-acc[hidden]{display:none}
+.st-acc small{font-size:12px;color:#b8c0d0}
 </style>
 <script id="stOutJs">
 (function(){try{
@@ -6797,8 +7019,23 @@ b.innerHTML='<span class="ic" aria-hidden="true">⎋</span><span>กลับห
 var f=sb.querySelector(".sidebar-foot");if(f)sb.insertBefore(b,f);else sb.appendChild(b);
 b.addEventListener("click",function(){
   try{var c=document.getElementById("sideClose");if(c&&getComputedStyle(c).display!=="none")c.click();}catch(e){}
+  if(window.stAuth&&stAuth.on){b.disabled=true;b.lastElementChild.textContent=x("กำลังออกจากระบบ…","Signing out…");}
   if(window.stLogin&&stLogin.signOut)stLogin.signOut();
 });
+if(window.stAuth&&stAuth.on){
+  I18N_DATA["ออกจากระบบ"]="Sign out";I18N_DATA["กำลังออกจากระบบ…"]="Signing out…";I18N_DATA["บันทึกความก้าวหน้าแล้ว"]="Progress saved";I18N_DATA["กำลังบันทึก…"]="Saving…";I18N_DATA["ยังไม่ได้บันทึกออนไลน์"]="Not saved online yet";
+  b.lastElementChild.textContent="ออกจากระบบ";
+  var ac=document.createElement("div");ac.className="st-acc";ac.id="stAcc";ac.hidden=true;
+  ac.innerHTML='<strong></strong><small class="em"></small><small class="sy"></small>';sb.insertBefore(ac,b);
+  stAuth.onchange=function(){
+    var u=stAuth.user;ac.hidden=!u;if(!u)return;
+    ac.querySelector("strong").textContent=u.displayName||"";ac.querySelector(".em").textContent=u.email||"";
+    var m={ok:["✓","บันทึกความก้าวหน้าแล้ว"],saving:["…","กำลังบันทึก…"],err:["⚠","ยังไม่ได้บันทึกออนไลน์"]}[stAuth.sync];
+    ac.querySelector(".sy").innerHTML=m?m[0]+" <span>"+x(m[1],I18N_DATA[m[1]])+"</span>":"";
+    if(typeof applyLang==="function"&&LANG==="en")applyLang();
+  };
+  stAuth.onchange();
+}
 if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLang();
 }catch(e){console.error("stOutJs",e)}})();
 </script>
@@ -7492,7 +7729,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.28";</script>
+<script>window.SITE_VERSION="B1-2026.12.28.2";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */

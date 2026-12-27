@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One progress document per learner. Only that learner can read or change it.
+    match /progress/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['v', 'data', 'updatedAt'])
+        && request.resource.data.v == 1
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+    }
+    // Everything else stays closed.
+  }
+}
