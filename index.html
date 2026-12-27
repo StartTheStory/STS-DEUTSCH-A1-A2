@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.27">
+<meta name="site-version" content="B1-2026.12.28">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -447,7 +447,7 @@
         <button class="nav-btn" data-view="progress"></button>
         <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 27 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.27</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28</span></div>
     </aside>
 
     <main>
@@ -531,7 +531,9 @@
 
         <section class="view" id="exam">
           <div class="section-head"><div><div class="eyebrow">Goethe-Zertifikat</div><h2>เตรียมตัวสอบ</h2></div><div class="tabs"><button class="tab active" data-exam-level="A1">A1</button><button class="tab" data-exam-level="A2">A2</button><button class="tab" data-exam-level="B1">B1</button></div></div>
+          <div class="tabs" id="examTools" style="flex-wrap:wrap;margin-bottom:14px"></div>
           <div id="examContent"></div>
+          <div id="examToolRoot" hidden></div>
         </section>
         <section class="view" id="lab"><div id="labRoot"></div></section>
         <section class="view" id="ref"><div id="refRoot"></div></section>
@@ -2400,7 +2402,7 @@
     function labType(){
       const t=LAB.type_;if(!t.w){const u=labUnknown(),ws=u.length?u:labWords();t.w=ws[Math.floor(Math.random()*ws.length)];t.fb="";}
       const w=t.w;const kind=w[3];
-      return '<div class="exam-sec"><div style="color:var(--muted)">'+x("พิมพ์คำเยอรมัน (ใส่ der/die/das ได้ ไม่ใส่ก็ได้)","Type the German word (der/die/das optional)")+'</div><div class="fc-big" style="margin:10px 0">'+w[1]+'</div><div style="color:var(--muted);margin-bottom:8px">'+w[2]+'</div>'
+      return '<div class="exam-sec"><h3 style="text-align:center">🔤 <span>'+x("เกมสะกดคำ","Spelling game")+'</span></h3>'+diffBar("spell")+'<div style="color:var(--muted)">'+x("พิมพ์คำเยอรมัน (ใส่ der/die/das ได้ ไม่ใส่ก็ได้)","Type the German word (der/die/das optional)")+'</div><div class="fc-big" style="margin:10px 0">'+w[1]+'</div><div style="color:var(--muted);margin-bottom:8px">'+w[2]+'</div>'
         +'<input id="typeIn" class="exam-in" style="width:100%;max-width:360px" autocomplete="off" '+(t.fb?"disabled":"")+' placeholder="Deutsch …"> <button class="primary" data-lab-act="check">'+x("ตรวจ","Check")+'</button> <button class="tab" data-lab-act="skip">'+x("ข้าม","Skip")+'</button>'
         +(t.fb?'<div class="exam-reveal">'+t.fb+'</div><button class="primary" style="margin-top:8px" data-lab-act="nextword">'+x("คำต่อไป →","Next →")+'</button>':'')
         +'<p style="color:var(--muted);margin-top:10px">'+x("คะแนน "+t.score+" / "+t.total,"Score "+t.score+" / "+t.total)+'</p></div>';
@@ -2695,7 +2697,7 @@
       return h+'<p style="color:var(--muted);margin-top:10px">'+x("คะแนน "+D.score+" / "+D.total,"Score "+D.score+" / "+D.total)+'</p></div>';
     }
     function labRead(){
-      const R=LAB.rd;const list=STORIES.filter(s=>s.lv===LAB.level);if(R.i>=list.length)R.i=0;const s=list[R.i];
+      const R=LAB.rd;const list=STORIES.filter(s=>s.lv===examLevel);if(R.i>=list.length)R.i=0;const s=list[R.i];
       let h='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+list.map((t,i)=>'<button class="tab '+(i===R.i?"active":"")+'" data-rd-pick="'+i+'">'+(i+1)+'. '+x(t.t.th,t.t.en)+'</button>').join("")+'</div>';
       const body=s.de.replace(/[A-Za-zÄÖÜäöüß]+/g,m=>{const k=m.toLowerCase();return s.gl[k]&&!DE?'<span class="gw" data-gw="'+k+'">'+m+'</span>':m;});
       h+='<div class="exam-sec"><h3>'+x(s.t.th,s.t.en)+' <span style="color:var(--muted);font-size:13px">'+s.lv+'</span></h3><div class="exam-text" style="font-size:1.1em">'+body+'</div>';
@@ -2722,20 +2724,20 @@
       return h+'<p style="color:var(--muted);margin-top:10px">'+x("คะแนน "+O.score+" / "+O.total,"Score "+O.score+" / "+O.total)+'</p></div>';
     }
     const _rl2=renderLab;renderLab=function(){
-      if(LAB.mode==="dikt"||LAB.mode==="read"||LAB.mode==="order"){
+      if(LAB.mode==="dikt"||LAB.mode==="order"){
         const root=document.getElementById("labRoot");if(!root)return;
         const tabs=labTabs();
         let h=hd("Vocabulary lab","ฝึกคำศัพท์และประโยค","Words & sentences practice");
         h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+tabs.map(t=>'<button class="tab '+(LAB.mode===t[0]?"active":"")+'" data-lab-mode="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
         h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px"><button class="tab '+(LAB.level==="A1"?"active":"")+'" data-lab-level="A1">A1</button><button class="tab '+(LAB.level==="A2"?"active":"")+'" data-lab-level="A2">A2</button></div>';
-        h+=LAB.mode==="dikt"?labDikt():LAB.mode==="read"?labRead():labOrder();
+        h+=LAB.mode==="dikt"?labDikt():labOrder();
         root.innerHTML=h;const inp=document.getElementById("dkIn");if(inp&&!LAB.dk.fb)inp.focus();return;
       }
       _rl2();
     };
     document.getElementById("labRoot").addEventListener("click",e=>{
-      const lv=e.target.closest("[data-lab-level]");if(lv&&(LAB.mode==="dikt"||LAB.mode==="read"||LAB.mode==="order")){LAB.dk.s=null;LAB.od.s=null;LAB.rd.i=0;LAB.rd.gl=null;LAB.rd.tr=false;renderLab();return;}
-      const t=e.target.closest("[data-lab-act='due'],[data-dk],[data-gw],[data-rd],[data-rd-pick],[data-rd-ans],[data-od],[data-od-pick],[data-od-un]");if(!t)return;const d=t.dataset;
+      const lv=e.target.closest("[data-lab-level]");if(lv&&(LAB.mode==="dikt"||LAB.mode==="order")){LAB.dk.s=null;LAB.od.s=null;renderLab();return;}
+      const t=e.target.closest("[data-lab-act='due'],[data-dk],[data-od],[data-od-pick],[data-od-un]");if(!t)return;const d=t.dataset;
       if(d.labAct==="due"){LAB.dueOnly=!LAB.dueOnly;LAB.deck=[];renderLab();return;}
       if(d.dk){const D=LAB.dk;
         if(d.dk==="play"&&D.s){sayDe(plain(D.s[1]),0.8);return;}
@@ -2748,10 +2750,6 @@
           D.fb=(ok?"✓ ":"✗ ")+cmp+(DE?'':'<div style="color:var(--muted);margin-top:4px">'+x(D.s[2],D.s[3])+'</div>')+(ok&&!capOk?'<div style="color:var(--muted)">'+x("ระวังตัวพิมพ์ใหญ่ต้นประโยคและคำนาม","Mind capital letters at the start and for nouns")+'</div>':"");
           markToday();saveST();renderLab();}
         return;}
-      if(d.gw){LAB.rd.gl=d.gw;renderLab();return;}
-      if(d.rdPick!==undefined){LAB.rd.i=Number(d.rdPick);LAB.rd.gl=null;LAB.rd.tr=false;renderLab();return;}
-      if(d.rd){const list=STORIES.filter(s=>s.lv===LAB.level);const s=list[LAB.rd.i];if(d.rd==="say")sayDe(s.de,0.8);else{LAB.rd.tr=!LAB.rd.tr;renderLab();}return;}
-      if(d.rdAns){const p=d.rdAns.split(".").map(Number);const key=LAB.rd.i+"."+p[0];if(LAB.rd.sel[key]===undefined){LAB.rd.sel[key]=p[1];if(p[1]===0)bump("q");markToday();}renderLab();return;}
       if(d.odPick!==undefined){const O=LAB.od;if(O.fb)return;const c=O.pool.find(z=>z.i===Number(d.odPick));if(c&&!O.chosen.some(z=>z.i===c.i))O.chosen.push(c);renderLab();return;}
       if(d.odUn!==undefined){const O=LAB.od;if(O.fb)return;O.chosen=O.chosen.filter(z=>z.i!==Number(d.odUn));renderLab();return;}
       if(d.od){const O=LAB.od;
@@ -2799,7 +2797,13 @@
 
     /* ===== FEATURES 3: verb trainer, article trainer, level test, exam timer ===== */
         ST.artW=ST.artW||{};ST.cjS=ST.cjS||{ok:0,n:0};
-        function labTabs(){return [["cards",x("แฟลชการ์ด","Flashcards")],["match",x("เกมจับคู่","Matching game")],["type",x("เกมพิมพ์คำ","Type the word")],["dikt",x("ฟังแล้วพิมพ์","Dictation")],["read",x("บทอ่านสั้น","Short readings")],["order",x("เรียงประโยค","Word order")],["conj",x("ฝึกผันกริยา","Verb trainer")],["art",x("ฝึก der/die/das","Article trainer")],["place",x("วัดระดับ","Level test")]];}
+        function labTabs(){return [["cards",x("แฟลชการ์ด","Flashcards")],["match",x("เกมจับคู่","Matching game")],[diffMode("spell"),"🔤 <span>"+x("เกมสะกดคำ","Spelling game")+"</span>"],["dikt",x("ฟังแล้วพิมพ์","Dictation")],["order",x("เรียงประโยค","Word order")],["conj",x("ฝึกผันกริยา","Verb trainer")],["art",x("ฝึก der/die/das","Article trainer")]];}
+        /* Games with an easy and a hard version (28 Dec 2026). Each version keeps its own lab mode; the last choice is remembered. */
+        const DIFF={spell:{easy:"spell",hard:"type",e:["แตะตัวอักษร","tap the letters"],h:["พิมพ์เอง","type it"]},sep:{easy:"sepq",hard:"sep",e:["เลือกคำนำหน้า","pick the prefix"],h:["เติมสองช่อง","fill two gaps"]}};
+        function diffMode(g){return DIFF[g][safeLS.getItem("sts-diff-"+g)==="hard"?"hard":"easy"];}
+        function diffBar(g){return '<div class="tabs" role="group" style="flex-wrap:wrap;justify-content:center;margin-bottom:12px">'+["easy","hard"].map(k=>{const on=LAB.mode===DIFF[g][k],t=DIFF[g][k==="easy"?"e":"h"];return '<button type="button" class="tab '+(on?"active":"")+'" aria-pressed="'+on+'" data-lab-diff="'+g+'.'+k+'">'+(k==="easy"?"🙂 <span>"+x("ง่าย","Easy"):"💪 <span>"+x("ยาก","Hard"))+'</span> · <span>'+x(t[0],t[1])+'</span></button>';}).join("")+'</div>';}
+        document.getElementById("labRoot").addEventListener("click",e=>{const b=e.target.closest("[data-lab-diff]");if(!b)return;const p=b.dataset.labDiff.split("."),m=DIFF[p[0]][p[1]];if(LAB.mode===m)return;
+          safeLS.setItem("sts-diff-"+p[0],p[1]);LAB.mode=m;LAB.type_.w=null;LAB.sp.q=null;LAB.sp.hint=false;renderLab();});
         const PERS=["ich","du","er/sie/es","wir","ihr","sie/Sie"];
         LAB.sp={q:null,fb:"",ok:null,score:0,total:0,streak:0,best:0,opts:null,pick:null,a1:"",a2:""};LAB.cj={q:null,fb:"",ok:null,score:0,total:0};LAB.ar={w:null,fb:"",ok:null,score:0,total:0};LAB.pl={qs:null,i:0,sel:[],done:false};
         function irrPool(){return LAB.level==="A1"?IRR.slice(0,40):IRR;}
@@ -2822,7 +2826,7 @@
         }
 
         function sepBar(){var m=LAB.mode,g=(m==="sep"||m==="sepq");
-          return '<div class="tabs" style="flex-wrap:wrap;margin:0 0 10px"><button class="tab '+(g?"":"active")+'" data-lab-mode="cards" data-sp-back="1">'+x("🃏 การ์ด · จับคู่ · พิมพ์คำ","🃏 Cards · matching · typing")+'</button><button class="tab '+(m==="sep"?"active":"")+'" data-lab-mode="sep">'+x("🎮 เติมสองช่อง","🎮 Two gaps")+'</button><button class="tab '+(m==="sepq"?"active":"")+'" data-lab-mode="sepq">'+x("🎮 เลือกคำนำหน้า","🎮 Pick the prefix")+'</button></div>';}
+          return '<div class="tabs" style="flex-wrap:wrap;margin:0 0 10px"><button class="tab '+(g?"":"active")+'" data-lab-mode="cards" data-sp-back="1">'+x("🃏 การ์ด · จับคู่ · สะกดคำ","🃏 Cards · matching · spelling")+'</button><button class="tab '+(g?"active":"")+'" data-lab-mode="'+diffMode("sep")+'">'+x("🎮 เกมกริยาแยกได้","🎮 Separable verbs game")+'</button></div>';}
         function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
         function sepParts(inf){var sn=SEPEX[inf],d=SEP[inf],re=/[A-Za-zÄÖÜäöüß]+/g,m,t=[];while((m=re.exec(sn)))t.push([m[0],m.index,m.index+m[0].length]);
           var a=-1,b=-1;for(var i=0;i<t.length;i++){if(a<0&&t[i][0]===d.f)a=i;}for(var k=t.length-1;k>=0;k--){if(t[k][0]===d.p&&k>a){b=k;break;}}
@@ -2840,7 +2844,7 @@
           var S=LAB.sp;if(!S.q)newSep();if(!S.q)return '<p>'+x("ไม่พบคำ","No words")+'</p>';
           var w=S.q,inf=w[0],p=sepParts(inf);if(!p){S.q=null;newSep();w=S.q;inf=w[0];p=sepParts(inf);}
           var d=SEP[inf],dis=S.fb?"disabled":"";
-          var h='<div class="exam-sec"><div style="color:var(--muted)">'+x("เติมกริยาที่ผันแล้วและคำนำหน้า","Fill in the conjugated verb and the prefix")+'</div>'
+          var h='<div class="exam-sec">'+diffBar("sep")+'<div style="color:var(--muted)">'+x("เติมกริยาที่ผันแล้วและคำนำหน้า","Fill in the conjugated verb and the prefix")+'</div>'
             +'<div class="fc-big" style="margin:8px 0">'+inf+'</div><div style="color:var(--muted);margin-bottom:10px">'+w[1]+'</div>'
             +'<div class="sep-sent">'+esc(p[0])+'<input id="sp1" class="exam-in sep-in" autocomplete="off" autocapitalize="off" '+dis+' value="'+esc(S.a1)+'">'+esc(p[1])+'<input id="sp2" class="exam-in sep-in" autocomplete="off" autocapitalize="off" '+dis+' value="'+esc(S.a2)+'">'+esc(p[2])+'</div>'
             +'<div style="margin-top:8px"><button class="primary" data-sp="check" '+dis+'>'+x("ตรวจ","Check")+'</button> <button class="tab" data-sp="hint" '+dis+'>'+x("ใบ้","Hint")+'</button> <button class="tab" data-sp="next">'+x("ข้ามไปข้อถัดไป","Skip / next")+'</button></div>';
@@ -2851,7 +2855,7 @@
           var S=LAB.sp;if(!S.q)newSep();if(!S.q)return '<p>'+x("ไม่พบคำ","No words")+'</p>';
           var w=S.q,inf=w[0],p=sepParts(inf);if(!p||!S.opts){S.q=null;newSep();w=S.q;inf=w[0];p=sepParts(inf);}
           var d=SEP[inf];
-          var h='<div class="exam-sec"><div style="color:var(--muted)">'+x("คำนำหน้าไหนทำให้ประโยคสมบูรณ์","Which prefix completes the sentence?")+'</div>'
+          var h='<div class="exam-sec">'+diffBar("sep")+'<div style="color:var(--muted)">'+x("คำนำหน้าไหนทำให้ประโยคสมบูรณ์","Which prefix completes the sentence?")+'</div>'
             +'<div style="color:var(--muted);margin:8px 0">'+w[1]+'</div>'
             +'<div class="sep-sent">'+esc(p[0])+'<strong>'+esc(p[3])+'</strong>'+esc(p[1])+'<span class="sep-gap">'+(S.fb?esc(p[4]):'_____')+'</span>'+esc(p[2])+'</div>'
             +'<div class="quiz-options" style="margin-top:10px">'+S.opts.map(function(o){var cls=S.fb?(o===d.p?" opt-right":(o===S.pick?" opt-wrong":"")):"";return '<button class="quiz-option'+cls+'" data-sp="pick" data-v="'+o+'" '+(S.fb?"disabled":"")+'>'+o+'</button>';}).join("")+'</div>';
@@ -2925,20 +2929,20 @@
             +'<div class="quiz-options">'+q.options.map((o,i)=>'<button class="quiz-option" data-pl="'+i+'">'+String.fromCharCode(65+i)+'. '+o+'</button>').join("")+'</div></div>';
         }
         const _rl3=renderLab;renderLab=function(){
-          if(LAB.mode==="conj"||LAB.mode==="art"||LAB.mode==="place"||LAB.mode==="sep"||LAB.mode==="sepq"){
+          if(LAB.mode==="conj"||LAB.mode==="art"||LAB.mode==="sep"||LAB.mode==="sepq"){
             const root=document.getElementById("labRoot");if(!root)return;
             const isSp=(LAB.mode==="sep"||LAB.mode==="sepq");if(isSp)LAB.type="trenn";
             let h=hd("Vocabulary lab","ฝึกคำศัพท์และประโยค","Words & sentences practice");
             h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+labTabs().map(t=>'<button class="tab '+((LAB.mode===t[0]||(isSp&&t[0]==="cards"))?"active":"")+'" data-lab-mode="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
-            if(LAB.mode!=="place")h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px"><button class="tab '+(LAB.level==="A1"?"active":"")+'" data-lab-level="A1">A1</button><button class="tab '+(LAB.level==="A2"?"active":"")+'" data-lab-level="A2">A2</button></div>';
+            h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px"><button class="tab '+(LAB.level==="A1"?"active":"")+'" data-lab-level="A1">A1</button><button class="tab '+(LAB.level==="A2"?"active":"")+'" data-lab-level="A2">A2</button></div>';
             if(isSp)h+=sepBar();
-            h+=LAB.mode==="conj"?labConj():LAB.mode==="art"?labArt():LAB.mode==="sep"?labSep():LAB.mode==="sepq"?labSepQ():labPlace();
+            h+=LAB.mode==="conj"?labConj():LAB.mode==="art"?labArt():LAB.mode==="sep"?labSep():labSepQ();
             root.innerHTML=h;const i=document.getElementById("cjIn")||document.getElementById("sp1");if(i&&!LAB.cj.fb&&!i.disabled)i.focus();return;
           }
           _rl3();
         };
         document.getElementById("labRoot").addEventListener("click",e=>{
-          const b=e.target.closest("[data-cj],[data-ar],[data-pl],[data-lab-level]");if(!b)return;const d=b.dataset;
+          const b=e.target.closest("[data-cj],[data-ar],[data-lab-level]");if(!b)return;const d=b.dataset;
           if(d.labLevel){if(LAB.mode==="conj"){LAB.cj.q=null;renderLab();}else if(LAB.mode==="art"){LAB.ar.w=null;renderLab();}else if(LAB.mode==="sep"||LAB.mode==="sepq"){LAB.sp.q=null;renderLab();}return;}
           if(d.cj){const C=LAB.cj;
             if(d.cj==="next"){C.q=null;renderLab();return;}
@@ -2949,15 +2953,10 @@
             if(d.ar==="reset"){if(!A.sure){A.sure=true;renderLab();return;}A.sure=false;const p=LAB.level+":";ST.artM=ST.artM||{};Object.keys(ST.artM).forEach(z=>{if(z.indexOf(p)===0)delete ST.artM[z];});Object.keys(ST.artW).forEach(z=>{if(z.indexOf(p)===0)delete ST.artW[z];});A.w=null;A.last=null;saveST();renderLab();return;}
             if(!A.fb&&A.w){A.picked=d.ar;A.sure=false;const ok=d.ar===A.w[3];A.ok=ok;A.total++;const k=LAB.level+":"+A.w[0];ST.artM=ST.artM||{};if(ok){A.score++;bump("q");delete ST.artW[k];ST.artM[k]=(ST.artM[k]||0)+1;}else{ST.artW[k]=1;ST.artM[k]=0;}A.fb="1";markToday();saveST();renderLab();}
             return;}
-          if(d.pl!==undefined){const P=LAB.pl;
-            if(d.pl==="start"||d.pl==="again"){startPlace();renderLab();return;}
-            if(d.pl==="plan"){showView("units");return;}
-            if(P.qs&&!P.done){P.sel[P.i]=Number(d.pl);P.i++;if(P.i>=P.qs.length){P.done=true;let a1=0,a2=0;P.qs.forEach((q,i)=>{if(P.sel[i]===q.answer_index){if(q.level==="A1")a1++;else a2++;}});ST.place={d:todayStr(),a1:a1,a2:a2};markToday();saveST();}renderLab();}
-          }
         });
 
         document.getElementById("labRoot").addEventListener("click",function(e){
-          var b=e.target.closest("[data-sp]");if(!b)return;var S=LAB.sp,a=b.dataset.sp;
+          var b=e.target.closest("[data-sp]");if(!b||(LAB.mode!=="sep"&&LAB.mode!=="sepq"))return;var S=LAB.sp,a=b.dataset.sp;
           if(a==="say"){sayDe(b.dataset.t,1);return;}
           if(a==="next"){S.q=null;S.hint=false;renderLab();return;}
           if(a==="hint"){S.hint=true;renderLab();return;}
@@ -2999,7 +2998,7 @@
           else{TM.run=false;clearInterval(TM.t);TM.left=TM_MIN[examLevel][examSkill]*60;tmPaint();}
         });
         const _rr3=renderResume;renderResume=function(){_rr3();const box=document.getElementById("resumeBox");if(box)box.insertAdjacentHTML("beforeend",'<div class="goal-card" style="margin-top:0"><div style="flex:1;min-width:200px"><strong>🧭 '+x("ไม่แน่ใจว่าจะเริ่มตรงไหน?","Unsure where to start?")+'</strong><div style="color:var(--muted)">'+x("ทำแบบทดสอบวัดระดับ 20 ข้อ แล้วระบบจะแนะนำหน่วยที่เหมาะกับคุณ","Take the 20-question level test and get a suggestion.")+'</div></div><button class="primary" data-go-place="1">'+x("ไปทำแบบทดสอบ","Take the test")+'</button></div>');};
-        document.addEventListener("click",e=>{if(e.target.closest("[data-go-place]")){LAB.mode="place";showView("lab");renderLab();}});
+        document.addEventListener("click",e=>{if(e.target.closest("[data-go-place]")){showView("exam");openExamTool("place");}});
     /* ===== DEUTSCH-MODUS (Sondermodus) — Phase 1: Oberfläche ===== */
     const DEMAP={"DE → meaning":"DE → Bedeutung","meaning → DE":"Bedeutung → DE","Cards per round":"Karten pro Runde","All":"Alle","⚠ Tap again to confirm reset":"⚠ Zum Bestätigen erneut tippen","⚠ Tap again to confirm":"⚠ Zum Bestätigen erneut tippen","You know every word in this set":"Du kennst alle Wörter dieses Sets","Reset and start over":"Zurücksetzen und neu beginnen","Review all words (keep progress)":"Alle Wörter wiederholen (Fortschritt bleibt)","New round (unknown words only)":"Neue Runde (nur unbekannte Wörter)","Reset progress":"Fortschritt zurücksetzen","Show unknown words only":"Nur unbekannte Wörter zeigen","Show all words":"Alle Wörter zeigen","Reset progress for this set? Every word will be marked as unknown again.":"Fortschritt für dieses Set zurücksetzen? Alle Wörter gelten wieder als unbekannt.","🃏 Cards · matching · typing":"🃏 Karten · Zuordnen · Tippen","🎮 Two gaps":"🎮 Zwei Lücken","🎮 Pick the prefix":"🎮 Vorsilbe wählen","Separable verbs · Trennbar":"Trennbare Verben","Separable verb · Trennbares Verb":"Trennbares Verb","Separable":"Trennbar","Separable verbs: two gaps":"Trennbare Verben: zwei Lücken","Separable verbs: pick the prefix":"Trennbare Verben: Vorsilbe wählen","Fill in the conjugated verb and the prefix":"Setze das konjugierte Verb und die Vorsilbe ein","Which prefix completes the sentence?":"Welche Vorsilbe passt in den Satz?","Streak ":"Serie ","Best ":"Beste ","Hint":"Tipp","Prefix starts with: ":"Die Vorsilbe beginnt mit: ",
      "Overview":"Übersicht","Study plan":"Lernplan","Grammar":"Grammatik","Vocabulary":"Wortschatz","Ready phrases":"Redewendungen","Exam prep":"Prüfungsvorbereitung","Cards & games":"Karten & Spiele","Reference":"Nachschlagen","Progress & plan":"Fortschritt & Plan","Practice":"Übungen",
@@ -3836,9 +3835,9 @@ DERX.push(
 
     /* ===== Frequently missed words (คำที่ผิดบ่อย) — shown on the Progress page ===== */
 (function(){
-  var SRC=[["artW",function(){return x("ฝึก der/die/das","Article trainer");}],["sepW",function(){return x("กริยาแยกได้","Separable verbs");}],["pfW",function(){return "Perfekt";}],["tyW",function(){return x("เกมพิมพ์คำ","Type the word");}],["cjW",function(){return x("ฝึกผันกริยา","Verb trainer");}],["bzW",function(){return x("จับเวลา 60 วิ","60-sec blitz");}],["spW",function(){return x("เกมสะกดคำ","Spelling game");}]];
+  var SRC=[["artW",function(){return x("ฝึก der/die/das","Article trainer");}],["sepW",function(){return x("กริยาแยกได้","Separable verbs");}],["pfW",function(){return "Perfekt";}],["tyW",function(){return x("เกมสะกดคำ","Spelling game");}],["cjW",function(){return x("ฝึกผันกริยา","Verb trainer");}],["bzW",function(){return x("จับเวลา 60 วิ","60-sec blitz");}],["spW",function(){return x("เกมสะกดคำ","Spelling game");}]];
   ST.tyW=ST.tyW||{};ST.cjW=ST.cjW||{};
-  window.tyMark=function(w,ok){if(ok)delete ST.tyW[w];else ST.tyW[w]=1;saveST();};
+  window.tyMark=function(w,ok){if(ok){delete ST.tyW[w];if(ST.spW)delete ST.spW[w];}else ST.tyW[w]=1;saveST();};
   window.cjMark=function(p,ok){var m=/\(([^)]+)\)/.exec(p||"");if(!m)return;var v=m[1];if(ok)delete ST.cjW[v];else ST.cjW[v]=1;saveST();};
   var W={arm:false};
   function rowOf(w){var lv=["A1","A2","B1"];for(var i=0;i<lv.length;i++){var a=vocab[lv[i]]||[];for(var j=0;j<a.length;j++)if(a[j][0]===w)return a[j];}return null;}
@@ -3871,7 +3870,7 @@ DERX.push(
     var b=e.target.closest("[data-wr]");if(!b)return;var a=b.dataset.wr;
     if(a==="say"){sayDe(b.dataset.w,1);return;}
     if(a==="practice"){LAB.wrongOnly=true;LAB.dueOnly=false;LAB.all=false;LAB.mode="cards";LAB.deck=[];showView("lab");renderLab();return;}
-    if(a==="clear"){if(!W.arm){W.arm=true;renderProgress();return;}W.arm=false;ST.artW={};ST.sepW={};ST.pfW={};ST.tyW={};ST.cjW={};ST.bzW={};saveST();renderProgress();}
+    if(a==="clear"){if(!W.arm){W.arm=true;renderProgress();return;}W.arm=false;ST.artW={};ST.sepW={};ST.pfW={};ST.tyW={};ST.cjW={};ST.bzW={};ST.spW={};saveST();renderProgress();}
   });
   document.getElementById("labRoot").addEventListener("click",function(e){
     var b=e.target.closest("[data-lab-mode],[data-lab-level],[data-lab-type]");if(b&&LAB.wrongOnly){LAB.wrongOnly=false;}
@@ -3891,7 +3890,7 @@ DERX.push(
   function dailyRows(){
     var seen={},out=[];
     function add(k){var w=/^(A[12]|B1):/.test(k)?k.slice(3):k;if(seen[w])return;var r=rowOf(w);if(!r)return;seen[w]=1;out.push(r);}
-    ["tyW","cjW","bzW","artW","sepW","pfW"].forEach(function(n){Object.keys(ST[n]||{}).forEach(add);});
+    ["tyW","spW","cjW","bzW","artW","sepW","pfW"].forEach(function(n){Object.keys(ST[n]||{}).forEach(add);});
     ["A1","A2","B1"].forEach(function(lv){var c=ST.cards[lv]||{};Object.keys(c).filter(function(k){return c[k]<2;}).sort(function(a,b){return c[a]-c[b];}).forEach(add);});
     return out;
   }
@@ -5006,13 +5005,13 @@ B1SEPV.push(["ablaufen","laufe ab","abgelaufen","ist","läuft","ab"],["mitteilen
     });
   }
   function labB1Ready(){return !!(typeof vocab!=="undefined"&&vocab.B1&&vocab.B1.length);}
-  SOON.labSent=["ประโยคและบทอ่าน B1 สำหรับโหมดนี้จะเพิ่มในช่วงถัดไป ระหว่างนี้ฝึกคำศัพท์ B1 ได้ในแฟลชการ์ด เกมจับคู่ เกมพิมพ์คำ จับเวลา 60 วิ และ der/die/das","B1 sentences and texts for this mode will be added later. Meanwhile, practise B1 words with flashcards, matching, typing, the 60-second blitz and der/die/das."];
+  SOON.labSent=["ประโยคและบทอ่าน B1 สำหรับโหมดนี้จะเพิ่มในช่วงถัดไป ระหว่างนี้ฝึกคำศัพท์ B1 ได้ในแฟลชการ์ด เกมจับคู่ เกมสะกดคำ จับเวลา 60 วิ และ der/die/das","B1 sentences and texts for this mode will be added later. Meanwhile, practise B1 words with flashcards, matching, typing, the 60-second blitz and der/die/das."];
   SOON.labA2=["โหมดนี้เป็นเนื้อหา A1–A2 เลือก A2 เพื่อฝึกครบทุกข้อ","This mode covers A1–A2 content. Choose A2 to practise every item."];
   DEMAP["B1 sentences and texts for this mode will be added later. Meanwhile, practise B1 words with flashcards, matching, typing, the 60-second blitz and der/die/das."]="B1-Sätze und -Texte für diesen Modus kommen später. Übe die B1-Wörter inzwischen mit Karteikarten, Zuordnen, Wort tippen, dem 60-Sek.-Blitz und der/die/das.";
   DEMAP["This mode covers A1–A2 content. Choose A2 to practise every item."]="Dieser Modus enthält Inhalte für A1–A2. Wähle A2, um alles zu üben.";
   var _rl=renderLab;
   renderLab=function(){
-    if(LAB.level==="B1"&&LAB.mode!=="place"&&!labB1Ready()){
+    if(LAB.level==="B1"&&!labB1Ready()){
       var root=document.getElementById("labRoot");if(!root)return;
       var tabs=labTabs();
       var h=hd("Vocabulary lab","ฝึกคำศัพท์","Vocabulary practice");
@@ -6829,7 +6828,7 @@ if(typeof applyLang==="function"&&typeof LANG!=="undefined"&&LANG==="en")applyLa
 <script id="spJs">
 (function(){try{
 var DEC="aeinrstlhugmobdkfwzcp".split("");
-var S=LAB.sp={w:null,idx:0,miss:0,score:0,done:false,fb:"",tiles:[],last:"",hintT:0,nx:0};
+var S=LAB.spell={w:null,idx:0,miss:0,score:0,done:false,fb:"",tiles:[],last:"",hintT:0,nx:0};
 function pool(){var lv=LAB.level||"A1";return (vocab[lv]||[]).filter(function(r){return /^(der|die|das)$/.test(r[3])&&/^(der|die|das) [A-Za-zÄÖÜäöüß]{3,10}$/.test(r[0]);});}
 function spMark(w,ok){try{ST.spW=ST.spW||{};if(ok)delete ST.spW[w];else ST.spW[w]=1;saveST();}catch(e){}}
 function best(){try{return parseInt(safeLS.getItem("lab-spell-best-"+(LAB.level||"A1"))||"0",10)||0;}catch(e){return 0;}}
@@ -6846,7 +6845,7 @@ function armHint(){clearTimeout(S.hintT);S.hintT=setTimeout(function(){if(LAB.mo
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function view(){
   if(!S.w)next();
-  var h='<div class="exam-sec sp-wrap'+(S.done?' sp-done':'')+'"><h3>🔤 <span>'+x("เกมสะกดคำ","Spelling game")+'</span></h3>';
+  var h='<div class="exam-sec sp-wrap'+(S.done?' sp-done':'')+'"><h3>🔤 <span>'+x("เกมสะกดคำ","Spelling game")+'</span></h3>'+diffBar("spell");
   h+='<p style="color:var(--muted)"><span>'+x("ดูความหมาย ฟังเสียง แล้วแตะตัวอักษรให้เรียงถูกลำดับ","Read the meaning, listen, then tap the letters in the right order")+'</span></p>';
   if(!S.w)return h+'</div>';
   var r=S.w.row;
@@ -6867,7 +6866,6 @@ function tap(id,btn){
   }else{S.miss++;if(btn){btn.classList.remove("bad");void btn.offsetWidth;btn.classList.add("bad");setTimeout(function(){btn.classList.remove("bad");},450);}try{if(navigator.vibrate)navigator.vibrate(50);}catch(e){}}
 }
 function skip(){if(!S.w||S.done)return;S.done=true;S.fb="no";spMark(S.w.row[0],false);S.score=0;clearTimeout(S.hintT);S.idx=S.w.ch.length;renderLab();sayDe(S.w.row[0],1);S.nx=setTimeout(function(){if(LAB.mode==="spell"){next();renderLab();}},2200);}
-var _lt=labTabs;labTabs=function(){var t=_lt();var i=t.findIndex(function(z){return z[0]==="blitz";});t.splice(i<0?t.length:i+1,0,["spell","🔤 <span>"+x("สะกดคำ","Spelling")+"</span>"]);return t;};
 var _rl=renderLab;renderLab=function(){
   if(LAB.mode==="spell"){
     var root=document.getElementById("labRoot");if(!root)return;
@@ -6877,7 +6875,7 @@ var _rl=renderLab;renderLab=function(){
     h+='<div class="tabs" style="flex-wrap:wrap;margin-bottom:10px">'+lvs.map(function(l){return '<button class="tab '+(LAB.level===l?"active":"")+'" data-lab-level="'+l+'">'+l+'</button>';}).join("")+'</div>';
     root.innerHTML=h+view();return;
   }
-  clearTimeout(S.hintT);clearTimeout(S.nx);
+  clearTimeout(S.hintT);clearTimeout(S.nx);if(S.done)S.w=null;
   _rl();
 };
 document.getElementById("labRoot").addEventListener("click",function(e){
@@ -6892,7 +6890,7 @@ document.getElementById("labRoot").addEventListener("click",function(e){
 </script>
 <script id="miscFix1214">
 (function(){try{
-I18N_DATA["อัปเดต 27 ธันวาคม 2026"]="Updated 27 December 2026";DEMAP["Updated 27 December 2026"]="Stand: 27. Dezember 2026";DEMAP["Q&A, talking about yourself, planning together"]="Fragen und Antworten, über sich sprechen, gemeinsam planen";DEMAP["Part 1: Talking about yourself “My daily routine”"]="Teil 1: Über sich sprechen „Mein Tagesablauf“";
+I18N_DATA["อัปเดต 28 ธันวาคม 2026"]="Updated 28 December 2026";DEMAP["Updated 28 December 2026"]="Stand: 28. Dezember 2026";DEMAP["Q&A, talking about yourself, planning together"]="Fragen und Antworten, über sich sprechen, gemeinsam planen";DEMAP["Part 1: Talking about yourself “My daily routine”"]="Teil 1: Über sich sprechen „Mein Tagesablauf“";
 if(!DEMAP["Spelling game"])DEMAP["Spelling game"]="Buchstabenspiel";
 if(typeof LANG!=="undefined"&&LANG==="en"&&typeof applyLang==="function")applyLang();
 }catch(e){console.error("miscFix1214",e)}})();
@@ -7494,7 +7492,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.27";</script>
+<script>window.SITE_VERSION="B1-2026.12.28";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
@@ -8402,6 +8400,40 @@ Außer ___ Chef waren alle da.|dem,den,der|prepD|dat|ทุกคนมา ย�
 Gegenüber ___ Bahnhof gibt es ein Café.|dem,den,der|prepD|dat|ตรงข้ามสถานีมีคาเฟ่|There's a café opposite the station.`.split("\n").forEach(function(l){var r=l.split("|"),o=r[1].split(",");if(r.length!==6||o.length!==3||!R[r[2]]||!C[r[3]]){console.error("b1 CS check",l);return;}Q.push(["B1",r[0],o,o[0],r[2],r[3],r[4],r[5]]);});
 R.prepD[2]=R.prepD[2].replace("aus, seit ตาม","aus, seit, außer, gegenüber ตาม");
 }catch(e){console.error("b1Games",e)}})();
+</script>
+<!-- ===== Short readings + level test inside "เตรียมสอบ" (28 Dec 2026; moved from the games menu) ===== -->
+<script id="examToolsJs">
+(function(){try{
+var tool="mock",TOOLS=[["mock","📝","ข้อสอบจำลอง","Mock exams"],["read","📖","บทอ่านสั้น","Short readings"],["place","🧭","วัดระดับ","Level test"]];
+var bar=document.getElementById("examTools"),mock=document.getElementById("examContent"),root=document.getElementById("examToolRoot"),levels=document.querySelector("#exam .section-head .tabs"),shown="";
+function draw(){
+  bar.innerHTML=TOOLS.map(function(t){return '<button type="button" class="tab '+(tool===t[0]?"active":"")+'" aria-pressed="'+(tool===t[0])+'" data-exam-tool="'+t[0]+'">'+t[1]+' <span>'+x(t[2],t[3])+'</span></button>';}).join("");
+  mock.hidden=tool!=="mock";root.hidden=tool==="mock";levels.style.visibility=tool==="place"?"hidden":"";
+  if(tool==="read"){if(shown!==examLevel){shown=examLevel;LAB.rd={i:0,gl:null,sel:{},tr:false};}root.innerHTML=labRead();}
+  else root.innerHTML=tool==="place"?labPlace():"";
+}
+window.openExamTool=function(t){if(speechSynthesisOK())speechSynthesis.cancel();tool=t;draw();};
+var _re=renderExam;renderExam=function(){var r=_re.apply(this,arguments);draw();return r;};
+bar.addEventListener("click",function(e){var b=e.target.closest("[data-exam-tool]");if(b)openExamTool(b.dataset.examTool);});
+root.addEventListener("click",function(e){
+  var b=e.target.closest("[data-gw],[data-rd],[data-rd-pick],[data-rd-ans],[data-pl]");if(!b)return;var d=b.dataset,R=LAB.rd,P=LAB.pl;
+  if(d.gw)R.gl=d.gw;
+  else if(d.rdPick!==undefined){R.i=Number(d.rdPick);R.gl=null;R.tr=false;}
+  else if(d.rd==="say"){sayDe(STORIES.filter(function(s){return s.lv===examLevel;})[R.i].de,0.8);return;}
+  else if(d.rd)R.tr=!R.tr;
+  else if(d.rdAns){var p=d.rdAns.split(".").map(Number),key=R.i+"."+p[0];if(R.sel[key]===undefined){R.sel[key]=p[1];if(p[1]===0)bump("q");markToday();saveST();}}
+  else if(d.pl==="start"||d.pl==="again")startPlace();
+  else if(d.pl==="plan"){showView("units");return;}
+  else if(P.qs&&!P.done){
+    P.sel[P.i]=Number(d.pl);P.i++;
+    if(P.i>=P.qs.length){P.done=true;var n={A1:0,A2:0};P.qs.forEach(function(q,i){if(P.sel[i]===q.answer_index)n[q.level]++;});ST.place={d:todayStr(),a1:n.A1,a2:n.A2};markToday();saveST();}
+  }
+  draw();
+});
+Object.assign(DEMAP,{"Mock exams":"Modelltests","Easy":"Leicht","Hard":"Schwer","tap the letters":"Buchstaben antippen","type it":"selbst tippen","pick the prefix":"Vorsilbe wählen","fill two gaps":"zwei Lücken füllen","🃏 Cards · matching · spelling":"🃏 Karten · Zuordnen · Buchstabieren","🎮 Separable verbs game":"🎮 Trennbare Verben"});
+Object.assign(RUMAP,{"Mock exams":"Пробные экзамены","Easy":"Легко","Hard":"Сложно","tap the letters":"нажимайте буквы","type it":"введите слово","pick the prefix":"выберите приставку","fill two gaps":"заполните два пропуска","🃏 Cards · matching · spelling":"🃏 Карточки · сопоставление · правописание","🎮 Separable verbs game":"🎮 Отделяемые глаголы","Spelling game":RUMAP["Spelling game"]||"Правописание"});
+draw();
+}catch(e){console.error("examToolsJs",e)}})();
 </script>
 </body>
 </html>
