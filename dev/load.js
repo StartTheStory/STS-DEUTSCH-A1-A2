@@ -10,7 +10,7 @@ const CONFIG = TEST ? TEST.config : FB_CONFIG;
 const CHUNK = 200000;                         // characters; a Firestore document holds at most 1 MiB
 
 const view = document.getElementById("view");
-const site = '<p><a class="btn" href="../">← กลับหน้าเว็บหลัก</a></p>';
+const site = '<p><a class="btn" href="../">← กลับหน้าเว็บหลัก</a> <a class="btn" href="members.html">จัดการสมาชิก</a></p>';
 let auth, db, started = false;
 
 function show(title, text, extra = "") {

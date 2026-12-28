@@ -3,3 +3,5 @@
 export { initializeApp } from "firebase/app";
 export { getAuth, onAuthStateChanged, signInWithPopup, signOut, GoogleAuthProvider, connectAuthEmulator } from "firebase/auth";
 export { getFirestore, doc, runTransaction, serverTimestamp, connectFirestoreEmulator } from "firebase/firestore/lite";
+// Used by dev/members.html only
+export { collection, getDocs, Timestamp } from "firebase/firestore/lite";

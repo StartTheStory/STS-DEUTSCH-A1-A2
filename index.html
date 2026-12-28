@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.28.7">
+<meta name="site-version" content="B1-2026.12.28.8">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -445,7 +445,7 @@
         <button class="nav-btn" data-view="lab"></button>
         <button class="nav-btn" data-view="progress"></button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.7</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.8</span></div>
     </aside>
 
     <main>
@@ -6264,6 +6264,7 @@ DERX.push([/^(\d+)\. (.+)$/,function(m,n,t){return n+". "+(Object.prototype.hasO
       if(st){writeLocal(merge(readLocal(),{},st.l,[]));if(st.b)_set("stl-base",JSON.stringify(st.b));del("stl-stash-"+u.uid);_set("stl-in","1");reload();return;}
     }
     A.user=u;A.busy=true;changed();
+    if(window.stMember)stMember.signedIn(F,db,u);
     var enter=function(){if(frozen)return;A.busy=false;A.msg="";_set("stl-in","1");changed();if(window.stLogin)stLogin.close();};
     var wait=setTimeout(enter,8000);               // เน็ตช้า: เข้าเรียนได้เลย ค่อยบันทึกทีหลัง
     _set("stl-in","1");
@@ -7748,7 +7749,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.28.7";</script>
+<script>window.SITE_VERSION="B1-2026.12.28.8";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
@@ -8667,6 +8668,7 @@ var XC={"a1":"rot|สีแดง|a:röter;am rötesten|red|Die Farbe von Tomate
 (function(){try{
 /* word|TH|info|EN|DE definition|example|TH|EN|RU · info: plural, "-", "pl", v:ich-form;perfect, a:comparative;superlative, o:note, t:ich-form;participle;aux;form in example;prefix (separable) · RU may be missing (B1) */
 function words(lv,raw){
+  if(!raw)return;                                  // free page: no A2/B1 words
   var have={};["A1","A2","B1"].forEach(function(l){vocab[l].forEach(function(v){have[v[0]]=1;});});
   raw.split("\n").forEach(function(l){var r=l.split("|"),w=r[0],i=r[2],k=i.slice(0,2),b=i.slice(2),ty=(/^(der|die|das) /.exec(w)||[])[1]||"other",info;
     if(have[w]){(window.XV_SKIP=window.XV_SKIP||[]).push(w);return;}
@@ -8685,6 +8687,7 @@ words("A1",XC.a1);words("A2",XC.a2);words("B1",XC.b1);
 Object.assign(I18N_DATA,{"ตัวเลข":"number","คำคุณศัพท์":"adjective","คำคุณศัพท์ ไม่เปลี่ยนรูป":"adjective, never changes","คำวิเศษณ์":"adverb","บุพบท + Dativ":"preposition + dative","บุพบท + Akkusativ":"preposition + accusative","บุพบท + Genitiv":"preposition + genitive","บุพบท + Dativ / Akkusativ":"preposition + dative / accusative","คำถาม":"question word"});
 Object.assign(DEMAP,{"number":"Zahl","adjective":"Adjektiv","adjective, never changes":"Adjektiv, unveränderlich","adverb":"Adverb","preposition + dative":"Präposition + Dativ","preposition + accusative":"Präposition + Akkusativ","preposition + genitive":"Präposition + Genitiv","preposition + dative / accusative":"Präposition + Dativ / Akkusativ","question word":"Fragewort"});
 /* exams: each section = [text, TH, EN, DE, [question, options|1|0, right index, key words]…] */
+if(!window.b1Reg)window.b1Reg=function(o){if(o.en&&o.de&&!Object.prototype.hasOwnProperty.call(DEMAP,o.en))DEMAP[o.en]=o.de;};   // free page: no B1 scripts
 function T(a){var o={th:a[1],en:a[2],de:a[3]};b1Reg(o);return o;}
 XC.ex.forEach(function(e,ei){
   var set=e[0]==="B1"?B1SETS[e[1]]:EXAM_SETS[e[0]][e[1]];
@@ -8825,6 +8828,148 @@ var _svG=showView;showView=function(){var r=_svG.apply(this,arguments);draw();re
 var _un=updateNav;updateNav=function(){_un();draw();};   // เปลี่ยนภาษา
 draw();
 }catch(e){console.error("subNavJs",e)}})();
+</script>
+<!-- ===== ระดับที่ล็อก และหน้าสมาชิก =====
+     ST_FREE = หน้าฟรี (tools/build.mjs ใส่ให้ และเอาเนื้อหา A2–B1 ออกแล้ว) · ST_MEMBER = หน้าสมาชิก (app/)
+     B2–C2 ไม่มีเนื้อหาในหน้านี้เลย เปิดได้เฉพาะบัญชีผู้พัฒนาที่ dev/ -->
+<style id="stLockCss">
+.st-lk::after{content:"🔒";margin-left:6px;font-size:.8em}
+.tabs .st-lk::after{display:inline;margin:0 0 0 5px;padding:0;background:none}
+.neo-l.st-lk::after{position:absolute;top:18px;right:20px;margin:0;font-size:20px}
+.mb-card{max-width:680px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:18px;padding:24px;margin:0 0 18px;line-height:1.7}
+body.dark .mb-card{background:#1c2538}
+.mb-card h3{margin:0 0 8px;font-size:22px}
+.mb-card p{margin:0 0 12px}
+.mb-card ul{margin:0 0 16px;padding-left:22px}
+.mb-price{font-size:22px;font-weight:800}
+.mb-pay{white-space:pre-line;overflow-wrap:anywhere;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
+.mb-card label{display:block;margin:0 0 14px;font-weight:600}
+.mb-card input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:11px 12px;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+.mb-card a.primary{display:inline-block;text-decoration:none}
+</style>
+<script id="stLockJs">
+(function(){try{
+var FREE=!!window.ST_FREE,PAID=["A2","B1"],SOONLV=["B2","C1","C2"];
+var ATTR=["unitLevel","grammarLevel","vocabLevel","phraseLevel","examLevel","quizLevel","labLevel","neoLv"];
+var SITE="https://startthestory.github.io/STS-DEUTSCH-A1-A2/";
+var want="",S={state:"",uid:"",until:null,cfg:null,sent:false,err:""},F=null,db=null,user=null;
+function locked(l){return SOONLV.indexOf(l)>=0||(FREE&&PAID.indexOf(l)>=0);}
+var TX={
+  nav:["สมาชิก","Membership","Mitgliedschaft"],
+  soonT:["ยังไม่เปิด","Not open yet","Noch nicht verfügbar"],
+  soonP:["ระดับ B2 ถึง C2 กำลังเตรียมเนื้อหา ยังไม่เปิดให้ใช้งาน","Levels B2 to C2 are being prepared and are not open yet.","Die Stufen B2 bis C2 sind in Vorbereitung und noch nicht geöffnet."],
+  back:["กลับไปแผนการเรียน","Back to the study plan","Zurück zum Lernplan"],
+  dev:["เปิดหน้าผู้พัฒนา","Open the developer page","Entwicklerseite öffnen"],
+  adm:["จัดการสมาชิก","Manage members","Mitglieder verwalten"],
+  t:["A2 และ B1 สำหรับสมาชิก","A2 and B1 are for members","A2 und B1 sind für Mitglieder"],
+  p:["A1 เรียนฟรีทั้งหมด เป็นสมาชิกแล้วเรียนได้ทุกระดับที่เปิดแล้ว","All of A1 is free. One membership opens every available level.","A1 ist komplett kostenlos. Eine Mitgliedschaft öffnet alle verfügbaren Stufen."],
+  b1:["แผนการเรียน A2 (10 หน่วย) และ B1 (14 หน่วย)","Study plans for A2 (10 units) and B1 (14 units)","Lernpläne für A2 (10 Einheiten) und B1 (14 Einheiten)"],
+  b2:["คำศัพท์ ไวยากรณ์ และสำนวน A2–B1","A2–B1 vocabulary, grammar and phrases","Wortschatz, Grammatik und Redewendungen A2–B1"],
+  b3:["ข้อสอบจำลองและคลังข้อสอบ A2–B1","A2–B1 mock exams and question banks","Modelltests und Übungsaufgaben A2–B1"],
+  closed:["ยังไม่เปิดรับสมัคร กลับมาดูใหม่เร็วๆ นี้","Membership sign-up is not open yet. Please check back soon.","Die Anmeldung zur Mitgliedschaft ist noch nicht offen. Schau bald wieder vorbei."],
+  how:["วิธีชำระเงิน","How to pay","So bezahlst du"],
+  ref:["เลขอ้างอิงหรือชื่อผู้โอน","Payment reference or payer's name","Zahlungsreferenz oder Name des Zahlers"],
+  send:["ส่งคำขอสมัคร","Send request","Anfrage senden"],
+  sending:["กำลังส่ง…","Sending…","Wird gesendet…"],
+  need:["กรุณาใส่เลขอ้างอิงหรือชื่อผู้โอน","Please enter the payment reference or payer's name.","Bitte gib die Zahlungsreferenz oder den Namen ein."],
+  wait:["ได้รับคำขอแล้ว","Request received","Anfrage erhalten"],
+  waitP:["เราจะตรวจการชำระเงินแล้วเปิดให้ กลับมาเปิดหน้านี้อีกครั้งเพื่อดูผล","We will check the payment and open your access. Come back to this page to see the result.","Wir prüfen die Zahlung und schalten dich frei. Öffne diese Seite später noch einmal."],
+  again:["ตรวจอีกครั้ง","Check again","Erneut prüfen"],
+  exp:["สมาชิกหมดอายุแล้ว ต่ออายุได้ด้านล่าง ความก้าวหน้าเดิมยังอยู่ครบ","Your membership has expired. You can renew it below. Your progress is still saved.","Deine Mitgliedschaft ist abgelaufen. Du kannst sie unten verlängern. Dein Fortschritt ist gespeichert."],
+  ok:["คุณเป็นสมาชิกแล้ว","You are a member","Du bist Mitglied"],
+  open:["เปิดบทเรียนสมาชิก","Open member lessons","Mitgliederbereich öffnen"],
+  err:["เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่","Could not connect. Check your internet and try again.","Keine Verbindung. Prüfe dein Internet und versuche es noch einmal."],
+  site:["สมัครสมาชิกได้ที่เว็บหลักเท่านั้น","Membership is only available on the main website.","Die Mitgliedschaft gibt es nur auf der Hauptseite."],
+  toSite:["ไปที่เว็บหลัก","Go to the main website","Zur Hauptseite"],
+  load:["กำลังโหลด…","Loading…","Wird geladen…"]
+};
+var RUTX={nav:"Подписка",soonT:"Пока закрыто",soonP:"Уровни B2–C2 готовятся и пока не открыты.",back:"К учебному плану",t:"A2 и B1 — для участников",p:"Весь A1 бесплатный. Одна подписка открывает все доступные уровни.",send:"Отправить заявку",open:"Открыть уроки для участников",ok:"Вы участник",closed:"Подписка пока не открыта. Загляните позже."};
+Object.keys(TX).forEach(function(k){I18N_DATA[TX[k][0]]=TX[k][1];DEMAP[TX[k][1]]=TX[k][2];if(RUTX[k]&&typeof RUMAP==="object")RUMAP[TX[k][1]]=RUTX[k];});
+function t(k){return "<span>"+x(TX[k][0],TX[k][1])+"</span>";}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
+
+var view=document.createElement("section");view.className="view";view.id="member";document.querySelector(".content").appendChild(view);
+levelNames.member=TX.nav[0];VIEWNAME.member=[TX.nav[0],TX.nav[1]];
+if(FREE){var nb=document.createElement("button");nb.className="nav-btn";nb.dataset.view="member";nb.innerHTML='<span class="nav-icon">★</span>'+TX.nav[0];nb.onclick=function(){want="";showView("member");};document.querySelector(".nav").appendChild(nb);}
+
+function devLinks(){return window.stAuth&&stAuth.dev?'<div class="mb-card">'+(FREE?'<a class="primary" href="app/">'+t("open")+'</a> ':"")+'<a class="primary" href="'+(window.ST_MEMBER?"../":"")+'dev/">'+t("dev")+'</a> <a class="primary" href="'+(window.ST_MEMBER?"../":"")+'dev/members.html">'+t("adm")+'</a></div>':"";}
+function render(){
+  var h='<div class="section-head"><div><div class="eyebrow">ST-Deutsch</div><h2>'+t("nav")+'</h2></div></div>',back='<button type="button" class="primary" data-mb="back">'+t("back")+'</button>';
+  var keep=view.querySelector("input"),val=keep?keep.value:"";
+  if(SOONLV.indexOf(want)>=0||!FREE)h+='<div class="mb-card"><h3>🔒 '+(want||"B2–C2")+' · '+t("soonT")+'</h3><p>'+t("soonP")+'</p>'+back+'</div>';
+  else if(S.state==="member")h+='<div class="mb-card"><h3>★ '+t("ok")+'</h3><p></p><a class="primary" href="app/">'+t("open")+'</a></div>';
+  else{
+    h+='<div class="mb-card"><h3>🔒 '+t("t")+'</h3><p>'+t("p")+'</p><ul><li>'+t("b1")+'</li><li>'+t("b2")+'</li><li>'+t("b3")+'</li></ul>';
+    var c=S.cfg;
+    if(!window.stAuth||!stAuth.on)h+='<p>'+t("site")+'</p><a class="primary" target="_blank" rel="noopener" href="'+SITE+'">'+t("toSite")+' ↗</a>';
+    else if(S.state==="err")h+='<p role="alert">'+t("err")+'</p><button type="button" class="primary" data-mb="again">'+t("again")+'</button>';
+    else if(!S.state)h+='<p>'+t("load")+'</p>';
+    else if(S.state==="wait")h+='<p><strong>✓ '+t("wait")+'</strong><br>'+t("waitP")+'</p><button type="button" class="primary" data-mb="again">'+t("again")+'</button>';
+    else if(!c||!c.open)h+=(S.state==="expired"?'<p>'+t("exp")+'</p>':'')+'<p><strong>'+t("closed")+'</strong></p>'+back;
+    else h+=(S.state==="expired"?'<p><strong>'+t("exp")+'</strong></p>':'')+'<p class="mb-price">'+esc(c.price)+'</p><p><strong>'+t("how")+'</strong></p><p class="mb-pay">'+esc(c.pay)+'</p>'
+      +'<label>'+t("ref")+'<input id="mbRef" maxlength="200" autocomplete="off"></label><p role="alert" id="mbErr">'+(S.err?t(S.err):"")+'</p><button type="button" class="primary" data-mb="send"'+(S.busy?" disabled":"")+'>'+t(S.busy?"sending":"send")+'</button>';
+    h+='</div>';
+  }
+  view.innerHTML=h+devLinks();
+  var inp=view.querySelector("input");if(inp)inp.value=val;
+  if(typeof applyLang==="function"&&LANG==="en")applyLang();
+}
+function openLock(l){want=l||"";render();showView("member");}
+
+// ---------- ฐานข้อมูล: members/{uid} ผู้เรียนอ่านได้ของตัวเอง เขียนได้เฉพาะ Boss (firestore.rules) ----------
+function check(){
+  if(!F||!user)return Promise.resolve();
+  return F.runTransaction(db,function(tx){return Promise.all([tx.get(F.doc(db,"members",user.uid)),tx.get(F.doc(db,"requests",user.uid)),tx.get(F.doc(db,"settings","membership"))]);}).then(function(r){
+    var m=r[0].exists()?r[0].data():null,end=m&&m.until?m.until.toMillis():0;
+    S.cfg=r[2].exists()?r[2].data():null;
+    S.state=m&&(!end||end>Date.now())?"member":r[1].exists()?"wait":m?"expired":"none";
+    try{if(S.state==="member")localStorage.setItem("stl-member",user.uid);else localStorage.removeItem("stl-member");}catch(e){}
+  }).catch(function(e){console.warn("member",e&&e.code||e);S.state="err";}).then(function(){render();});
+}
+function send(){
+  var ref=(view.querySelector("#mbRef").value||"").trim();
+  if(!ref){S.err="need";render();return;}
+  S.err="";S.busy=true;render();
+  F.runTransaction(db,function(tx){tx.set(F.doc(db,"requests",user.uid),{name:(user.displayName||"").slice(0,100),email:user.email||"",ref:ref.slice(0,200),createdAt:F.serverTimestamp()});return Promise.resolve();})
+    .then(function(){S.busy=false;S.state="wait";render();}).catch(function(e){console.warn("request",e&&e.code||e);S.busy=false;S.err="err";render();});
+}
+window.stMember={open:openLock,check:check,state:S,signedIn:function(f,d,u){
+  F=f;db=d;user=u;if(!FREE)return;
+  check().then(function(){if(S.state==="member"&&!/[?&]stay/.test(location.search))location.replace("app/");});
+}};
+
+// ---------- ปุ่มระดับที่ล็อก ----------
+function lvOf(b){for(var i=0;i<ATTR.length;i++)if(b.dataset&&b.dataset[ATTR[i]])return b.dataset[ATTR[i]];return "";}
+var SEL=ATTR.map(function(a){return "[data-"+a.replace(/[A-Z]/g,function(c){return "-"+c.toLowerCase();})+"]";}).join(",");
+window.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(SEL);
+  if(b&&locked(lvOf(b))){e.preventDefault();e.stopImmediatePropagation();openLock(lvOf(b));return;}
+  var m=e.target.closest&&e.target.closest("[data-mb]");if(!m)return;
+  if(m.dataset.mb==="back")showView("units");else if(m.dataset.mb==="send")send();else if(m.dataset.mb==="again"){S.state="";render();check().then(function(){if(S.state==="member")location.replace("app/");});}
+},true);
+var bar=document.querySelector("[data-unit-level]").parentNode;
+SOONLV.forEach(function(l){var b=document.createElement("button");b.className="tab";b.dataset.unitLevel=l;b.textContent=l;bar.appendChild(b);});
+var LVTX={B2:["STS · Sicher","อ่านและคุยเรื่องซับซ้อนได้อย่างมั่นใจ","Read and discuss complex topics with confidence","Komplexe Themen sicher lesen und besprechen"],C1:["STS · Kompetent","ใช้ภาษาในการเรียนและการทำงานได้คล่อง","Use German fluently for study and work","Deutsch in Studium und Beruf fließend verwenden"],C2:["STS · Meisterhaft","ใช้ภาษาได้ใกล้เคียงเจ้าของภาษา","Use German almost like a native speaker","Deutsch fast wie in der Muttersprache verwenden"]};
+SOONLV.forEach(function(l){I18N_DATA[LVTX[l][1]]=LVTX[l][2];DEMAP[LVTX[l][2]]=LVTX[l][3];});
+function mark(){
+  var g=document.querySelector(".neo-lv");
+  if(g&&!g.querySelector('[data-neo-lv="B2"]'))g.insertAdjacentHTML("beforeend",SOONLV.map(function(l){return '<button type="button" class="neo-l" data-neo-lv="'+l+'"><div><div class="big">'+l+'</div><strong>'+LVTX[l][0]+'</strong><p>'+x(LVTX[l][1],LVTX[l][2])+'</p></div></button>';}).join(""));
+  document.querySelectorAll(SEL).forEach(function(b){var k=locked(lvOf(b));if(k!==b.classList.contains("st-lk"))b.classList.toggle("st-lk",k);});
+}
+new MutationObserver(mark).observe(document.querySelector(".content"),{childList:true,subtree:true});
+mark();render();
+if(window.stAuth&&stAuth.on){var oc=stAuth.onchange,was=false;stAuth.onchange=function(){if(oc)oc.apply(this,arguments);if(!!stAuth.dev!==was){was=!!stAuth.dev;render();}};}
+var _slM=setLang;setLang=function(){var r=_slM.apply(this,arguments);render();mark();return r;};
+if(!FREE)return;
+
+// ---------- หน้าฟรี: ค่าที่จำไว้จากตอนเป็นสมาชิก (เช่น LAB.level = B1) ต้องกลับมาเป็น A1 ----------
+var _rl=renderLab;renderLab=function(){if(locked(LAB.level))LAB.level="A1";return _rl.apply(this,arguments);};
+var _ru=renderUnits;renderUnits=function(l){return _ru.call(this,locked(l)?"A1":l);};
+var _rg=renderGrammar;renderGrammar=function(l){return _rg.call(this,locked(l)?"A1":l);};
+updateOverallProgress=function(){var n=0,all=units.A1.length+1;for(var i=-1;i<units.A1.length;i++)n+=getUnitProgress("A1",i).length;var p=Math.round(n/(all*3)*100);document.getElementById("progressFill").style.width=p+"%";document.getElementById("progressLabel").textContent=p?"ความคืบหน้า "+p+"%":"เริ่มต้น";};
+updateOverallProgress();
+if(/[?&]stay/.test(location.search))openLock("");
+}catch(e){console.error("stLockJs",e)}})();
 </script>
 </body>
 </html>

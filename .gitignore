@@ -9,6 +9,12 @@ b2-[0-9]*.txt
 c1-[0-9]*.txt
 c2-[0-9]*.txt
 
+# หน้าสมาชิก (A2–B1) และไฟล์ที่ tools/build.mjs สร้าง
+member*.html
+!dev/members.html
+/out/
+removed.txt
+
 # กุญแจและรหัสลับ
 .env
 .env.*
@@ -20,7 +26,7 @@ c2-[0-9]*.txt
 *firebase-adminsdk*.json
 
 # Firebase และ Node
-node_modules/
+node_modules
 .firebase/
 *-debug.log*
 npm-debug.log*
