@@ -1,22 +1,61 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Developers: accounts listed in developers/{uid}, or the owner's own Google account.
+    // OWNER_EMAIL is filled in only in the Firebase console, because this repository is public.
+    // Nobody can write to the developers list from the site.
+    function dev() {
+      return request.auth != null
+        && ((request.auth.token.email == 'OWNER_EMAIL' && request.auth.token.email_verified == true)
+          || exists(/databases/$(database)/documents/developers/$(request.auth.uid)));
+    }
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    // A membership with until == null never ends.
+    function running(m) { return m.until == null || m.until > request.time; }
+    function member() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && running(get(/databases/$(database)/documents/members/$(request.auth.uid)).data);
+    }
+
     // One progress document per learner. Only that learner can read or change it.
     match /progress/{uid} {
-      function owner() { return request.auth != null && request.auth.uid == uid; }
-      allow read, delete: if owner();
-      allow create, update: if owner()
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
         && request.resource.data.keys().hasOnly(['v', 'data', 'updatedAt'])
         && request.resource.data.v == 1
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000
         && request.resource.data.updatedAt == request.time;
     }
-    // Unreleased levels. Only accounts listed in developers/{uid} can read or change them.
-    // Add a developer by hand in the Firebase console; nobody can write to that list from the site.
-    match /devContent/{id} {
-      allow read, write: if request.auth != null
-        && exists(/databases/$(database)/documents/developers/$(request.auth.uid));
+    // Unreleased levels (B2 to C2): developers only, paying members included in the ban.
+    match /devContent/{id} { allow read, write: if dev(); }
+
+    // Who has paid. Learners can read their own entry; only developers can change it.
+    match /members/{uid} {
+      allow get: if owner(uid) || dev();
+      allow list, write: if dev();
+    }
+    // A learner asks for a membership. A developer checks the payment and deletes the request.
+    match /requests/{uid} {
+      allow get: if owner(uid) || dev();
+      allow list, delete: if dev();
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'ref', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.ref is string && request.resource.data.ref.size() > 0 && request.resource.data.ref.size() <= 200
+        && request.resource.data.createdAt == request.time;
+    }
+    // Lessons for members (A2 and B1).
+    match /memberContent/{id} {
+      allow read: if member() || dev();
+      allow write: if dev();
+    }
+    // Price and payment text shown on the site.
+    match /settings/membership {
+      allow get: if true;
+      allow write: if dev();
     }
     // Everything else stays closed.
   }
