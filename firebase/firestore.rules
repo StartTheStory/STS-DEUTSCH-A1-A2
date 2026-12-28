@@ -12,6 +12,12 @@ service cloud.firestore {
         && request.resource.data.data.size() < 900000
         && request.resource.data.updatedAt == request.time;
     }
+    // Unreleased levels. Only accounts listed in developers/{uid} can read or change them.
+    // Add a developer by hand in the Firebase console; nobody can write to that list from the site.
+    match /devContent/{id} {
+      allow read, write: if request.auth != null
+        && exists(/databases/$(database)/documents/developers/$(request.auth.uid));
+    }
     // Everything else stays closed.
   }
 }
