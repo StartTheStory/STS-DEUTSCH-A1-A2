@@ -7011,7 +7011,7 @@ document.addEventListener("change",function(e){if(e.target&&e.target.id==="langS
 .st-acc{margin:10px 12px 0;padding:0 14px;display:flex;flex-direction:column;gap:2px;color:#e9ecf3;font-size:14px;overflow-wrap:anywhere}
 .st-acc[hidden]{display:none}
 .st-acc small{font-size:12px;color:#b8c0d0}
-#stDev{display:block;box-sizing:border-box;text-decoration:none}
+#stDev{box-sizing:border-box;text-decoration:none}
 /* เมนูข้าง: ชื่อบัญชีและปุ่มออกจากระบบต้องเห็นเสมอ ถ้าจอเตี้ย รายการเมนูจะชิดขึ้นและเลื่อนได้เอง */
 #sidebar{height:100vh;height:100dvh;box-sizing:border-box}
 #sidebar>*{flex:none}
@@ -7044,13 +7044,12 @@ if(window.stAuth&&stAuth.on){
   b.lastElementChild.textContent="ออกจากระบบ";
   var ac=document.createElement("div");ac.className="st-acc";ac.id="stAcc";ac.hidden=true;
   ac.innerHTML='<strong></strong><small class="em"></small><small class="sy"></small>';sb.insertBefore(ac,b);
-  I18N_DATA["เฉพาะผู้พัฒนา"]="developer only";DEMAP["developer only"]="nur Entwicklung";
   stAuth.onchange=function(){
     var u=stAuth.user;ac.hidden=!u;if(!u)return;
     ac.querySelector("strong").textContent=u.displayName||"";ac.querySelector(".em").textContent=u.email||"";
     if(stAuth.dev&&!document.getElementById("stDev")){   // ลิงก์ B2–C2 สร้างเฉพาะบัญชีผู้พัฒนา
       var dv=document.createElement("a");dv.id="stDev";dv.className="nav-btn";dv.href="dev/";
-      dv.innerHTML='<span class="nav-icon">🔒</span>B2–C2 (<span>เฉพาะผู้พัฒนา</span>)';sb.querySelector(".nav").appendChild(dv);
+      dv.innerHTML='<span class="nav-icon">🔒</span>B2–C2';sb.querySelector(".nav").appendChild(dv);
     }
     var m={ok:["✓","บันทึกความก้าวหน้าแล้ว"],saving:["…","กำลังบันทึก…"],err:["⚠","ยังไม่ได้บันทึกออนไลน์"]}[stAuth.sync];
     ac.querySelector(".sy").innerHTML=m?m[0]+" <span>"+x(m[1],I18N_DATA[m[1]])+"</span>":"";

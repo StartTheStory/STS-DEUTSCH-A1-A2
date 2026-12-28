@@ -75,7 +75,13 @@ async function open() {
   try {
     content = await readContent();
   } catch (err) {
-    if (err.code === "permission-denied") show("หน้านี้เฉพาะผู้พัฒนา", "บัญชีนี้ไม่มีสิทธิ์เปิดหน้านี้");
+    if (err.code === "permission-denied") {
+      // The UID is what the owner enters in developers/{uid} to add this account.
+      show("หน้านี้เฉพาะผู้พัฒนา", "บัญชีนี้ไม่มีสิทธิ์เปิดหน้านี้", '<p>รหัสบัญชี (UID): <code></code></p><button class="btn" type="button">คัดลอกรหัส</button>');
+      const uid = auth.currentUser.uid, copy = view.querySelector("button");
+      view.querySelector("code").textContent = uid;
+      copy.onclick = () => navigator.clipboard.writeText(uid).then(() => { copy.textContent = "คัดลอกแล้ว"; });
+    }
     else { console.warn("dev content", err); show("โหลดไม่สำเร็จ", "ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้านี้"); }
     return;
   }
