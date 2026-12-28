@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.28.2">
+<meta name="site-version" content="B1-2026.12.28.3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -447,7 +447,7 @@
         <button class="nav-btn" data-view="progress"></button>
         <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.2</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.3</span></div>
     </aside>
 
     <main>
@@ -7009,6 +7009,20 @@ document.addEventListener("change",function(e){if(e.target&&e.target.id==="langS
 .st-acc{margin:10px 12px 0;padding:0 14px;display:flex;flex-direction:column;gap:2px;color:#e9ecf3;font-size:14px;overflow-wrap:anywhere}
 .st-acc[hidden]{display:none}
 .st-acc small{font-size:12px;color:#b8c0d0}
+/* เมนูข้าง: ชื่อบัญชีและปุ่มออกจากระบบต้องเห็นเสมอ ถ้าจอเตี้ย รายการเมนูจะชิดขึ้นและเลื่อนได้เอง */
+#sidebar{height:100vh;height:100dvh;box-sizing:border-box}
+#sidebar>*{flex:none}
+#sidebar>.nav{grid-template-columns:minmax(0,1fr);flex:0 1 auto;min-height:88px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:4px}
+@media (max-height:900px){
+#sidebar{padding-top:16px;padding-bottom:12px}
+#sidebar>.brand{padding-bottom:12px}
+#sidebar>.nav{gap:1px}
+#sidebar .nav-btn{padding-top:5px;padding-bottom:5px;font-size:15px;line-height:1.4}
+#sidebar .st-acc{margin-top:8px}
+#sidebar .st-out{margin-top:6px;padding:5px 12px;min-height:38px}
+#sidebar .sidebar-foot{padding-top:8px;line-height:1.45}
+}
+@media (max-height:900px) and (pointer:coarse){#sidebar .nav-btn{padding-top:9px;padding-bottom:9px}}
 </style>
 <script id="stOutJs">
 (function(){try{
@@ -7729,7 +7743,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.28.2";</script>
+<script>window.SITE_VERSION="B1-2026.12.28.3";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
