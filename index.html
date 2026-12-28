@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.28.4">
+<meta name="site-version" content="B1-2026.12.28.5">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -443,11 +443,9 @@
         <button class="nav-btn" data-view="phrases"><span class="nav-icon">“ ”</span>สำนวนพร้อมใช้</button>
         <button class="nav-btn" data-view="exam"><span class="nav-icon">✓</span>เตรียมสอบ</button>
         <button class="nav-btn" data-view="lab"></button>
-        <button class="nav-btn" data-view="ref"></button>
         <button class="nav-btn" data-view="progress"></button>
-        <button class="nav-btn" data-view="quiz"><span class="nav-icon">?</span>แบบฝึกหัด</button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.4</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 28 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.28.5</span></div>
     </aside>
 
     <main>
@@ -460,6 +458,7 @@
       </header>
 
       <div class="content">
+        <div class="sub-nav" id="subNav" role="group" hidden></div>
         <section class="view active" id="home">
           <div class="hero">
             <div>
@@ -2513,7 +2512,7 @@
 
     /* ===== RESUME + BACKUP ===== */
     ST.last=ST.last||{};
-    const VIEWNAME={home:["ภาพรวม","Home"],units:["แผนการเรียน","Study plan"],grammar:["ไวยากรณ์","Grammar"],vocab:["คำศัพท์","Vocabulary"],phrases:["สำนวนพร้อมใช้","Phrases"],exam:["เตรียมสอบ","Exam prep"],quiz:["แบบฝึกหัด","Practice"],lab:["ศัพท์และเกม","Cards & games"],ref:["ตารางอ้างอิง","Reference"],progress:["ความก้าวหน้า","Progress & plan"]};
+    const VIEWNAME={home:["ภาพรวม","Home"],units:["แผนการเรียน","Study plan"],grammar:["ไวยากรณ์","Grammar"],vocab:["คำศัพท์","Vocabulary"],phrases:["สำนวนพร้อมใช้","Phrases"],exam:["เตรียมสอบ","Exam prep"],quiz:["แบบฝึกหัด","Practice"],lab:["ศัพท์และเกม","Cards & games"],ref:["ตารางอ้างอิง","Reference"],progress:["ความก้าวหน้า","Progress & plan"],review:["ทบทวนอัจฉริยะ","Smart review"]};
     const _sv2=showView;
     showView=function(id){_sv2(id);if(id!=="home"){ST.last.view=id;ST.last.t=Date.now();saveST();}if(id==="home")renderResume();};
     const _ou=openUnit;
@@ -6025,7 +6024,7 @@ Object.entries({"Mastered": "Gelernt", "3 correct in a row = mastered: the word 
   "html body #neoBar{display:block}"
   ].join("\n");
   var st=document.createElement("style");st.id="neoSkin";st.textContent=css;document.head.appendChild(st);
-  var NUM={units:"01",grammar:"02",vocab:"03",phrases:"04",exam:"05",lab:"06",ref:"07",progress:"08",quiz:"09"};
+  var NUM={units:"01",grammar:"02",vocab:"03",phrases:"04",exam:"05",lab:"06",ref:"02",progress:"07",quiz:"05"};
   function nums(){Object.keys(NUM).forEach(function(id){var v=document.getElementById(id);if(!v)return;var h=v.querySelector(".section-head h2")||v.querySelector("h2");if(!h||h.querySelector(".neo-num"))return;h.insertAdjacentHTML("afterbegin",'<span class="neo-num">'+NUM[id]+'</span><span class="neo-sl">/</span>');});}
   var _svK=showView;showView=function(){var r=_svK.apply(this,arguments);nums();return r;};
   nums();
@@ -7659,9 +7658,7 @@ var sec=document.createElement("section");sec.className="view";sec.id="review";
 sec.innerHTML='<div class="srsWrap"><div class="section-head"><div><div class="eyebrow">Smart review</div><h2>🧠 '+S(t.rv)+'</h2><p class="xpSub">'+S(t.rvHow)+'</p></div></div><div id="rvXp" style="margin:10px 0"></div><div id="rvRoot"></div></div>';
 var prog=document.getElementById("progress");(prog&&prog.parentNode||document.querySelector("main")||document.body).appendChild(sec);
 try{levelNames.review=t.rv;}catch(e){}
-var nb=document.createElement("button");nb.className="nav-btn";nb.dataset.view="review";nb.innerHTML='<span class="nav-icon">🧠</span>'+t.rv;
-var pv=document.querySelector('nav.nav [data-view="lab"]');if(pv)pv.parentNode.insertBefore(nb,pv.nextSibling);else{var nv=document.querySelector("nav.nav");nv&&nv.appendChild(nb);}
-nb.addEventListener("click",function(){showView("review");Q=null;home();renderXP();});
+var _svR=showView;showView=function(id){var r=_svR.apply(this,arguments);if(id==="review"){Q=null;cur=null;home();renderXP();}return r;};
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-srs],[data-srs-r],[data-srs-src],[data-srs-n],[data-srs-add]");if(!b)return;
  if(b.dataset.srsAdd!==undefined){var w=b.dataset.srsAdd,e=(window._sdLast||{})[w];if(e){ST.srsMine[e.w]={w:e.w,th:e.th,en:e.en,info:e.info,t:e.t};saveST();b.innerHTML=S(t.saved);b.disabled=true;}ev.stopPropagation();return;}
  if(b.dataset.srsSrc){var a=ST.srsCfg.src,i=a.indexOf(b.dataset.srsSrc);if(i>=0){if(a.length>1)a.splice(i,1);}else a.push(b.dataset.srsSrc);saveST();home();return;}
@@ -7750,7 +7747,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.28.4";</script>
+<script>window.SITE_VERSION="B1-2026.12.28.5";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
@@ -8692,6 +8689,32 @@ Object.assign(DEMAP,{"Mock exams":"Modelltests","Easy":"Leicht","Hard":"Schwer",
 Object.assign(RUMAP,{"Mock exams":"Пробные экзамены","Easy":"Легко","Hard":"Сложно","tap the letters":"нажимайте буквы","type it":"введите слово","pick the prefix":"выберите приставку","fill two gaps":"заполните два пропуска","🃏 Cards · matching · spelling":"🃏 Карточки · сопоставление · правописание","🎮 Separable verbs game":"🎮 Отделяемые глаголы","Spelling game":RUMAP["Spelling game"]||"Правописание"});
 draw();
 }catch(e){console.error("examToolsJs",e)}})();
+</script>
+<!-- ===== MENU GROUPS (28 Dec 2026): หน้าที่ย้ายออกจากเมนูข้างไปเป็นแถบย่อยในหน้าหลักของกลุ่ม -->
+<style id="subNavCss">
+.sub-nav{display:flex;gap:4px;margin:0 0 22px;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sub-nav[hidden]{display:none}
+.sub-nav button{flex:none;padding:10px 16px;margin-bottom:-2px;border:0;border-bottom:4px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.sub-nav button:hover{color:var(--ink)}
+.sub-nav button:focus-visible{outline:3px solid #f2b632;outline-offset:-3px}
+.sub-nav button[aria-current]{color:var(--ink);border-bottom-color:#f2b632}
+@media (max-width:560px){.sub-nav{margin-bottom:16px}.sub-nav button{padding:10px 12px}}
+</style>
+<script id="subNavJs">
+(function(){try{
+var GROUPS=[["grammar","ref"],["lab","review"],["exam","quiz"]];   // ตัวแรก = ปุ่มในเมนูข้าง
+var bar=document.getElementById("subNav");
+function draw(){
+  var v=document.querySelector(".view.active"),id=v&&v.id,g=GROUPS.find(function(a){return a.indexOf(id)>=0;});
+  bar.hidden=!g;if(!g)return;
+  bar.innerHTML=g.map(function(k){return '<button type="button" data-sub="'+k+'"'+(k===id?' aria-current="page"':'')+'>'+x(VIEWNAME[k][0],VIEWNAME[k][1])+'</button>';}).join("");
+  document.querySelectorAll(".nav-btn").forEach(function(b){b.classList.toggle("active",b.dataset.view===g[0]);});
+}
+bar.addEventListener("click",function(e){var b=e.target.closest("[data-sub]");if(b)showView(b.dataset.sub);});
+var _svG=showView;showView=function(){var r=_svG.apply(this,arguments);draw();return r;};
+var _un=updateNav;updateNav=function(){_un();draw();};   // เปลี่ยนภาษา
+draw();
+}catch(e){console.error("subNavJs",e)}})();
 </script>
 </body>
 </html>
