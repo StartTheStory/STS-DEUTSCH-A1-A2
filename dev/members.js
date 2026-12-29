@@ -5,7 +5,7 @@ import * as F from "../assets/firebase-13.5.1.js?v=2";
 const FB_CONFIG = {apiKey:"AIzaSyAcxGGLLa-qwCuJRME41h_oHznGp8fQM4s",authDomain:"sts-deutsch.firebaseapp.com",projectId:"sts-deutsch",storageBucket:"sts-deutsch.firebasestorage.app",messagingSenderId:"42441929130",appId:"1:42441929130:web:d508bc74699f451a413bd3"}; // same value as FB_CONFIG in ../index.html
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const TEST = LOCAL && window.ST_FB_TEST || null; // Firebase emulators only
-const CHUNK = 700000;                         // characters; a Firestore document holds at most 1 MiB
+const CHUNK = 200000;                         // characters per document, the size the B2-C2 import uses
 const view = document.getElementById("view");
 const app = F.initializeApp(TEST ? TEST.config : FB_CONFIG), auth = F.getAuth(app), db = F.getFirestore(app);
 if (TEST) {
@@ -24,7 +24,7 @@ function button(label, job, main) {
   const b = el("button", label, {type: "button", className: main ? "btn main" : "btn"});
   b.onclick = async () => {
     b.disabled = true;
-    try { await job(b); } catch (e) { console.warn("members", e); alertText("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"); }
+    try { await job(b); } catch (e) { console.warn("members", e); alertText("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง (" + reason(e) + ")"); }
     b.disabled = false;
   };
   return b;
@@ -58,7 +58,7 @@ function twoStep(label, sure, job) {          // no browser dialogs: the first p
   b.onclick = async () => {
     if (!armed) { armed = setTimeout(() => { armed = 0; b.textContent = label; }, 5000); b.textContent = sure; return; }
     clearTimeout(armed); armed = 0; b.disabled = true;
-    try { await job(); } catch (e) { console.warn("members", e); alertText("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"); b.disabled = false; }
+    try { await job(); } catch (e) { console.warn("members", e); alertText("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง (" + reason(e) + ")"); b.disabled = false; }
   };
   return b;
 }
@@ -69,14 +69,32 @@ async function pack(text) {
   for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(s);
 }
-async function upload(file) {
-  const html = await file.text(), version = (/window\.SITE_VERSION="([^"]+)"/.exec(html) || [])[1];
+const reason = e => [e.step, e.code || e.name, e.message].filter(Boolean).join(" · ").slice(0, 300);
+// Runs one step of the upload, tries once more after a short wait, and remembers where it failed
+async function step(name, job) {
+  try { return await job(); } catch (first) {
+    console.warn("upload", name, first);
+    if (first.code !== "permission-denied") {
+      await new Promise(r => setTimeout(r, 2000));
+      try { return await job(); } catch (e) { e.step = name; throw e; }
+    }
+    first.step = name; throw first;
+  }
+}
+async function upload(file, say) {
+  const html = await step("read file", () => file.text()), version = (/window\.SITE_VERSION="([^"]+)"/.exec(html) || [])[1];
   if (!version || !html.includes("window.ST_MEMBER=1;")) throw new Error("format");
-  const text = await pack(html), parts = Math.ceil(text.length / CHUNK);
-  await write(async tx => {
-    for (let i = 0; i < parts; i++) tx.set(ref("memberContent", "page-" + i), {text: text.slice(i * CHUNK, (i + 1) * CHUNK)});
-    tx.set(ref("memberContent", "index"), {version, parts, stamp: Date.now()});
-  });
+  const text = await step("pack", () => pack(html)), parts = Math.ceil(text.length / CHUNK);
+  // One small request per part, under new names. Members keep the old lessons until the index is
+  // written last, so a failed upload changes nothing for them.
+  const stamp = Date.now(), page = "page-" + stamp + "-";
+  const old = await step("list", () => F.getDocs(F.collection(db, "memberContent")));
+  for (let i = 0; i < parts; i++) {
+    say("กำลังบันทึก… " + (i + 1) + "/" + parts);
+    await step("part " + (i + 1) + "/" + parts, () => write(tx => { tx.set(ref("memberContent", page + i), {text: text.slice(i * CHUNK, (i + 1) * CHUNK)}); }));
+  }
+  await step("index", () => write(tx => { tx.set(ref("memberContent", "index"), {version, parts, stamp, page}); }));
+  for (const d of old.docs) if (d.id !== "index") await write(tx => { tx.delete(ref("memberContent", d.id)); }).catch(e => console.warn("old part", d.id, e));
 }
 
 async function draw() {
@@ -121,7 +139,7 @@ async function draw() {
   file.onchange = async () => {
     if (!file.files[0]) return;
     up.textContent = "กำลังบันทึก…"; file.disabled = true;
-    try { await upload(file.files[0]); await draw(); } catch (e) { console.warn("upload", e); up.textContent = e.message === "format" ? "ไฟล์นี้ใช้ไม่ได้ เลือกไฟล์ที่ชื่อขึ้นต้นด้วย member" : "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"; file.disabled = false; }
+    try { await upload(file.files[0], t => { up.textContent = t; }); await draw(); } catch (e) { console.warn("upload", e); up.textContent = e.message === "format" ? "ไฟล์นี้ใช้ไม่ได้ เลือกไฟล์ที่ชื่อขึ้นต้นด้วย member" : "บันทึกไม่สำเร็จ ส่งภาพหน้าจอนี้ให้ Claude: " + reason(e); file.disabled = false; }
   };
   const ct = box("บทเรียนสมาชิก (A1–B1)", el("p", content.exists() ? "เวอร์ชันในระบบ: " + content.data().version : "ยังไม่มีบทเรียนในระบบ"), label("เลือกไฟล์ member", file), up);
   show(rq, mb, st, ct);

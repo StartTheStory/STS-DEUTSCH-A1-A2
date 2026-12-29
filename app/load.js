@@ -28,14 +28,14 @@ async function page(db) {
   const ref = id => F.doc(db, "memberContent", id);
   const index = await F.runTransaction(db, tx => tx.get(ref("index")));
   if (!index.exists()) return null;
-  const {version, parts, stamp} = index.data(), key = new URL("cache/" + encodeURIComponent(version + "-" + stamp), location.href).href;
+  const {version, parts, stamp, page: name} = index.data(), key = new URL("cache/" + encodeURIComponent(version + "-" + stamp), location.href).href;
   const cache = window.caches ? await caches.open(CACHE).catch(() => null) : null;
   const hit = cache && await cache.match(key);
   if (hit) return hit.text();
   const docs = await F.runTransaction(db, async tx => {
     const now = await tx.get(ref("index"));
     if (now.data().stamp !== stamp) throw new Error("changed");
-    return Promise.all(Array.from({length: parts}, (_, i) => tx.get(ref("page-" + i))));
+    return Promise.all(Array.from({length: parts}, (_, i) => tx.get(ref(name + i))));
   });
   const html = await unpack(docs.map(d => d.data().text).join(""));
   if (cache) { await wipe(); await caches.open(CACHE).then(c => c.put(key, new Response(html))).catch(() => { }); }
