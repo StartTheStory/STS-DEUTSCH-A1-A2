@@ -32,17 +32,22 @@ function button(label, job, main) {
 let status;
 function alertText(t) { if (status) status.textContent = t; }
 
-// Adds months to today, or to the current end when the membership is still running
-function until(months, old) {
-  if (!months) return null;
+// What learners can buy. A request stores the choice in front of the payment reference: "m6 · 12345".
+const PLANS = [["w1", "1 สัปดาห์"], ["m1", "1 เดือน", 1], ["m6", "6 เดือน", 6], ["y1", "1 ปี", 12]];
+const planName = k => (PLANS.find(p => p[0] === k) || [])[1];
+function asked(ref) { const m = /^(w1|m1|m6|y1) · ([^]*)$/.exec(ref || ""); return m ? {plan: m[1], ref: m[2]} : {plan: "", ref: ref || ""}; }
+// Adds the plan to today, or to the current end when the membership is still running
+function until(plan, old) {
+  const months = PLANS.find(p => p[0] === plan)[2];
   const now = new Date(), from = old && old.toMillis() > now.getTime() ? old.toDate() : now, d = new Date(from);
+  if (!months) { d.setDate(d.getDate() + 7); return F.Timestamp.fromDate(d); }
   d.setMonth(d.getMonth() + months);
   if (d.getDate() !== from.getDate()) d.setDate(0);   // 31 Jan + 1 month = end of February
   return F.Timestamp.fromDate(d);
 }
-const approve = (uid, who, months) => write(async tx => {
+const approve = (uid, who, plan) => write(async tx => {
   const m = await tx.get(ref("members", uid)), old = m.exists() ? m.data() : {};
-  tx.set(ref("members", uid), {name: who.name || "", email: who.email || "", ref: who.ref || old.ref || "", since: old.since || F.serverTimestamp(), until: until(months, old.until)});
+  tx.set(ref("members", uid), {name: who.name || "", email: who.email || "", ref: asked(who.ref).ref || old.ref || "", since: old.since || F.serverTimestamp(), until: old.until === null ? null : until(plan, old.until)});
   tx.delete(ref("requests", uid));
 }).then(draw);
 
@@ -111,27 +116,29 @@ async function draw() {
     return;
   }
   status = el("p", ""); status.setAttribute("role", "status");
-  const now = Date.now(), c = cfg.exists() ? cfg.data() : {open: false, price: "", pay: ""};
+  const now = Date.now(), c = cfg.exists() ? cfg.data() : {open: false, prices: {}, pay: ""};
 
   const rq = box("คำขอสมัคร (" + requests.docs.length + ")");
   if (!requests.docs.length) rq.append(el("p", "ยังไม่มีคำขอ"));
-  requests.docs.map(d => [d.id, d.data()]).sort((a, b) => a[1].createdAt.toMillis() - b[1].createdAt.toMillis()).forEach(([uid, d]) => rq.append(person(uid, d, "อ้างอิง: " + d.ref + " · " + day(d.createdAt),
-    button("1 เดือน", () => approve(uid, d, 1)), button("1 ปี", () => approve(uid, d, 12)), button("ตลอดชีพ", () => approve(uid, d, 0)),
+  requests.docs.map(d => [d.id, d.data()]).sort((a, b) => a[1].createdAt.toMillis() - b[1].createdAt.toMillis()).forEach(([uid, d]) => rq.append(person(uid, d, "ขอ: " + (planName(asked(d.ref).plan) || "ไม่ได้ระบุ") + " · อ้างอิง: " + asked(d.ref).ref + " · " + day(d.createdAt),
+    ...PLANS.map(([k, name]) => button("อนุมัติ " + name, () => approve(uid, d, k), k === asked(d.ref).plan)),
     twoStep("ปฏิเสธ", "กดอีกครั้งเพื่อปฏิเสธ", () => write(tx => { tx.delete(ref("requests", uid)); }).then(draw)))));
 
   const mb = box("สมาชิก (" + members.docs.length + ")");
   if (!members.docs.length) mb.append(el("p", "ยังไม่มีสมาชิก"));
   members.docs.map(d => [d.id, d.data()]).forEach(([uid, d]) => mb.append(person(uid, d,
     !d.until ? "ตลอดชีพ" : (d.until.toMillis() > now ? "ถึง " : "หมดอายุ ") + day(d.until),
-    ...(d.until ? [button("+1 เดือน", () => approve(uid, d, 1)), button("+1 ปี", () => approve(uid, d, 12))] : []),
+    ...(d.until ? PLANS.map(([k, name]) => button("+" + name, () => approve(uid, d, k))) : []),
     twoStep("ยกเลิกสมาชิก", "กดอีกครั้งเพื่อยกเลิก", () => write(tx => { tx.delete(ref("members", uid)); }).then(draw)))));
 
-  const price = el("input", "", {type: "text", value: c.price, maxLength: 200}), pay = el("textarea", "", {value: c.pay, rows: 4, maxLength: 2000}), open = el("input", "", {type: "checkbox", checked: !!c.open});
+  const prices = PLANS.map(([k, name]) => [k, name, el("input", "", {type: "text", value: (c.prices || {})[k] || "", maxLength: 100})]), pay = el("textarea", "", {value: c.pay, rows: 4, maxLength: 2000}), open = el("input", "", {type: "checkbox", checked: !!c.open});
   const label = (t, i) => { const l = el("label", t); l.append(i); return l; };
-  const st = box("ราคาและการรับสมัคร", label("ราคาที่แสดงในเว็บ", price), label("วิธีชำระเงินที่แสดงในเว็บ", pay), label("เปิดรับสมัคร ", open),
+  const st = box("ราคาและการรับสมัคร", el("p", "ใส่ราคาพร้อมสกุลเงิน ช่องที่เว้นว่างจะไม่แสดงให้ผู้เรียนเลือก"), ...prices.map(([, name, i]) => label("ราคา " + name, i)), label("วิธีชำระเงินที่แสดงในเว็บ", pay), label("เปิดรับสมัคร ", open),
     button("บันทึก", async () => {
-      if (open.checked && (!price.value.trim() || !pay.value.trim())) { alertText("ใส่ราคาและวิธีชำระเงินก่อนเปิดรับสมัคร"); return; }
-      await write(tx => { tx.set(ref("settings", "membership"), {open: open.checked, price: price.value.trim(), pay: pay.value.trim()}); });
+      const set = {};
+      for (const [k, , i] of prices) if (i.value.trim()) set[k] = i.value.trim();
+      if (open.checked && (!Object.keys(set).length || !pay.value.trim())) { alertText("ใส่ราคาอย่างน้อยหนึ่งแบบและวิธีชำระเงินก่อนเปิดรับสมัคร"); return; }
+      await write(tx => { tx.set(ref("settings", "membership"), {open: open.checked, prices: set, pay: pay.value.trim()}); });
       alertText("บันทึกแล้ว");
     }, true), status);
 
