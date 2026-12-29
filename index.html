@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.29">
+<meta name="site-version" content="B1-2026.12.29.2">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -445,7 +445,7 @@
         <button class="nav-btn" data-view="lab"></button>
         <button class="nav-btn" data-view="progress"></button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 29 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.29</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 29 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.29.2</span></div>
     </aside>
 
     <main>
@@ -7749,7 +7749,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.29";</script>
+<script>window.SITE_VERSION="B1-2026.12.29.2";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
@@ -8841,7 +8841,13 @@ body.dark .mb-card{background:#1c2538}
 .mb-card h3{margin:0 0 8px;font-size:22px}
 .mb-card p{margin:0 0 12px}
 .mb-card ul{margin:0 0 16px;padding-left:22px}
-.mb-price{font-size:22px;font-weight:800}
+.mb-plans{border:0;padding:0;margin:0 0 16px;min-width:0}
+.mb-plans legend{padding:0;margin:0 0 8px;font-weight:700}
+.mb-plans>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.mb-card .mb-plan{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.mb-card .mb-plan input{width:18px;height:18px;margin:4px 0 0;padding:0;flex:none}
+.mb-plan b{display:block;font-size:18px;overflow-wrap:anywhere}
+.mb-plan:has(input:checked){border-color:currentColor}
 .mb-pay{white-space:pre-line;overflow-wrap:anywhere;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
 .mb-card label{display:block;margin:0 0 14px;font-weight:600}
 .mb-card input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:11px 12px;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
@@ -8868,6 +8874,12 @@ var TX={
   b3:["ข้อสอบจำลองและคลังข้อสอบ A2–B1","A2–B1 mock exams and question banks","Modelltests und Übungsaufgaben A2–B1"],
   closed:["ยังไม่เปิดรับสมัคร กลับมาดูใหม่เร็วๆ นี้","Membership sign-up is not open yet. Please check back soon.","Die Anmeldung zur Mitgliedschaft ist noch nicht offen. Schau bald wieder vorbei."],
   how:["วิธีชำระเงิน","How to pay","So bezahlst du"],
+  w1:["1 สัปดาห์","1 week","1 Woche"],
+  m1:["1 เดือน","1 month","1 Monat"],
+  m6:["6 เดือน","6 months","6 Monate"],
+  y1:["1 ปี","1 year","1 Jahr"],
+  plan:["เลือกระยะเวลาสมาชิก","Choose how long","Wähle die Laufzeit"],
+  needPlan:["กรุณาเลือกระยะเวลาสมาชิก","Please choose how long you want the membership.","Bitte wähle eine Laufzeit."],
   ref:["เลขอ้างอิงหรือชื่อผู้โอน","Payment reference or payer's name","Zahlungsreferenz oder Name des Zahlers"],
   send:["ส่งคำขอสมัคร","Send request","Anfrage senden"],
   sending:["กำลังส่ง…","Sending…","Wird gesendet…"],
@@ -8886,6 +8898,8 @@ var TX={
 var RUTX={nav:"Подписка",soonT:"Пока закрыто",soonP:"Уровни B2–C2 готовятся и пока не открыты.",back:"К учебному плану",t:"A2 и B1 — для участников",p:"Весь A1 бесплатный. Одна подписка открывает все доступные уровни.",send:"Отправить заявку",open:"Открыть уроки для участников",ok:"Вы участник",closed:"Подписка пока не открыта. Загляните позже."};
 Object.keys(TX).forEach(function(k){I18N_DATA[TX[k][0]]=TX[k][1];DEMAP[TX[k][1]]=TX[k][2];if(RUTX[k]&&typeof RUMAP==="object")RUMAP[TX[k][1]]=RUTX[k];});
 function t(k){return "<span>"+x(TX[k][0],TX[k][1])+"</span>";}
+// ระยะที่ขาย = ระยะที่ Boss ใส่ราคาไว้ใน dev/members.html คำขอเก็บเป็น "m6 · เลขอ้างอิง" (กฎ Firestore ไม่ต้องเปลี่ยน)
+function plans(c){var p=c&&c.prices||{};return ["w1","m1","m6","y1"].filter(function(k){return p[k];});}
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
 
 var view=document.createElement("section");view.className="view";view.id="member";document.querySelector(".content").appendChild(view);
@@ -8895,7 +8909,7 @@ if(FREE){var nb=document.createElement("button");nb.className="nav-btn";nb.datas
 function devLinks(){return window.stAuth&&stAuth.dev?'<div class="mb-card">'+(FREE?'<a class="primary" href="app/">'+t("open")+'</a> ':"")+'<a class="primary" href="'+(window.ST_MEMBER?"../":"")+'dev/">'+t("dev")+'</a> <a class="primary" href="'+(window.ST_MEMBER?"../":"")+'dev/members.html">'+t("adm")+'</a></div>':"";}
 function render(){
   var h='<div class="section-head"><div><div class="eyebrow">ST-Deutsch</div><h2>'+t("nav")+'</h2></div></div>',back='<button type="button" class="primary" data-mb="back">'+t("back")+'</button>';
-  var keep=view.querySelector("input"),val=keep?keep.value:"";
+  var keep=view.querySelector("#mbRef"),val=keep?keep.value:"";
   if(SOONLV.indexOf(want)>=0||!FREE)h+='<div class="mb-card"><h3>🔒 '+(want||"B2–C2")+' · '+t("soonT")+'</h3><p>'+t("soonP")+'</p>'+back+'</div>';
   else if(S.state==="member")h+='<div class="mb-card"><h3>★ '+t("ok")+'</h3><p></p><a class="primary" href="app/">'+t("open")+'</a></div>';
   else{
@@ -8905,17 +8919,18 @@ function render(){
     else if(S.state==="err")h+='<p role="alert">'+t("err")+'</p><button type="button" class="primary" data-mb="again">'+t("again")+'</button>';
     else if(!S.state)h+='<p>'+t("load")+'</p>';
     else if(S.state==="wait")h+='<p><strong>✓ '+t("wait")+'</strong><br>'+t("waitP")+'</p><button type="button" class="primary" data-mb="again">'+t("again")+'</button>';
-    else if(!c||!c.open)h+=(S.state==="expired"?'<p>'+t("exp")+'</p>':'')+'<p><strong>'+t("closed")+'</strong></p>'+back;
-    else h+=(S.state==="expired"?'<p><strong>'+t("exp")+'</strong></p>':'')+'<p class="mb-price">'+esc(c.price)+'</p><p><strong>'+t("how")+'</strong></p><p class="mb-pay">'+esc(c.pay)+'</p>'
+    else if(!c||!c.open||!plans(c).length)h+=(S.state==="expired"?'<p>'+t("exp")+'</p>':'')+'<p><strong>'+t("closed")+'</strong></p>'+back;
+    else h+=(S.state==="expired"?'<p><strong>'+t("exp")+'</strong></p>':'')+'<fieldset class="mb-plans"><legend>'+t("plan")+'</legend><div>'+plans(c).map(function(k){return '<label class="mb-plan"><input type="radio" name="mbPlan" value="'+k+'"'+(S.plan===k?" checked":"")+'><span>'+t(k)+'<b>'+esc(c.prices[k])+'</b></span></label>';}).join("")+'</div></fieldset><p><strong>'+t("how")+'</strong></p><p class="mb-pay">'+esc(c.pay)+'</p>'
       +'<label>'+t("ref")+'<input id="mbRef" maxlength="200" autocomplete="off"></label><p role="alert" id="mbErr">'+(S.err?t(S.err):"")+'</p><button type="button" class="primary" data-mb="send"'+(S.busy?" disabled":"")+'>'+t(S.busy?"sending":"send")+'</button>';
     h+='</div>';
   }
   view.innerHTML=h+devLinks();
-  var inp=view.querySelector("input");if(inp)inp.value=val;
+  var inp=view.querySelector("#mbRef");if(inp)inp.value=val;
   if(typeof applyLang==="function"&&LANG==="en")applyLang();
 }
 function openLock(l){want=l||"";render();showView("member");}
 
+view.addEventListener("change",function(e){if(e.target.name==="mbPlan")S.plan=e.target.value;});
 // ---------- ฐานข้อมูล: members/{uid} ผู้เรียนอ่านได้ของตัวเอง เขียนได้เฉพาะ Boss (firestore.rules) ----------
 function check(){
   if(!F||!user)return Promise.resolve();
@@ -8928,9 +8943,10 @@ function check(){
 }
 function send(){
   var ref=(view.querySelector("#mbRef").value||"").trim();
+  if(plans(S.cfg).indexOf(S.plan)<0){S.err="needPlan";render();return;}
   if(!ref){S.err="need";render();return;}
   S.err="";S.busy=true;render();
-  F.runTransaction(db,function(tx){tx.set(F.doc(db,"requests",user.uid),{name:(user.displayName||"").slice(0,100),email:user.email||"",ref:ref.slice(0,200),createdAt:F.serverTimestamp()});return Promise.resolve();})
+  F.runTransaction(db,function(tx){tx.set(F.doc(db,"requests",user.uid),{name:(user.displayName||"").slice(0,100),email:user.email||"",ref:(S.plan+" · "+ref).slice(0,200),createdAt:F.serverTimestamp()});return Promise.resolve();})
     .then(function(){S.busy=false;S.state="wait";render();}).catch(function(e){console.warn("request",e&&e.code||e);S.busy=false;S.err="err";render();});
 }
 window.stMember={open:openLock,check:check,state:S,signedIn:function(f,d,u){
