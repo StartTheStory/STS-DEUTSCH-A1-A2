@@ -2,6 +2,7 @@
 // The content itself is never in this repository. firebase/firestore.rules decides who may read it:
 // only accounts that have a document in developers/{uid}.
 import * as F from "../assets/firebase-13.5.1.js";
+import { signIn } from "../assets/signin.js";
 
 const FB_CONFIG = {apiKey:"AIzaSyAcxGGLLa-qwCuJRME41h_oHznGp8fQM4s",authDomain:"sts-deutsch.firebaseapp.com",projectId:"sts-deutsch",storageBucket:"sts-deutsch.firebasestorage.app",messagingSenderId:"42441929130",appId:"1:42441929130:web:d508bc74699f451a413bd3"}; // same value as FB_CONFIG in ../index.html
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -111,9 +112,7 @@ async function open() {
 function askSignIn() {
   show("หน้านี้เฉพาะผู้พัฒนา", "ล็อกอินด้วยบัญชีผู้พัฒนาก่อน", '<button class="btn main" type="button">ล็อกอินด้วย Google</button>');
   view.querySelector("button").onclick = () => {
-    const google = new F.GoogleAuthProvider();
-    google.setCustomParameters({prompt: "select_account"});
-    F.signInWithPopup(auth, google).catch(err => console.warn("login", err.code));
+    signIn(F, auth);
   };
 }
 
