@@ -1,6 +1,7 @@
 // Boss's page for memberships: price, requests, members and the upload of the member lessons.
 // Nothing here is secret: firebase/firestore.rules only lets developers read or change this data.
 import * as F from "../assets/firebase-13.5.1.js?v=2";
+import { signIn } from "../assets/signin.js";
 
 const FB_CONFIG = {apiKey:"AIzaSyAcxGGLLa-qwCuJRME41h_oHznGp8fQM4s",authDomain:"sts-deutsch.firebaseapp.com",projectId:"sts-deutsch",storageBucket:"sts-deutsch.firebasestorage.app",messagingSenderId:"42441929130",appId:"1:42441929130:web:d508bc74699f451a413bd3"}; // same value as FB_CONFIG in ../index.html
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -155,7 +156,6 @@ async function draw() {
 F.onAuthStateChanged(auth, user => {
   if (user) { show(box("กำลังโหลด…")); draw(); return; }
   show(box("หน้านี้เฉพาะผู้พัฒนา", el("p", "ล็อกอินด้วยบัญชีผู้พัฒนาก่อน"), button("ล็อกอินด้วย Google", () => {
-    const g = new F.GoogleAuthProvider(); g.setCustomParameters({prompt: "select_account"});
-    return F.signInWithPopup(auth, g).catch(e => console.warn("login", e.code));
+    return signIn(F, auth);
   }, true)));
 });

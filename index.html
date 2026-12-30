@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="site-version" content="B1-2026.12.29.2">
+<meta name="site-version" content="B1-2026.12.30">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -445,7 +445,7 @@
         <button class="nav-btn" data-view="lab"></button>
         <button class="nav-btn" data-view="progress"></button>
       </nav>
-      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 29 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.29.2</span></div>
+      <div class="sidebar-foot">เนื้อหาเขียนขึ้นใหม่สำหรับผู้เรียน A1–B1<br>อัปเดต 30 ธันวาคม 2026<br><span id="siteVer">v B1-2026.12.30</span></div>
     </aside>
 
     <main>
@@ -6282,15 +6282,20 @@ DERX.push([/^(\d+)\. (.+)$/,function(m,n,t){return n+". "+(Object.prototype.hasO
     }).catch(function(e){console.warn("firebase",e);A.loading=false;A.msg="load";changed();});
   }
 
+  // iPhone/iPad: ล็อกอินแบบเต็มหน้าที่ login/ เพราะหน้าต่างของ Firebase (firebaseapp.com) ค้างใน Safari
+  var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  function fullPage(){location.href=(window.ST_MEMBER?"../":"")+"login/?back="+encodeURIComponent(location.href);}
   A.signIn=function(){
     if(A.busy)return;
+    if(IOS){fullPage();return;}
     if(!A.ready){load();changed();return;}
     A.busy=true;A.msg="";
     var p=new F.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
     var job=F.signInWithPopup(auth,p);changed();     // เปิดหน้าต่างก่อน มือถือจะได้ไม่บล็อก
     job.catch(function(e){
       var c=e&&e.code||"";A.busy=false;console.warn("login",c||e);
-      A.msg=/popup-closed|cancelled-popup|user-cancelled/.test(c)?"":/popup-blocked/.test(c)?"popup":/network/.test(c)?"net":"fail";
+      if(/popup-blocked/.test(c)){fullPage();return;}
+      A.msg=/popup-closed|cancelled-popup|user-cancelled/.test(c)?"":/network/.test(c)?"net":"fail";
       changed();
     });
   };
@@ -6460,7 +6465,6 @@ body.stl-lock{overflow:hidden}
     ["Tap the ⋯ menu and choose to open in your browser","Tippe auf das Menü ⋯ und öffne die Seite im Browser","Нажмите меню ⋯ и откройте сайт в браузере"],
     ["Couldn't reach the sign-in service. Tap the button to try again.","Der Anmeldedienst ist nicht erreichbar. Tippe zum erneuten Versuch auf die Schaltfläche.","Сервис входа недоступен. Нажмите кнопку, чтобы повторить."],
     ["No internet connection. Please try again.","Keine Internetverbindung. Bitte versuche es noch einmal.","Нет подключения к интернету. Попробуйте ещё раз."],
-    ["Your browser blocked the sign-in window. Allow pop-ups and try again.","Dein Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups und versuche es noch einmal.","Браузер заблокировал окно входа. Разрешите всплывающие окна и попробуйте ещё раз."],
     ["Sign-in didn't work. Please try again.","Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.","Не удалось войти. Попробуйте ещё раз."],
     ["We store your name, email and progress so you can continue on any device.","Wir speichern deinen Namen, deine E-Mail und deinen Fortschritt, damit du auf jedem Gerät weiterlernen kannst.","Мы храним ваше имя, эл. почту и прогресс, чтобы вы могли продолжить на любом устройстве."],
     ["Sign out","Abmelden","Выйти"],["Signing out…","Abmeldung läuft…","Выход…"],["Progress saved","Fortschritt gespeichert","Прогресс сохранён"],["Saving…","Wird gespeichert…","Сохранение…"],["Not saved online yet","Noch nicht online gespeichert","Ещё не сохранено онлайн"]];
@@ -6483,7 +6487,6 @@ body.stl-lock{overflow:hidden}
       (AU.inApp==="line"?'<a class="stl-g live" href="'+AU.lineUrl().replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+sp("เปิดในเบราว์เซอร์","Open in browser")+' ↗</a>':'<small class="stl-tmp">'+sp("แตะเมนู ⋯ แล้วเลือกเปิดในเบราว์เซอร์","Tap the ⋯ menu and choose to open in your browser")+'</small>');
     var M={load:["เชื่อมต่อระบบล็อกอินไม่ได้ แตะปุ่มเพื่อลองใหม่","Couldn't reach the sign-in service. Tap the button to try again."],
       net:["ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง","No internet connection. Please try again."],
-      popup:["เบราว์เซอร์บล็อกหน้าต่างล็อกอิน กรุณาอนุญาต pop-up แล้วลองใหม่","Your browser blocked the sign-in window. Allow pop-ups and try again."],
       fail:["ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง","Sign-in didn't work. Please try again."]}[AU.msg];
     var wait=AU.busy||(!AU.ready&&!AU.msg);
     return '<button type="button" class="stl-g live" data-stl-google'+(wait?' disabled aria-busy="true"':'')+'>'+G+(AU.busy?sp("กำลังเข้าสู่ระบบ…","Signing in…"):sp("เข้าสู่ระบบด้วย Google","Sign in with Google"))+'</button>'+
@@ -7149,7 +7152,7 @@ document.getElementById("labRoot").addEventListener("click",function(e){
 </script>
 <script id="miscFix1214">
 (function(){try{
-I18N_DATA["อัปเดต 29 ธันวาคม 2026"]="Updated 29 December 2026";DEMAP["Updated 29 December 2026"]="Stand: 29. Dezember 2026";DEMAP["Q&A, talking about yourself, planning together"]="Fragen und Antworten, über sich sprechen, gemeinsam planen";DEMAP["Part 1: Talking about yourself “My daily routine”"]="Teil 1: Über sich sprechen „Mein Tagesablauf“";
+I18N_DATA["อัปเดต 30 ธันวาคม 2026"]="Updated 30 December 2026";DEMAP["Updated 30 December 2026"]="Stand: 30. Dezember 2026";DEMAP["Q&A, talking about yourself, planning together"]="Fragen und Antworten, über sich sprechen, gemeinsam planen";DEMAP["Part 1: Talking about yourself “My daily routine”"]="Teil 1: Über sich sprechen „Mein Tagesablauf“";
 if(!DEMAP["Spelling game"])DEMAP["Spelling game"]="Buchstabenspiel";
 if(typeof LANG!=="undefined"&&LANG==="en"&&typeof applyLang==="function")applyLang();
 }catch(e){console.error("miscFix1214",e)}})();
@@ -7749,7 +7752,7 @@ if(!I18N_DATA["ถูกต้อง"])I18N_DATA["ถูกต้อง"]="Corre
 var a=document.querySelector("[data-grammar-level].active");if(a&&a.dataset.grammarLevel==="A2")renderGrammar("A2");
 }catch(err){console.error("a2GramJs",err)}})();
 </script>
-<script>window.SITE_VERSION="B1-2026.12.29.2";</script>
+<script>window.SITE_VERSION="B1-2026.12.30";</script>
 <script id="b1Full1-grammar">
 /* ===== B1 grammar, part 2: 10 more topics (original content, 27 Dec 2026) =====
    "th|en|de" = text in 3 languages · table cells: "*x" = keyword, "!x" = verb/ending */
